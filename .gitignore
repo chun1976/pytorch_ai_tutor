@@ -1,0 +1,7 @@
+.env/
+step*/data
+step*/__pycache__
+step*/logs
+step*/checkpoints
+
+
