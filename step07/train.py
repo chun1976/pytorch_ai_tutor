@@ -3,6 +3,7 @@ import torch
 from pathlib import Path
 from torch.utils.tensorboard import SummaryWriter
 import datetime
+import math
 
 def get_device():
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -49,14 +50,19 @@ class Trainer:
         print(f"Loaded checkpoint from epoch {state['epoch']}")
 
     def train_one_epoch(self, epoch):
-        # 1. 先执行 warmup 调度（放在循环前）
+        # Warmup + Cosine Decay（总 epochs 用 args.epochs）
+        total_epochs = self.args.epochs
         if epoch <= self.warmup_epochs:
-            lr_scale = min(epoch / float(self.warmup_epochs), 1.0)
+            lr_scale = epoch / float(self.warmup_epochs)
             current_lr = self.base_lr * lr_scale
-            for param_group in self.optimizer.param_groups:
-                param_group['lr'] = current_lr
         else:
-            current_lr = self.base_lr  # 后续可加 cosine decay 等
+            # Cosine 衰减：从 base_lr 衰减到 base_lr * 0.01
+            cosine_decay = 0.5 * (1 + math.cos(math.pi * (epoch - self.warmup_epochs) / (total_epochs - self.warmup_epochs)))
+            current_lr = self.base_lr * (0.01 + 0.99 * cosine_decay)
+
+        for param_group in self.optimizer.param_groups:
+            param_group['lr'] = current_lr
+        
 
         self.model.train()
         total_loss = 0
