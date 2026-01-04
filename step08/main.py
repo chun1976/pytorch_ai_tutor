@@ -12,6 +12,7 @@ from torch.utils.data import DataLoader
 import torchvision
 import torchvision.transforms as transforms
 from torch.utils.tensorboard import SummaryWriter
+import os
 
 # 假设你的文件结构如下：
 # ├── main.py
@@ -59,6 +60,8 @@ def get_args():
 
 def main():
     args = get_args()
+    os.makedirs(args.checkpoint_dir, exist_ok=True)
+    os.makedirs(args.log_dir, exist_ok=True)
     
     # 随机种子
     torch.manual_seed(args.seed)
