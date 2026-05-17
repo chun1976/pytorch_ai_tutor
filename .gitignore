@@ -1,4 +1,5 @@
 .env/
+.opencode/
 step01/data/
 step01/__pycache__/
 step01/logs/
