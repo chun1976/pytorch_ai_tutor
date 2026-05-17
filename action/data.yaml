@@ -1,0 +1,6 @@
+train: motion_dataset/images/train
+val: motion_dataset/images/val
+test: motion_dataset/images/test
+
+nc: 1  # 类别数 (person)
+names: ['person']

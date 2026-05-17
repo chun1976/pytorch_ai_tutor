@@ -1,0 +1,3 @@
+The quick brown fox jumps over the lazy dog.
+人工智能正在深刻改变我们的生活方式和工作方式。
+Machine learning is a subset of artificial intelligence.

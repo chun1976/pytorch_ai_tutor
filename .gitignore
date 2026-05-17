@@ -31,5 +31,12 @@ step08/data/
 step08/__pycache__/
 step08/logs/
 step08/checkpoints/
+step08/runs/
+step09/logs/
+step09/runs/
+step09/data/
+action/checkpoints/
+action/logs/
+action/runs/
 
 
