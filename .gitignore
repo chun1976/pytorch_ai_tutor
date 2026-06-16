@@ -2,7 +2,15 @@
 .marscode/
 .opencode/
 .nanobot/
+.sisyphus/
 tmp/
-*/__pycache__/
-
+__pycache__/
+raw/
+.locks/
+blobs/
+events.*
+refs/
+snapshots/
+thoughts/
+.check*
 
