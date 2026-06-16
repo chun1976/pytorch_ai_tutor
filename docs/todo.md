@@ -24,8 +24,10 @@
 - [x] 创建 `train-fsdp.py`（FSDP 原生分片）
 - [x] 创建 `step-08-大规模训练工程化.md` 教程文档
 - [x] 统一 LargeViT 模型（从 model.py import，修复 d_model 不一致）
-- [ ] 验证：在有限显存下训练更大模型不 OOM
-- [ ] 验证：`torchrun` 可执行 FSDP 多进程训练
+- [x] 修复版本兼容：`torch.amp.GradScaler` → `torch.cuda.amp.GradScaler()`（兼容 PyTorch 1.6~2.x）
+- [x] 修复版本兼容：AMP/CPU 回退 — CPU 环境下自动禁用 autocast+GradScaler
+- [ ] 验证：在有限显存下训练更大模型不 OOM（需要 CUDA 环境）
+- [ ] 验证：`torchrun` 可执行 FSDP 多进程训练（需要 CUDA 环境）
 
 ### Step 10+：大模型训练进阶
 

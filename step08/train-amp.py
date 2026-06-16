@@ -7,7 +7,16 @@ Step 08 - 混合精度训练（AMP）
 - GradScaler: 防止 FP16 梯度下溢
 
 用法：
+    # CUDA 环境（推荐）：
     python train-amp.py [--epochs EPOCHS] [--batch-size N]
+
+    # CPU 环境（仅演示推理流程，AMP 自动禁用）：
+    python train-amp.py --epochs 2 --batch-size 512
+
+注意：
+    需要 PyTorch >= 1.6（torch.cuda.amp）。
+    torch.amp.GradScaler() 是 PyTorch 2.6+ 新 API，
+    本脚本使用兼容 1.6~2.x 的 torch.cuda.amp.GradScaler()。
 """
 import torch
 import torch.nn as nn
@@ -22,8 +31,14 @@ from pathlib import Path
 from model import LargeViT
 
 
-def train_one_epoch_amp(model, train_loader, criterion, optimizer, scaler, device):
-    """使用 AMP 训练一个 epoch。"""
+def train_one_epoch_amp(model, train_loader, criterion, optimizer,
+                        scaler, device, use_amp):
+    """使用 AMP 训练一个 epoch。
+
+    Args:
+        scaler: GradScaler 实例，CPU 模式下为 None。
+        use_amp: 是否启用 AMP（CUDA 可用时为 True）。
+    """
     model.train()
     total_loss = 0
     correct = 0
@@ -34,15 +49,22 @@ def train_one_epoch_amp(model, train_loader, criterion, optimizer, scaler, devic
 
         optimizer.zero_grad()
 
-        # 关键：在 autocast 上下文内调用 forward
-        with torch.autocast(device_type='cuda', dtype=torch.float16):
+        if use_amp:
+            # 关键：在 autocast 上下文内调用 forward
+            with torch.autocast(device_type='cuda', dtype=torch.float16):
+                output = model(data)
+                loss = criterion(output, target)
+
+            # GradScaler 反向传播（仅 CUDA 有效）
+            scaler.scale(loss).backward()
+            scaler.step(optimizer)
+            scaler.update()
+        else:
+            # CPU 回退：标准 FP32 训练
             output = model(data)
             loss = criterion(output, target)
-
-        # GradScaler 反向传播
-        scaler.scale(loss).backward()
-        scaler.step(optimizer)
-        scaler.update()
+            loss.backward()
+            optimizer.step()
 
         total_loss += loss.item()
         pred = output.argmax(dim=1)
@@ -105,8 +127,9 @@ def main():
     print(f"Model parameters: {param_count:,}")
     print(f"Model size (FP32): {param_count * 4 / 1e6:.1f} MB")
 
-    # AMP 组件
-    scaler = torch.amp.GradScaler("cuda")
+    # AMP 组件：使用 torch.cuda.amp（兼容 PyTorch 1.6~2.x）
+    use_amp = torch.cuda.is_available()
+    scaler = torch.cuda.amp.GradScaler() if use_amp else None
 
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
@@ -116,7 +139,8 @@ def main():
     best_acc = 0.0
     for epoch in range(1, args.epochs + 1):
         train_loss, train_acc = train_one_epoch_amp(
-            model, train_loader, criterion, optimizer, scaler, device
+            model, train_loader, criterion, optimizer, scaler, device,
+            use_amp
         )
         test_loss, test_acc = test_epoch(model, test_loader, criterion, device)
 
