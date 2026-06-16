@@ -1,0 +1,192 @@
+# torch-ai-tutor - Development Guide
+
+Instructions for AI coding assistants and developers working on the torch-ai-tutor codebase.
+
+## What This Project Is
+
+A **progressive PyTorch learning path** from zero to intermediate AI engineer. Nine step-by-step modules plus one practical project (action/), designed so each step builds on the previous one.
+
+**Core principle:** Every step must be **runnable, verifiable, and quantifiable**. No theory without code.
+
+---
+
+## Project Structure
+
+```
+torch-ai-tutor/
+├── AGENTS.md                  # This file — dev guide for AI assistants
+├── README.md                  # User-facing project overview
+├── .gitignore
+├── .env/                      # Python virtual environment (do not commit)
+├── step01/                    # Step 1: Simplest MLP + MNIST
+│   ├── step1_mnist.py         # Minimal runnable script (71 lines)
+│   ├── step1_mnist-explain.py # Same code with detailed Chinese comments
+│   └── data/                  # MNIST dataset (downloaded)
+├── step02/                    # Step 2: Modular Training Framework
+│   ├── train.py               # Entry with argparse
+│   ├── utils.py               # Trainer class, checkpoint, TensorBoard
+│   ├── train-explain.py       # Explained version
+│   ├── utils-explain.py       # Explained version
+│   └── step-02-模块化模型训练.md
+├── step03/                    # Step 3: Vision Transformer
+│   ├── model.py               # ViT architecture
+│   ├── train_transformer.py   # Training script
+│   ├── utils.py               # Training utilities
+│   ├── model-explain.py       # Explained version
+│   └── step-03-构建vision transformer模型训练 .md
+├── step04/                    # Step 4: Image Preprocessing
+│   ├── model.py
+│   ├── train_transformer.py
+│   ├── utils.py
+│   ├── analyze.py
+│   └── step-04.md
+├── step05/                    # Step 5: Normalization & Advanced Optimization
+│   ├── model_step5.py
+│   ├── train_step5.py
+│   ├── utils.py
+│   ├── ablation_step5.py
+│   └── step-05.md             # 26KB — detailed tutorial
+├── step06/                    # Step 6: PyTorch Core Mechanisms
+│   ├── main.py
+│   ├── model.py
+│   ├── train.py
+│   ├── datamanager.py
+│   ├── config.py
+│   ├── step06.py
+│   └── step6.md
+├── step07/                    # Step 7: Distributed Training (DDP)
+│   ├── main.py
+│   ├── model.py
+│   └── train.py
+├── step08/                    # Step 8: Large-Scale Training Engineering
+│   ├── main.py
+│   ├── model.py
+│   ├── moe.py                 # Mixture of Experts
+│   ├── train_transformer.py
+│   └── utils.py
+├── step09/                    # Step 9: Data Engineering
+│   ├── test/
+│   │   ├── download_oscar.py
+│   │   └── prepare_hf_corpus.py
+│   └── data/                  # HF dataset cache
+└── action/                    # Practical project: Motion Detection
+    ├── motion_detector.py     # Main detector (312 lines, most complete)
+    ├── auto_label_monitor.py  # Auto-labeling via file watch
+    ├── transform.py           # Dataset split utilities
+    ├── train.py               # YOLO training entry
+    ├── test_camera.py         # Camera connectivity test
+    ├── data.yaml              # YOLO dataset config
+    └── checkpoints/           # Trained models
+```
+
+---
+
+## What We Want / What We Don't
+
+### What we want
+
+- **Fix real bugs, well.** Reproduce the symptom on current main, fix the whole bug class (sibling call paths included).
+- **Keep steps self-contained.** Each step directory should be runnable independently (`cd stepXX && python train.py`).
+- **Explain vs. code separation.** Keep `_explain.py` files as documentation-only supplements. The main `.py` files should be clean and runnable.
+- **Chinese tutorial docs.** `.md` files are primarily in Chinese for the target audience. Keep them aligned with the code.
+- **Progressive complexity.** Each step introduces exactly one new major concept. Don't skip ahead.
+
+### What we don't want
+
+- **Orphan documentation.** Every `.md` tutorial must reference actual code in its step directory. If the code changes, the doc must change too.
+- **Hardcoded paths.** Use relative paths or `Path(__file__).parent` instead of `/mnt/vm2/...` or `/home/wayne/...`.
+- **Mixed Python versions.** The project uses Python 3.12 (in `.env/`). Don't introduce 3.10 or 3.8 specific syntax.
+- **Committing `.env/` or model checkpoints.** They're gitignored, but verify before adding new files.
+- **Changing the learning progression.** The 9-step structure is intentional. New material should fit within or extend it, not restructure it.
+
+---
+
+## Running Each Step
+
+### Prerequisites
+
+- Python 3.12
+- Virtual environment in `.env/` (contains torch, torchvision, ultralytics, opencv-python, etc.)
+- CUDA GPU (optional, most steps work on CPU for MNIST)
+
+### Quick start
+
+```bash
+cd /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor
+
+# Activate virtual environment
+source .env/bin/activate
+
+# Run any step independently
+cd step01 && python step1_mnist.py          # MLP on MNIST
+cd step02 && python train.py --epochs 10    # Modular training
+cd step03 && python train_transformer.py    # ViT on MNIST
+cd action && python motion_detector.py      # Motion detection
+```
+
+### TensorBoard
+
+All steps that use TensorBoard log to `runs/` or `logs/` subdirectories:
+
+```bash
+tensorboard --logdir=runs   # for steps 1-8
+tensorboard --logdir=logs   # for step 2
+```
+
+---
+
+## Code Conventions
+
+### File naming
+
+- Main code: `snake_case.py`
+- Explained versions: `{name}-explain.py` (keep as supplementary, don't require)
+- Tutorial docs: kebab-case with Chinese, `.md`
+
+### Python style
+
+- No trailing whitespace
+- 4-space indentation (standard)
+- `if __name__ == "__main__":` guard on all runnable scripts
+- Use `Path` from pathlib for file paths
+
+### Model saving
+
+- Checkpoint name: `latest.pt` (always overwritten)
+- Best model: `best.pt` (only updated when accuracy improves)
+- Format: `{'epoch': int, 'model': state_dict, 'optimizer': state_dict}`
+
+### Comment style
+
+- Chinese comments are expected in tutorial context
+- Use `'''` blocks for concept explanations, not inline `#` comments
+- `_explain.py` files are documentation — they don't need to be runnable, they need to be educational
+
+---
+
+## Completeness Checklist
+
+For each step, verify:
+
+- [ ] Main `.py` file is runnable (no import errors, no hardcoded paths)
+- [ ] Tutorial `.md` file covers: objective, concepts, code walkthrough, expected output
+- [ ] `_explain.py` files (if they exist) are aligned with the main code
+- [ ] Checkpoints directory exists or is created on first run
+- [ ] No references to absolute paths outside the project
+
+---
+
+## Progress Status
+
+| Step | Code | Docs | Dataset | Notes |
+|------|------|------|---------|-------|
+| 01 | 2 .py files | step-01-mlp.md | MNIST (downloaded) | Code is minimal but complete. Doc is off-topic (TensorBoard general, not MLP-specific). |
+| 02 | 4 .py files (2 explain) | step-02-模块化模型训练.md | MNIST (downloaded) | Good modular design. Trainer class with checkpoint + TensorBoard. |
+| 03 | 5 .py files | step-03...md | MNIST (downloaded) | ViT implementation present. Checkpoint best.pt exists (~156MB). |
+| 04 | 6 .py files | step-04.md, readme.md | MNIST (downloaded) | Augmentation analysis, better transforms. |
+| 05 | 7 .py files | step-05.md (26KB!) | MNIST (downloaded) | Most detailed step. Normalization, RoPE, FlashAttention topics. |
+| 06 | 8 .py files | step6.md, step-06-精简教学版...md | MNIST (downloaded) | Deep dive into autograd, gradients, optimizer internals. |
+| 07 | 3 .py files | (missing dedicated doc) | MNIST (downloaded) | DDP training. best.pt exists (~951MB — larger model). |
+| 08 | 5 .py files | (missing dedicated doc) | MNIST (downloaded) | MoE, AMP, FSDP. best_model.pth exists (~724MB). |
+| 09 | 3 .py files | (missing — only HF README) | HF cache | Data engineering. Only scripts, no step doc. |
+| action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

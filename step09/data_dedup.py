@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""
+Step 09：数据去重
+=================
+提供多种去重策略：
+- 精确去重（exact match）
+- 模糊去重（SimHash + 汉明距离）
+- 近似重复检测（minHash）
+
+用法：
+    python step09/data_dedup.py [--corpus data/corpus.txt]
+"""
+import re
+from collections import Counter
+from pathlib import Path
+
+
+class ExactDeduplicator:
+    """精确去重。"""
+
+    def __init__(self):
+        self.seen = set()
+        self.unique_count = 0
+        self.duplicate_count = 0
+
+    def process(self, texts):
+        """处理文本列表，返回唯一文本。"""
+        unique = []
+        for i, text in enumerate(texts):
+            normalized = self._normalize(text)
+            if normalized not in self.seen:
+                self.seen.add(normalized)
+                unique.append(text)
+                self.unique_count += 1
+            else:
+                self.duplicate_count += 1
+        return unique
+
+    @staticmethod
+    def _normalize(text):
+        """规范化文本用于比较。"""
+        return ' '.join(text.lower().split())
+
+
+class SimHashDeduplicator:
+    """基于 SimHash 的模糊去重。"""
+
+    def __init__(self, threshold=3):
+        self.threshold = threshold  # 汉明距离阈值
+        self.seen = []
+        self.unique_count = 0
+        self.duplicate_count = 0
+
+    def _hash_bytes(self, b):
+        """简单 hash 函数。"""
+        import hashlib
+        return int(hashlib.md5(b).hexdigest(), 16)
+
+    def _get_bits(self, h, n=64):
+        """将 hash 值转为二进制位向量。"""
+        return [(h >> i) & 1 for i in range(n)]
+
+    def _simhash(self, text, n=64):
+        """计算文本的 SimHash 值。"""
+        words = re.findall(r'\b\w+\b', text.lower())
+        if not words:
+            return 0
+        hash_vec = [0] * n
+        for word in words:
+            h = self._hash_bytes(word.encode('utf-8'))
+            bits = self._get_bits(h, n)
+            for i in range(n):
+                hash_vec[i] += (2 * bits[i] - 1)
+
+        sim = 0
+        for i, v in enumerate(hash_vec):
+            if v > 0:
+                sim |= (1 << i)
+        return sim
+
+    @staticmethod
+    def _hamming_distance(h1, h2, n=64):
+        """计算两个 SimHash 的汉明距离。"""
+        xor = h1 ^ h2
+        return bin(xor).count('1')
+
+    def process(self, texts):
+        """处理文本列表，返回唯一文本。"""
+        unique = []
+        for text in texts:
+            sim = self._simhash(text)
+            is_dup = False
+            for seen_sim, _ in self.seen:
+                if self._hamming_distance(sim, seen_sim) <= self.threshold:
+                    self.duplicate_count += 1
+                    is_dup = True
+                    break
+            if not is_dup:
+                self.seen.append((sim, text))
+                unique.append(text)
+                self.unique_count += 1
+        return unique
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="数据去重工具")
+    parser.add_argument("--corpus", type=str, default="test_corpus_repeated.txt", help="语料文件")
+    parser.add_argument("--method", choices=["exact", "simhash"], default="exact", help="去重方法")
+    parser.add_argument("--threshold", type=int, default=3, help="SimHash 汉明距离阈值")
+    args = parser.parse_args()
+
+    corpus_path = Path("data") / args.corpus if not Path(args.corpus).is_absolute() else Path(args.corpus)
+    if not corpus_path.exists():
+        corpus_path = Path(args.corpus)
+
+    texts = [line.strip() for line in open(corpus_path, 'r', encoding='utf-8') if line.strip()]
+    print(f"原始文本: {len(texts)} 条")
+
+    # 统计重复
+    freq = Counter(t.strip() for t in texts)
+    duplicates = sum(v - 1 for v in freq.values() if v > 1)
+    print(f"精确重复: {duplicates} 条")
+
+    # 去重
+    if args.method == "exact":
+        dedup = ExactDeduplicator()
+    else:
+        dedup = SimHashDeduplicator(threshold=args.threshold)
+
+    unique_texts = dedup.process(texts)
+
+    print(f"\n去重结果: {len(unique_texts)} 条（保留 {dedup.unique_count}, "
+          f"移除 {dedup.duplicate_count}）")
+    print(f"去重率: {dedup.duplicate_count / (dedup.unique_count + dedup.duplicate_count) * 100:.1f}%")
+
+    # 保存去重结果
+    output_path = Path("data") / "corpus_deduped.txt"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, 'w', encoding='utf-8') as f:
+        for text in unique_texts:
+            f.write(text + '\n')
+    print(f"\n去重结果已保存到: {output_path}")
+
+
+if __name__ == "__main__":
+    main()

@@ -8,14 +8,16 @@ def get_device():
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 class Trainer:
-    def __init__(self, model, train_loader, test_loader, args):
+    def __init__(self, model, train_loader, test_loader, args=None):
         self.model = model.to(get_device())
         self.train_loader = train_loader
         self.test_loader = test_loader
         self.args = args
         self.criterion = torch.nn.CrossEntropyLoss()
-        self.optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
+        lr = args.lr if args else 1e-3
+        self.optimizer = torch.optim.Adam(model.parameters(), lr=lr)
         self.start_epoch = 1
+        self.best_acc = 0
 
         # TensorBoard
         log_dir = Path("logs") / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -80,3 +82,15 @@ class Trainer:
         print(f"\nTest Accuracy: {correct}/{len(self.test_loader.dataset)} ({acc:.2f}%)\n")
         self.writer.add_scalar("Accuracy/test", acc, epoch)
         return acc
+
+    def run(self, epochs=None):
+        """完整训练流程。"""
+        n_epochs = epochs or (self.args.epochs if self.args else 15)
+        for epoch in range(1, n_epochs + 1):
+            avg_loss = self.train_one_epoch(epoch)
+            acc = self.test(epoch)
+            self.save_checkpoint(epoch)
+            if acc > self.best_acc:
+                self.best_acc = acc
+                self.save_checkpoint(epoch, is_best=True)
+        print(f"\n训练完成！最佳测试准确率: {self.best_acc:.2f}%")

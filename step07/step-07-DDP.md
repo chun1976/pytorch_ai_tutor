@@ -1,0 +1,143 @@
+# Step 07：分布式数据并行训练（DDP）
+
+## 学习目标
+
+- 理解分布式训练的基本原理
+- 掌握 PyTorch DDP 的使用方式
+- 学会多卡数据划分和同步
+- 理解 `torchrun` 启动方式
+
+## 核心概念
+
+### 什么是 DDP？
+
+DDP（DistributedDataParallel）是 PyTorch 的官方分布式训练方案。每张 GPU 运行一个独立进程，各自持有模型的完整副本，每步梯度同步后更新参数。
+
+```
+GPU 0 (Rank 0) ──┐
+                  ├── NCCL 通信 ── 梯度同步 ── 参数更新
+GPU 1 (Rank 1) ──┘
+```
+
+### 关键组件
+
+| 组件 | 作用 |
+|------|------|
+| `init_process_group` | 初始化分布式进程组 |
+| `DistributedSampler` | 多卡数据采样，确保不重复 |
+| `DistributedDataParallel` | 自动梯度同步的模型包装器 |
+| `torchrun` | 启动分布式训练的 launcher |
+
+## 使用方式
+
+### 1. 单卡训练（基准）
+
+```bash
+python step02/train.py --epochs 10
+```
+
+### 2. 多卡训练（DDP）
+
+```bash
+# 2 张 GPU
+torchrun --standalone --nproc_per_node=2 step07/train_ddp.py --epochs 10
+
+# 4 张 GPU
+torchrun --standalone --nproc_per_node=4 step07/train_ddp.py --epochs 10
+```
+
+### 3. 跨节点训练
+
+```bash
+# 节点 0
+torchrun --nproc_per_node=2 --nnodes=2 --node_rank=0 \
+    --master_addr="192.168.1.100" --master_port=12357 train_ddp.py
+
+# 节点 1
+torchrun --nproc_per_node=2 --nnodes=2 --node_rank=1 \
+    --master_addr="192.168.1.100" --master_port=12357 train_ddp.py
+```
+
+## 代码结构
+
+```
+step07/train_ddp.py
+├── VisionTransformer    # 模型定义（同 step06）
+├── setup()              # 初始化分布式环境
+├── main()
+│   ├── DistributedSampler  # 多卡数据划分
+│   ├── DistributedDataParallel  # 模型包装
+│   └── 训练循环
+│       ├── train_sampler.set_epoch(epoch)  # 每 epoch 重新洗牌
+│       ├── 前向传播 + 损失计算
+│       ├── 反向传播（梯度自动同步）
+│       └── rank 0 评估 + 保存 checkpoint
+└── cleanup()            # 清理进程组
+```
+
+## 关键 API 详解
+
+### DistributedSampler
+
+```python
+train_sampler = DistributedSampler(
+    train_set,
+    num_replicas=world_size,  # 总进程数
+    rank=rank,                # 当前进程号
+)
+```
+
+每个进程只拿 1/world_size 的数据，保证不重复、全覆盖。
+
+### DDP 包装
+
+```python
+model = VisionTransformer(...)
+model = DistributedDataParallel(model, device_ids=[rank])
+```
+
+DDP 会在 `backward()` 时自动对所有卡的梯度做 AllReduce 同步。
+
+### 保存模型
+
+```python
+# DDP 包装后的模型需要用 .module 访问原始模型
+torch.save(model.module.state_dict(), "checkpoint.pth")
+```
+
+## 性能对比
+
+| 方式 | 加速比 | 适用场景 |
+|------|--------|----------|
+| 单卡 | 1x | 小模型 / 单卡显存足够 |
+| 2 卡 DDP | ~1.8x | 中等模型 |
+| 4 卡 DDP | ~3.2x | 大模型 / 需要更大 batch |
+| 8 卡 DDP | ~5-6x | 超大模型 |
+
+> 注意：由于通信开销，加速比通常略低于线性。
+
+## 常见问题
+
+### Q1: 为什么不能用 `python` 直接运行 DDP 脚本？
+
+DDP 需要 `torchrun` 来设置环境变量（RANK, WORLD_SIZE 等）。直接运行只会启动一个进程，无法利用多卡。
+
+### Q2: 如何调试 DDP？
+
+```bash
+# 限制为 1 卡调试
+torchrun --standalone --nproc_per_node=1 train_ddp.py
+```
+
+### Q3: DDP 和 FSDP 有什么区别？
+
+| | DDP | FSDP |
+|---|-----|------|
+| 显存占用 | 每卡完整模型 | 参数分片存储 |
+| 通信开销 | 每步梯度同步 | 按需通信 |
+| 适用场景 | 中小模型 | 超大模型（LLM） |
+
+## 下一步
+
+- **Step 08**：进阶训练技术（AMP 混合精度、FSDP、DeepSpeed）
+- **Step 09**：数据工程（Tokenizer、去重、混合训练）
