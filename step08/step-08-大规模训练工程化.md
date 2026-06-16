@@ -43,7 +43,7 @@ model = FSDP(model, sharding_strategy=ShardingStrategy.FULL_SHARD)
 DeepSpeed 的 ZeRO 实现，支持 CPU offloading。
 
 ```bash
-deepspeed train_deepspeed.py --zero-stage 3
+deepspeed train-deepspeed.py --zero-stage 3
 ```
 
 **适用场景**：大规模训练，需要 ZeRO-3 参数分片。
@@ -64,7 +64,7 @@ deepspeed train_deepspeed.py --zero-stage 3
 
 ## 三、相关文件
 
-- `train_amp.py` — 混合精度训练
-- `train_fsdp.py` — FSDP 分片训练
-- `train_deepspeed.py` — DeepSpeed ZeRO 训练
-- `model.py` — 大 ViT 模型
+- `train-amp.py` — 混合精度训练
+- `train-fsdp.py` — FSDP 分片训练（需 torchrun 启动）
+- `train-deepspeed.py` — DeepSpeed ZeRO 训练
+- `model.py` — 大 ViT 模型（统一模型定义，所有训练脚本共用）

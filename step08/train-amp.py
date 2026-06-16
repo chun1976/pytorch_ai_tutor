@@ -7,7 +7,7 @@ Step 08 - 混合精度训练（AMP）
 - GradScaler: 防止 FP16 梯度下溢
 
 用法：
-    python train_amp.py [--epochs EPOCHS] [--batch-size N]
+    python train-amp.py [--epochs EPOCHS] [--batch-size N]
 """
 import torch
 import torch.nn as nn
@@ -19,37 +19,7 @@ import argparse
 import datetime
 from pathlib import Path
 
-
-class LargeViT(nn.Module):
-    """稍大的 ViT 用于展示大规模训练。"""
-    def __init__(self, patch_size=7, d_model=384, num_heads=8, num_layers=12, dropout=0.1):
-        super().__init__()
-        self.patch_embed = nn.Conv2d(1, d_model, kernel_size=patch_size, stride=patch_size)
-        num_patches = (28 // patch_size) ** 2
-        self.pos_embed = nn.Parameter(torch.randn(1, num_patches, d_model))
-
-        self.blocks = nn.ModuleList([
-            nn.TransformerEncoderLayer(
-                d_model=d_model, nhead=num_heads, dim_feedforward=d_model * 4,
-                dropout=dropout, batch_first=True
-            )
-            for _ in range(num_layers)
-        ])
-
-        self.norm = nn.LayerNorm(d_model)
-        self.mlp_head = nn.Linear(d_model, 10)
-
-    def forward(self, x):
-        x = self.patch_embed(x)  # (B, d_model, 4, 4)
-        x = x.flatten(2).transpose(1, 2)  # (B, 16, d_model)
-        x = x + self.pos_embed
-
-        for block in self.blocks:
-            x = block(x)
-
-        x = self.norm(x)
-        x = x.mean(dim=1)
-        return self.mlp_head(x)
+from model import LargeViT
 
 
 def train_one_epoch_amp(model, train_loader, criterion, optimizer, scaler, device):
@@ -158,10 +128,10 @@ def main():
             Path("checkpoints").mkdir(exist_ok=True)
             torch.save({
                 "epoch": epoch,
-                "model_state_dict": model.state_dict(),
-                "scaler_state_dict": scaler.state_dict(),
+                "model": model.state_dict(),
+                "optimizer": optimizer.state_dict(),
                 "test_acc": best_acc,
-            }, "checkpoints/best_amp.pth")
+            }, "checkpoints/best.pt")
 
     print(f"\n最佳测试准确率: {best_acc*100:.2f}%")
 

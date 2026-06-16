@@ -6,7 +6,7 @@ Step 08 - FSDP 分片训练
 适合显存不足以容纳完整模型的场景。
 
 用法：
-    torchrun --standalone --nproc_per_node=2 train_fsdp.py [--epochs EPOCHS]
+    torchrun --standalone --nproc_per_node=2 train-fsdp.py [--epochs EPOCHS]
 
 注意：FSDP 需要多进程启动（torchrun），不能用 python 直接运行。
 """
@@ -22,39 +22,9 @@ from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
 from torch.distributed.fsdp import MixedPrecision, ShardingStrategy
 from torch.distributed.fsdp.wrap import size_based_auto_wrap_policy
 import argparse
-import math
+from pathlib import Path
 
-
-class LargeViT(nn.Module):
-    """稍大的 ViT 用于 FSDP 演示。"""
-    def __init__(self, patch_size=7, d_model=512, num_heads=8, num_layers=12, dropout=0.1):
-        super().__init__()
-        self.patch_embed = nn.Conv2d(1, d_model, kernel_size=patch_size, stride=patch_size)
-        num_patches = (28 // patch_size) ** 2
-        self.pos_embed = nn.Parameter(torch.randn(1, num_patches, d_model))
-
-        self.blocks = nn.ModuleList([
-            nn.TransformerEncoderLayer(
-                d_model=d_model, nhead=num_heads, dim_feedforward=d_model * 4,
-                dropout=dropout, batch_first=True
-            )
-            for _ in range(num_layers)
-        ])
-
-        self.norm = nn.LayerNorm(d_model)
-        self.mlp_head = nn.Linear(d_model, 10)
-
-    def forward(self, x):
-        x = self.patch_embed(x)
-        x = x.flatten(2).transpose(1, 2)
-        x = x + self.pos_embed
-
-        for block in self.blocks:
-            x = block(x)
-
-        x = self.norm(x)
-        x = x.mean(dim=1)
-        return self.mlp_head(x)
+from model import LargeViT
 
 
 def setup(rank, world_size):
@@ -146,8 +116,11 @@ def main():
     train_loader = DataLoader(train_set, batch_size=args.batch_size, sampler=train_sampler, num_workers=2)
     test_loader = DataLoader(test_set, batch_size=1000, shuffle=False, num_workers=2)
 
-    # 模型
+    # 模型 — 使用 model.py 中的 LargeViT
     model = LargeViT().to(device)
+    if rank == 0:
+        param_count = sum(p.numel() for p in model.parameters())
+        print(f"Model parameters: {param_count:,}")
 
     # 用 FSDP 包装模型
     auto_wrap_policy = size_based_auto_wrap_policy(min_num_params=1000)
@@ -164,10 +137,6 @@ def main():
         auto_wrap_policy=auto_wrap_policy,
         device_id=device,
     )
-
-    if rank == 0:
-        param_count = sum(p.numel() for p in model.parameters())
-        print(f"Model parameters: {param_count:,}")
 
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
@@ -192,9 +161,6 @@ def main():
             if test_acc > best_acc:
                 best_acc = test_acc
                 # FSDP 保存需要 unwrap
-                from torch.distributed.fsdp import FullStateDictConfig, FullStateDictState
-                from torch.distributed.fsdp import StateDictType
-
                 with FSDP.state_dict_type(
                     model,
                     StateDictType.FULL_STATE_DICT,
@@ -215,5 +181,6 @@ def main():
 
 
 if __name__ == "__main__":
-    from pathlib import Path
+    from torch.distributed.fsdp import FullStateDictConfig, FullStateDictState
+    from torch.distributed.fsdp import StateDictType
     main()

@@ -7,7 +7,7 @@ Step 08 - DeepSpeed ZeRO 训练
 - ZeRO-3: 分片优化器状态 + 梯度 + 参数
 
 用法（需要安装 deepspeed: pip install deepspeed）：
-    deepspeed train_deepspeed.py --epochs 10 --batch-size 256
+    deepspeed train-deepspeed.py --epochs 10 --batch-size 256
 """
 import torch
 import torch.nn as nn
@@ -18,37 +18,7 @@ import argparse
 import json
 from pathlib import Path
 
-
-class LargeViT(nn.Module):
-    """稍大的 ViT 用于 DeepSpeed 演示。"""
-    def __init__(self, patch_size=7, d_model=512, num_heads=8, num_layers=12, dropout=0.1):
-        super().__init__()
-        self.patch_embed = nn.Conv2d(1, d_model, kernel_size=patch_size, stride=patch_size)
-        num_patches = (28 // patch_size) ** 2
-        self.pos_embed = nn.Parameter(torch.randn(1, num_patches, d_model))
-
-        self.blocks = nn.ModuleList([
-            nn.TransformerEncoderLayer(
-                d_model=d_model, nhead=num_heads, dim_feedforward=d_model * 4,
-                dropout=dropout, batch_first=True
-            )
-            for _ in range(num_layers)
-        ])
-
-        self.norm = nn.LayerNorm(d_model)
-        self.mlp_head = nn.Linear(d_model, 10)
-
-    def forward(self, x):
-        x = self.patch_embed(x)
-        x = x.flatten(2).transpose(1, 2)
-        x = x + self.pos_embed
-
-        for block in self.blocks:
-            x = block(x)
-
-        x = self.norm(x)
-        x = x.mean(dim=1)
-        return self.mlp_head(x)
+from model import LargeViT
 
 
 def get_deepspeed_config(zero_stage=2):
@@ -141,7 +111,7 @@ def main():
         import deepspeed
     except ImportError:
         print("DeepSpeed 未安装。运行: pip install deepspeed")
-        print("或者直接运行: deepspeed train_deepspeed.py")
+        print("或者直接运行: deepspeed train-deepspeed.py")
         return
 
     # 生成配置
@@ -170,32 +140,29 @@ def main():
     param_count = sum(p.numel() for p in model.parameters())
     print(f"Model parameters: {param_count:,}")
 
-    # 用 DeepSpeed 初始化
-    engine, optimizer, _, _ = deepspeed.initialize(
-        args=args,
+    # DeepSpeed 初始化
+    model, optimizer, _, _ = deepspeed.initialize(
+        config=config,
         model=model,
         model_parameters=model.parameters(),
-        config=config,
     )
-
-    print(f"\n开始 DeepSpeed ZeRO-{args.zero_stage} 训练...\n")
-
-    criterion = nn.CrossEntropyLoss()
-    device = engine.device
 
     best_acc = 0.0
     for epoch in range(1, args.epochs + 1):
         train_loss, train_acc = train_one_epoch_ds(
-            engine, train_loader, criterion, optimizer, device
+            model, train_loader, nn.CrossEntropyLoss(), optimizer, "cuda"
         )
-        test_loss, test_acc = test_epoch_ds(engine, test_loader, criterion, device)
+        test_loss, test_acc = test_epoch_ds(
+            model, test_loader, nn.CrossEntropyLoss(), "cuda"
+        )
 
         print(f"Epoch {epoch:2d} | Train Loss: {train_loss:.4f} Acc: {train_acc*100:.1f}% | "
               f"Test Loss: {test_loss:.4f} Acc: {test_acc*100:.1f}%")
 
         if test_acc > best_acc:
             best_acc = test_acc
-            engine.save_checkpoint("checkpoints", tag=f"epoch_{epoch}")
+            Path("checkpoints").mkdir(exist_ok=True)
+            model.save_checkpoint("checkpoints", "ds_best")
 
     print(f"\n最佳测试准确率: {best_acc*100:.2f}%")
 
