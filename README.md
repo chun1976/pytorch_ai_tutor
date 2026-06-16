@@ -21,18 +21,25 @@
 | 中级 → 高级 | 12-24 个月 | Transformer 深入、大模型训练（SFT/RLHF）、Diffusion、多模态 |
 | 高级科学家 | 2-5 年 | 架构创新、理论融合、大规模系统 |
 
-> 完整路线图和 36 步详细任务分解详见 [完整成长路径](ai%20grow%20path.md)
+> 完整路线图和 36 步详细任务分解详见 [完整成长路径](ai_grow_path.md)
 
 ### 📁 项目结构
 
 ```
 torch-ai-tutor/
-├── step01~step09/             # 9 个渐进式学习步骤（代码 + 教程）
-├── action/                    # 实战项目：运动检测
-├── ai grow path.md            # 📖 完整 AI 成长路径（36 步路线图）
-├── ai训练相关的数据结构和算法.md  # 📖 PyTorch 核心技术参考
-├── ai训练-torchvision.transforms .md
-└── ai训练-归一化.md
+├── step01/                 MLP + MNIST 完整训练流程
+├── step02/                 模块化、可复用训练框架
+├── step03/                 从零构建 Vision Transformer
+├── step04/                 torchvision.transforms 图像预处理
+├── step05/                 归一化原理 + Transformer 高级优化
+├── step06/                 PyTorch 核心机制（autograd/Hook/调度器）
+├── step07/                 分布式数据并行训练（DDP）
+├── step08/                 大规模训练（AMP/ZeRO/FSDP）
+├── step09/                 数据工程（tokenizer/去重/混合/预处理）
+├── action/                 实战项目：运动检测与数据标注
+├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
+├── ai训练相关的数据结构和算法.md   PyTorch 核心技术参考
+└── README.md               本文件
 ```
 
 ## 🚀 快速开始
@@ -54,7 +61,7 @@ pip install ultralytics opencv-python Pillow
 
 ```bash
 # Step 1: MLP 训练
-cd step01 && python step1_mnist.py
+cd step01 && python mlp_tutorial.py --epochs 15 --lr 1e-3
 
 # Step 2: 模块化训练框架
 cd step02 && python train.py --batch-size 128 --epochs 10 --lr 0.001
@@ -62,15 +69,18 @@ cd step02 && python train.py --batch-size 128 --epochs 10 --lr 0.001
 # Step 3: Vision Transformer
 cd step03 && python train_transformer.py
 
-# 实战：运动检测
-cd action && python motion_detector.py --mode frame_diff
+# Step 7: DDP 分布式训练
+torchrun --standalone --nproc_per_node=2 step07/train_ddp.py
+
+# Step 9: 数据工程
+cd step09 && python tokenizer_train.py --vocab-size 5000
 ```
 
 ## 📖 文档导航
 
 | 文档 | 说明 |
 |------|------|
-| [完整成长路径](ai%20grow%20path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
+| [完整成长路径](ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
 | [PyTorch 数据结构与算法](ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
 | 各 step 目录下的 `.md` 文件 | 每个步骤的详细教程文档 |
 
