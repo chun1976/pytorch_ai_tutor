@@ -9,6 +9,11 @@ Step 08 - FSDP 分片训练
     torchrun --standalone --nproc_per_node=2 train-fsdp.py [--epochs EPOCHS]
 
 注意：FSDP 需要多进程启动（torchrun），不能用 python 直接运行。
+
+注意：此脚本使用 LargeViT 模型。如需使用 LLaMA 模型，
+请修改第 27 行的导入语句：
+    from model_llama import LLaMA, LLaMAConfig, llama_config_1b
+    model = LLaMA(llama_config_1b())
 """
 import os
 import torch

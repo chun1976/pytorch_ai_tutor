@@ -1,0 +1,10 @@
+# torch-ai-tutor Action: Motion Detection & Deployment
+# pip install -r requirements.txt
+
+torch
+torchvision
+opencv-python-headless  # for motion detection (headless = no GUI needed)
+ultralytics  # YOLOv8 for object detection
+pillow  # PIL for image drawing
+supervision  # annotation overlays for YOLO results
+watchdog  # file system event monitoring (auto_label_monitor.py)

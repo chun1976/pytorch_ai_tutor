@@ -1,0 +1,7 @@
+# torch-ai-tutor Step 09: Data Engineering
+# pip install -r requirements.txt
+
+torch
+datasets  # HuggingFace datasets
+tokenizers  # HuggingFace tokenizers
+sentencepiece  # for train_tokenizer.py

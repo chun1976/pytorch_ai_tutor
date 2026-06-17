@@ -1,0 +1,6 @@
+# torch-ai-tutor Step 03: Vision Transformer
+# pip install -r requirements.txt
+
+torch
+torchvision
+tensorboard

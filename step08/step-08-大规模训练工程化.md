@@ -67,4 +67,73 @@ deepspeed train-deepspeed.py --zero-stage 3
 - `train-amp.py` — 混合精度训练
 - `train-fsdp.py` — FSDP 分片训练（需 torchrun 启动）
 - `train-deepspeed.py` — DeepSpeed ZeRO 训练
+
+---
+
+## 四、LLaMA 风格 1B-2B 模型
+
+Step 08 新增 LLaMA 风格解码器模型，展示现代大语言模型的核心架构组件。
+
+### 模型架构
+
+```
+LLaMA Architecture:
+┌─────────────────────────────────────────┐
+│ Token Embedding (vocab_size × n_embd)    │
+├─────────────────────────────────────────┤
+│ Transformer Blocks (n_layers):           │
+│   ├── Pre-Norm (RMSNorm)                 │
+│   ├── Grouped-Query Attention            │
+│   │   ├── RoPE Positional Encoding       │
+│   │   └── Scaled Dot-Product Attention  │
+│   ├── Pre-Norm (RMSNorm)                 │
+│   └── SwiGLU Feed-Forward               │
+├─────────────────────────────────────────┤
+│ RMSNorm → Linear Head                   │
+└─────────────────────────────────────────┘
+```
+
+### 关键组件
+
+| 组件 | 说明 | 优势 |
+|------|------|------|
+| **RMSNorm** | Root Mean Square LayerNorm | 比 LayerNorm 更稳定、更快 |
+| **SwiGLU** | Swish-Gated Linear Unit | 比标准 FFN 性能更好 |
+| **RoPE** | Rotary Positional Embeddings | 外推能力强 |
+| **GQA** | Grouped-Query Attention | 减少 KV 头数量，加速推理 |
+
+### 配置示例
+
+```python
+from model_llama import LLaMA, llama_config_1b, llama_config_2b
+
+# ~1B 参数配置
+cfg_1b = llama_config_1b()
+# n_layers=24, n_embd=2048, n_heads=16, n_kv_heads=8
+
+# ~2B 参数配置
+cfg_2b = llama_config_2b()
+# n_layers=32, n_embd=2560, n_heads=16, n_kv_heads=8
+```
+
+### 参数规模对比
+
+| 配置 | n_layers | n_embd | n_heads | n_kv_heads | 参数量 |
+|------|----------|--------|---------|------------|--------|
+| ~1B | 24 | 2048 | 16 | 8 | ~1.0B |
+| ~2B | 32 | 2560 | 16 | 8 | ~2.0B |
+
+### 运行基准测试
+
+```bash
+cd step08 && python benchmark_comparison.py --device cuda --mode all
+```
+
+### 相关文件
+
+- `model_llama.py` — LLaMA 模型实现（SwiGLU + RMSNorm + RoPE + GQA）
+- `benchmark_comparison.py` — AMP/DDP 基准测试
+- `train-amp.py` — 混合精度训练（使用 LLaMA 模型）
+- `train-deepspeed.py` — DeepSpeed 训练（参考注释使用 LLaMA）
+- `train-fsdp.py` — FSDP 训练（参考注释使用 LLaMA）
 - `model.py` — 大 ViT 模型（统一模型定义，所有训练脚本共用）

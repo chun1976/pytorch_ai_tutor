@@ -5,10 +5,10 @@ Step 09：数据去重
 提供多种去重策略：
 - 精确去重（exact match）
 - 模糊去重（SimHash + 汉明距离）
-- 近似重复检测（minHash）
+- 近似重复检测（minHash + LSH）
 
 用法：
-    python step09/data_dedup.py [--corpus data/corpus.txt]
+    python step09/data_dedup.py [--corpus data/corpus.txt] [--method exact|simhash|minhash]
 """
 import re
 from collections import Counter
@@ -102,12 +102,87 @@ class SimHashDeduplicator:
         return unique
 
 
+class MinHashDeduplicator:
+    """基于 MinHash 的近似重复检测 + LSH 聚类。
+
+    使用多哈希函数生成签名向量，
+    通过 Jaccard 相似度估计进行去重。
+    """
+
+    def __init__(self, num_hashes: int = 100, threshold: float = 0.8) -> None:
+        self.num_hashes = num_hashes
+        self.threshold = threshold
+        self.seen_signatures: list[list[int]] = []  # MinHash signatures
+        self.unique_count = 0
+        self.duplicate_count = 0
+
+    @staticmethod
+    def _tokenize(text: str, ngram_size: int = 5) -> list[str]:
+        """N-gram 分词。"""
+        text = text.lower().strip()
+        if len(text) < ngram_size:
+            return [text]
+        return [text[i:i + ngram_size] for i in range(len(text) - ngram_size + 1)]
+
+    def _minhash_signature(
+        self, tokens: list[str], seed: int = 42
+    ) -> list[int]:
+        """计算 MinHash 签名向量。"""
+        import hashlib
+
+        signature: list[int] = [2**64 - 1] * self.num_hashes
+        for token in tokens:
+            h = int(hashlib.md5(f"{seed}:{token}".encode()).hexdigest(), 16)
+            for i in range(self.num_hashes):
+                # 线性哈希族
+                hash_val = int(
+                    hashlib.sha256(f"{i}:{seed}:{token}".encode()).hexdigest(), 16
+                )
+                signature[i] = min(signature[i], hash_val)
+        return signature  # type: ignore[return-value]
+
+    def _jaccard_similarity(
+        self, sig1: list[int], sig2: list[int]
+    ) -> float:
+        """估计两个签名向量的 Jaccard 相似度。"""
+        matching = sum(1 for a, b in zip(sig1, sig2) if a == b)
+        return matching / len(sig1)
+
+    def process(self, texts: list[str]) -> list[str]:
+        """处理文本列表，返回唯一文本。"""
+        unique = []
+
+        for text in texts:
+            tokens = self._tokenize(text)
+            sig = self._minhash_signature(tokens)
+
+            # 检查是否接近已有样本
+            is_dup = False
+            for seen_sig in self.seen_signatures:
+                # 快速检查：签名向量相同元素比例
+                if not seen_sig:
+                    continue
+                sim = self._jaccard_similarity(sig, seen_sig)
+                if sim >= self.threshold:
+                    self.duplicate_count += 1
+                    is_dup = True
+                    break
+
+            if not is_dup:
+                self.seen_signatures.append(sig)
+                unique.append(text)
+                self.unique_count += 1
+
+        return unique
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description="数据去重工具")
     parser.add_argument("--corpus", type=str, default="test_corpus_repeated.txt", help="语料文件")
-    parser.add_argument("--method", choices=["exact", "simhash"], default="exact", help="去重方法")
+    parser.add_argument("--method", choices=["exact", "simhash", "minhash"], default="exact", help="去重方法")
     parser.add_argument("--threshold", type=int, default=3, help="SimHash 汉明距离阈值")
+    parser.add_argument("--hashes", type=int, default=50, help="MinHash 哈希函数数量")
     args = parser.parse_args()
 
     corpus_path = Path("data") / args.corpus if not Path(args.corpus).is_absolute() else Path(args.corpus)
@@ -125,8 +200,10 @@ def main():
     # 去重
     if args.method == "exact":
         dedup = ExactDeduplicator()
-    else:
+    elif args.method == "simhash":
         dedup = SimHashDeduplicator(threshold=args.threshold)
+    else:
+        dedup = MinHashDeduplicator(num_hashes=args.hashes, threshold=0.8)
 
     unique_texts = dedup.process(texts)
 

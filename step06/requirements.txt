@@ -1,0 +1,5 @@
+# torch-ai-tutor Step 06: PyTorch Core Mechanisms
+# pip install -r requirements.txt
+
+torch
+torchvision

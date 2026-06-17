@@ -1,0 +1,8 @@
+# torch-ai-tutor Step 07: Distributed Training (DDP)
+# pip install -r requirements.txt
+#
+# Requires NCCL backend (CUDA GPUs). Run with:
+#   torchrun --standalone --nproc_per_node=N train_ddp.py
+
+torch
+torchvision

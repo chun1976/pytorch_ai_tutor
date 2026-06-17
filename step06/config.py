@@ -1,5 +1,8 @@
+from __future__ import annotations
+
 import torch
 from dataclasses import dataclass
+
 
 # ------------------- 1. 配置类 -------------------
 @dataclass
@@ -15,7 +18,7 @@ class Config:
     dropout: float = 0.1
     device: torch.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    def print_info(self):
+    def print_info(self) -> None:
         print("训练配置：")
         print(f"  Device          : {self.device}")
         print(f"  Batch size      : {self.batch_size}")

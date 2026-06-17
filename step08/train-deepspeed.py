@@ -8,6 +8,11 @@ Step 08 - DeepSpeed ZeRO 训练
 
 用法（需要安装 deepspeed: pip install deepspeed）：
     deepspeed train-deepspeed.py --epochs 10 --batch-size 256
+
+注意：此脚本使用 LargeViT 模型。如需使用 LLaMA 模型，
+请修改第 21 行的导入语句：
+    from model_llama import LLaMA, LLaMAConfig, llama_config_1b
+    model = LLaMA(llama_config_1b())
 """
 import torch
 import torch.nn as nn

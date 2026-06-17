@@ -1,0 +1,7 @@
+# torch-ai-tutor Step 05: Normalization & Advanced Optimization
+# pip install -r requirements.txt
+
+torch
+torchvision
+matplotlib
+flash-attn  # optional, auto-detected if available

@@ -1,0 +1,10 @@
+# torch-ai-tutor Step 08: Large-Scale Training Engineering
+# pip install -r requirements.txt
+#
+# Requires NCCL backend (CUDA GPUs) for DDP/FSDP.
+# Run with: torchrun --standalone --nproc_per_node=N train-amp.py
+
+torch
+torchvision
+deepspeed  # optional, for train-deepspeed.py
+accelerate  # optional, for benchmark comparison

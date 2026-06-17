@@ -1,4 +1,6 @@
 # 文件 3: ablation_step5.py  （一键跑 ablation 对比实验）
+from __future__ import annotations
+
 import subprocess
 configs = [
     ("baseline", []),

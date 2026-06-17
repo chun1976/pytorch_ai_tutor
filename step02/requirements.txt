@@ -1,0 +1,6 @@
+# torch-ai-tutor Step 02: Modular Training Framework
+# pip install -r requirements.txt
+
+torch
+torchvision
+tensorboard

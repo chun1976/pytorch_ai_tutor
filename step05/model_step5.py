@@ -1,11 +1,15 @@
 # model_step5.py  (Step 5 最终完整版：自动 FlashAttention + 正确 RoPE + 可视化兼容)
+from __future__ import annotations
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import math
+from typing import Sequence
+
 
 class MultiHeadAttention(nn.Module):
-    def __init__(self, d_model=384, num_heads=8):
+    def __init__(self, d_model: int = 384, num_heads: int = 8) -> None:
         super().__init__()
         self.d_model = d_model
         self.num_heads = num_heads
@@ -15,9 +19,9 @@ class MultiHeadAttention(nn.Module):
         self.W_q = nn.Linear(d_model, d_model, bias=False)
         self.W_k = nn.Linear(d_model, d_model, bias=False)
         self.W_v = nn.Linear(d_model, d_model, bias=False)
-        self.W_o = nn.Linear(d_model, d_model)
+        self.W_o: nn.Linear = nn.Linear(d_model, d_model)
 
-    def forward(self, x, return_attn=False):
+    def forward(self, x: torch.Tensor, return_attn: bool = False) -> tuple[torch.Tensor, torch.Tensor | None]:
         B, N, _ = x.shape
 
         q = self.W_q(x).view(B, N, self.num_heads, self.head_dim).transpose(1, 2)  # (B, H, N, D)
@@ -38,8 +42,16 @@ class MultiHeadAttention(nn.Module):
 
         return output, None
 
+
 class VisionTransformerStep5(nn.Module):
-    def __init__(self, patch_size=7, d_model=384, num_heads=8, num_layers=6, use_rope=False):
+    def __init__(
+        self,
+        patch_size: int = 7,
+        d_model: int = 384,
+        num_heads: int = 8,
+        num_layers: int = 6,
+        use_rope: bool = False,
+    ) -> None:
         super().__init__()
         self.patch_size = patch_size
         self.d_model = d_model
@@ -47,13 +59,13 @@ class VisionTransformerStep5(nn.Module):
         self.head_dim = d_model // num_heads
         self.use_rope = use_rope
 
-        self.patch_embed = nn.Conv2d(1, d_model, kernel_size=patch_size, stride=patch_size)
+        self.patch_embed: nn.Conv2d = nn.Conv2d(1, d_model, kernel_size=patch_size, stride=patch_size)
         num_patches = (28 // patch_size) ** 2
         self.num_patches = num_patches
 
         # 位置编码
         if not use_rope:
-            self.pos_embed = nn.Parameter(torch.randn(1, num_patches, d_model) * 0.02)
+            self.pos_embed: nn.Parameter = nn.Parameter(torch.randn(1, num_patches, d_model) * 0.02)
         else:
             self.pos_embed = None
             # RoPE 预计算 cos/sin
@@ -79,10 +91,10 @@ class VisionTransformerStep5(nn.Module):
             ]) for _ in range(num_layers)
         ])
 
-        self.norm = nn.LayerNorm(d_model)
-        self.head = nn.Linear(d_model, 10)
+        self.norm: nn.LayerNorm = nn.LayerNorm(d_model)
+        self.head: nn.Linear = nn.Linear(d_model, 10)
 
-    def _apply_rope(self, x):
+    def _apply_rope(self, x: torch.Tensor) -> torch.Tensor:
         # x: (B, H, N, D)
         x1 = x[..., :self.head_dim//2]
         x2 = x[..., self.head_dim//2:]
@@ -91,13 +103,13 @@ class VisionTransformerStep5(nn.Module):
         x_rot = torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
         return x_rot
 
-    def forward(self, x, return_attn=False):
+    def forward(self, x: torch.Tensor, return_attn: bool = False) -> tuple[torch.Tensor, torch.Tensor | None]:
         x = self.patch_embed(x).flatten(2).transpose(1, 2)  # (B, N, C)
 
         if not self.use_rope:
             x = x + self.pos_embed
 
-        attn_weights = None
+        attn_weights: torch.Tensor | None = None
         for ln1, attn, ln2, ff in self.blocks:
             residual = x
             x = ln1(x)
