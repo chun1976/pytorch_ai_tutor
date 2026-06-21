@@ -33,17 +33,17 @@ GPU 1 (Rank 1) ──┘
 ### 1. 单卡训练（基准）
 
 ```bash
-python step02/train.py --epochs 10
+python train.py --epochs 10
 ```
 
 ### 2. 多卡训练（DDP）
 
 ```bash
 # 2 张 GPU
-torchrun --standalone --nproc_per_node=2 step07/train_ddp.py --epochs 10
+torchrun --standalone --nproc_per_node=2 train.py --epochs 10
 
 # 4 张 GPU
-torchrun --standalone --nproc_per_node=4 step07/train_ddp.py --epochs 10
+torchrun --standalone --nproc_per_node=4 train.py --epochs 10
 ```
 
 ### 3. 跨节点训练
@@ -51,28 +51,41 @@ torchrun --standalone --nproc_per_node=4 step07/train_ddp.py --epochs 10
 ```bash
 # 节点 0
 torchrun --nproc_per_node=2 --nnodes=2 --node_rank=0 \
-    --master_addr="192.168.1.100" --master_port=12357 train_ddp.py
+    --master_addr="192.168.1.100" --master_port=12357 train.py
 
 # 节点 1
 torchrun --nproc_per_node=2 --nnodes=2 --node_rank=1 \
-    --master_addr="192.168.1.100" --master_port=12357 train_ddp.py
+    --master_addr="192.168.1.100" --master_port=12357 train.py
 ```
 
 ## 代码结构
 
 ```
-step07/train_ddp.py
-├── VisionTransformer    # 模型定义（同 step06）
-├── setup()              # 初始化分布式环境
-├── main()
-│   ├── DistributedSampler  # 多卡数据划分
-│   ├── DistributedDataParallel  # 模型包装
-│   └── 训练循环
-│       ├── train_sampler.set_epoch(epoch)  # 每 epoch 重新洗牌
-│       ├── 前向传播 + 损失计算
-│       ├── 反向传播（梯度自动同步）
-│       └── rank 0 评估 + 保存 checkpoint
-└── cleanup()            # 清理进程组
+step07/
+├── config.py              # 配置类 (Config, DDP 参数)
+├── model.py               # VisionTransformer 模型定义
+├── datamanager.py         # 数据加载 + DistributedSampler
+├── trainer_ddp.py         # DDP Trainer 类 (训练循环, checkpoint)
+├── train.py               # 统一入口点 (DDP + 单卡模式)
+└── step-07-DDP.md         # 本教程文档
+```
+
+### train.py 工作流程
+
+```
+train.py
+├── 检测 RANK 环境变量
+├── DDP 模式:
+│   ├── setup_ddp()          # init_process_group
+│   ├── get_train_test_loaders()  # DistributedSampler
+│   ├── VisionTransformer    # 模型定义
+│   ├── DistributedDataParallel  # 包装模型
+│   └── DDPTrainer.run()     # 训练循环
+├── 单卡模式:
+│   ├── MNISTDataLoader      # 普通 DataLoader
+│   ├── VisionTransformer    # 模型定义
+│   └── DDPTrainer.run()     # 训练循环 (无 DDP)
+└── cleanup_ddp()            # 清理进程组
 ```
 
 ## 关键 API 详解
@@ -126,7 +139,7 @@ DDP 需要 `torchrun` 来设置环境变量（RANK, WORLD_SIZE 等）。直接�
 
 ```bash
 # 限制为 1 卡调试
-torchrun --standalone --nproc_per_node=1 train_ddp.py
+torchrun --standalone --nproc_per_node=1 train.py
 ```
 
 ### Q3: DDP 和 FSDP 有什么区别？

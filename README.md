@@ -70,7 +70,7 @@ cd step02 && python train.py --batch-size 128 --epochs 10 --lr 0.001
 cd step03 && python train_transformer.py
 
 # Step 7: DDP 分布式训练
-torchrun --standalone --nproc_per_node=2 step07/train_ddp.py
+torchrun --standalone --nproc_per_node=2 step07/train.py
 
 # Step 9: 数据工程
 cd step09 && python tokenizer_train.py --vocab-size 5000
