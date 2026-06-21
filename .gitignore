@@ -12,5 +12,9 @@ events.*
 refs/
 snapshots/
 thoughts/
-.check*
-
+.check*/
+# Model checkpoints (large binary files)
+*.pt
+*.pth
+*.ckpt
+*/checkpoints/
