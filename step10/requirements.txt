@@ -1,0 +1,3 @@
+# Step 10: Scaling Laws — Dependencies
+# No additional packages beyond the project base (torch, torchvision, matplotlib, numpy).
+# If matplotlib is missing, experiments still run but plots won't be generated.

@@ -1,0 +1,299 @@
+[
+  {
+    "name": "tiny_data0.1",
+    "d_model": 32,
+    "num_heads": 2,
+    "num_layers": 1,
+    "d_ff": 128,
+    "num_train_samples": 6000,
+    "param_count": 15146,
+    "flops_per_sample": 165504,
+    "total_flops": 5958144000,
+    "best_val_accuracy": 22.38,
+    "final_val_loss": 2.2056,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.3374,
+        "val_loss": 2.3497,
+        "val_accuracy": 8.23
+      },
+      {
+        "epoch": 2,
+        "train_loss": 2.3099,
+        "val_loss": 2.2844,
+        "val_accuracy": 12.36
+      },
+      {
+        "epoch": 3,
+        "train_loss": 2.2483,
+        "val_loss": 2.2056,
+        "val_accuracy": 22.38
+      }
+    ]
+  },
+  {
+    "name": "tiny_data0.5",
+    "d_model": 32,
+    "num_heads": 2,
+    "num_layers": 1,
+    "d_ff": 128,
+    "num_train_samples": 30000,
+    "param_count": 15146,
+    "flops_per_sample": 165504,
+    "total_flops": 29790720000,
+    "best_val_accuracy": 22.19,
+    "final_val_loss": 2.2058,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.3476,
+        "val_loss": 2.3497,
+        "val_accuracy": 8.23
+      },
+      {
+        "epoch": 2,
+        "train_loss": 2.3155,
+        "val_loss": 2.2869,
+        "val_accuracy": 12.23
+      },
+      {
+        "epoch": 3,
+        "train_loss": 2.2488,
+        "val_loss": 2.2058,
+        "val_accuracy": 22.19
+      }
+    ]
+  },
+  {
+    "name": "tiny_data1.0",
+    "d_model": 32,
+    "num_heads": 2,
+    "num_layers": 1,
+    "d_ff": 128,
+    "num_train_samples": 60000,
+    "param_count": 15146,
+    "flops_per_sample": 165504,
+    "total_flops": 59581440000,
+    "best_val_accuracy": 22.12,
+    "final_val_loss": 2.2056,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.3477,
+        "val_loss": 2.3497,
+        "val_accuracy": 8.23
+      },
+      {
+        "epoch": 2,
+        "train_loss": 2.3157,
+        "val_loss": 2.2874,
+        "val_accuracy": 12.23
+      },
+      {
+        "epoch": 3,
+        "train_loss": 2.2497,
+        "val_loss": 2.2056,
+        "val_accuracy": 22.12
+      }
+    ]
+  },
+  {
+    "name": "small_data0.1",
+    "d_model": 64,
+    "num_heads": 4,
+    "num_layers": 2,
+    "d_ff": 256,
+    "num_train_samples": 6000,
+    "param_count": 104842,
+    "flops_per_sample": 1314048,
+    "total_flops": 47305728000,
+    "best_val_accuracy": 37.97,
+    "final_val_loss": 1.8081,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.4161,
+        "val_loss": 2.4115,
+        "val_accuracy": 11.03
+      },
+      {
+        "epoch": 2,
+        "train_loss": 2.2879,
+        "val_loss": 2.168,
+        "val_accuracy": 21.21
+      },
+      {
+        "epoch": 3,
+        "train_loss": 2.0202,
+        "val_loss": 1.8081,
+        "val_accuracy": 37.97
+      }
+    ]
+  },
+  {
+    "name": "small_data0.5",
+    "d_model": 64,
+    "num_heads": 4,
+    "num_layers": 2,
+    "d_ff": 256,
+    "num_train_samples": 30000,
+    "param_count": 104842,
+    "flops_per_sample": 1314048,
+    "total_flops": 236528640000,
+    "best_val_accuracy": 42.76,
+    "final_val_loss": 1.7185,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.4075,
+        "val_loss": 2.4115,
+        "val_accuracy": 11.03
+      },
+      {
+        "epoch": 2,
+        "train_loss": 2.2698,
+        "val_loss": 2.136,
+        "val_accuracy": 20.86
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.9602,
+        "val_loss": 1.7185,
+        "val_accuracy": 42.76
+      }
+    ]
+  },
+  {
+    "name": "small_data1.0",
+    "d_model": 64,
+    "num_heads": 4,
+    "num_layers": 2,
+    "d_ff": 256,
+    "num_train_samples": 60000,
+    "param_count": 104842,
+    "flops_per_sample": 1314048,
+    "total_flops": 473057280000,
+    "best_val_accuracy": 43.45,
+    "final_val_loss": 1.7112,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.4068,
+        "val_loss": 2.4115,
+        "val_accuracy": 11.03
+      },
+      {
+        "epoch": 2,
+        "train_loss": 2.269,
+        "val_loss": 2.1322,
+        "val_accuracy": 20.08
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.956,
+        "val_loss": 1.7112,
+        "val_accuracy": 43.45
+      }
+    ]
+  },
+  {
+    "name": "medium_data0.1",
+    "d_model": 128,
+    "num_heads": 4,
+    "num_layers": 4,
+    "d_ff": 512,
+    "num_train_samples": 6000,
+    "param_count": 802826,
+    "flops_per_sample": 10492416,
+    "total_flops": 377726976000,
+    "best_val_accuracy": 55.77,
+    "final_val_loss": 1.2892,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.5063,
+        "val_loss": 2.5246,
+        "val_accuracy": 10.21
+      },
+      {
+        "epoch": 2,
+        "train_loss": 2.0636,
+        "val_loss": 1.6561,
+        "val_accuracy": 43.12
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.5039,
+        "val_loss": 1.2892,
+        "val_accuracy": 55.77
+      }
+    ]
+  },
+  {
+    "name": "medium_data0.5",
+    "d_model": 128,
+    "num_heads": 4,
+    "num_layers": 4,
+    "d_ff": 512,
+    "num_train_samples": 30000,
+    "param_count": 802826,
+    "flops_per_sample": 10492416,
+    "total_flops": 1888634880000,
+    "best_val_accuracy": 63.49,
+    "final_val_loss": 1.0903,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.5051,
+        "val_loss": 2.5246,
+        "val_accuracy": 10.21
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.8601,
+        "val_loss": 1.4459,
+        "val_accuracy": 50.23
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.3445,
+        "val_loss": 1.0903,
+        "val_accuracy": 63.49
+      }
+    ]
+  },
+  {
+    "name": "medium_data1.0",
+    "d_model": 128,
+    "num_heads": 4,
+    "num_layers": 4,
+    "d_ff": 512,
+    "num_train_samples": 60000,
+    "param_count": 802826,
+    "flops_per_sample": 10492416,
+    "total_flops": 3777269760000,
+    "best_val_accuracy": 64.63,
+    "final_val_loss": 1.0518,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.5051,
+        "val_loss": 2.5246,
+        "val_accuracy": 10.21
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.825,
+        "val_loss": 1.4178,
+        "val_accuracy": 51.21
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.3116,
+        "val_loss": 1.0518,
+        "val_accuracy": 64.63
+      }
+    ]
+  }
+]
