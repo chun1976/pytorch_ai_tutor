@@ -542,7 +542,7 @@ class TestTrainingIntegration:
             batch_size=2,
             lr=1e-2,  # 较高的学习率以便快速看到变化
             seed=42,
-            device="cpu",
+            device="cpu", checkpoint_dir=str(tmp_path / "ckpt"),
         )
 
         trainer = Trainer(train_cfg, dataset, tok)
@@ -574,14 +574,14 @@ class TestTrainingIntegration:
             batch_size=2,
             lr=1e-2,
             seed=42,
-            device="cpu",
+            device="cpu", checkpoint_dir=str(tmp_path / "ckpt"),
         )
 
         trainer = Trainer(train_cfg, dataset, tok)
         trainer.train()
 
-        # 检查点保存到 step11/checkpoints/（硬编码路径）
-        ckpt_path = pathlib.Path(__file__).parent.parent / "step11" / "checkpoints" / "test_ckpt.pt"
+        # 检查点保存到 TrainConfig.checkpoint_dir（此处为临时目录）
+        ckpt_path = pathlib.Path(str(tmp_path / "ckpt")) / "test_ckpt.pt"
         trainer.save_checkpoint(1, 0.5, filename="test_ckpt.pt")
 
         assert ckpt_path.exists(), f"Checkpoint file should exist at {ckpt_path}"
@@ -619,7 +619,7 @@ class TestTrainingIntegration:
             batch_size=2,
             lr=1e-2,
             seed=42,
-            device="cpu",
+            device="cpu", checkpoint_dir=str(tmp_path / "ckpt"),
         )
 
         trainer = Trainer(train_cfg, dataset, tok)
@@ -657,7 +657,7 @@ class TestTrainingIntegration:
 class TestLossComputation:
     """验证 teacher forcing 损失计算的正确性。"""
 
-    def test_loss_computation(self) -> None:
+    def test_loss_computation(self, tmp_path: pathlib.Path) -> None:
         """损失计算应正确处理 shifted logits 和 labels。"""
         # 创建一个小模型
         config = DecoderOnlyLMConfig(
@@ -691,7 +691,7 @@ class TestLossComputation:
             d_model=32, n_heads=4, n_layers=1,
             vocab_size=100, max_seq_len=16,
             apply_lora=False, epochs=1, batch_size=2,
-            lr=1e-3, seed=42, device="cpu",
+            lr=1e-3, seed=42, device="cpu", checkpoint_dir=str(tmp_path / "ckpt"),
         )
         trainer = Trainer(train_cfg, type('DummyDataset', (), {
             'samples': [], '__len__': lambda self: 0,
@@ -745,7 +745,7 @@ class TestTrainer:
             d_model=32, n_heads=4, n_layers=1,
             vocab_size=tok.vocab_size_actual(), max_seq_len=16,
             lora_rank=2, apply_lora=True,
-            epochs=1, batch_size=1, lr=1e-3, seed=42, device="cpu",
+            epochs=1, batch_size=1, lr=1e-3, seed=42, device="cpu", checkpoint_dir=str(tmp_path / "ckpt"),
         )
 
         trainer = Trainer(train_cfg, dataset, tok)
@@ -771,7 +771,7 @@ class TestTrainer:
             d_model=32, n_heads=4, n_layers=1,
             vocab_size=tok.vocab_size_actual(), max_seq_len=16,
             apply_lora=False,
-            epochs=10, batch_size=1, lr=1e-3, seed=42, device="cpu",
+            epochs=10, batch_size=1, lr=1e-3, seed=42, device="cpu", checkpoint_dir=str(tmp_path / "ckpt"),
         )
 
         trainer = Trainer(train_cfg, dataset, tok)

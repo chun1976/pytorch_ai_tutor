@@ -46,8 +46,10 @@
 - [x] 文档参数量与预期输出改为实测值
 - [x] 数据扩充到 389 条（含 6 类任务）
 - [x] 新增 `tests/test_step11_prepare_data.py`（12 项）
+- [x] 新增 `export.py`（LoRA 折叠导出）+ 6 项测试
+- [x] 修复 LoRA 与 RoPE 的顺序（LoRA 先叠加再旋转），使推理可折叠
 - [ ] 新增 `evaluate.py`（PPL + LoRA/全参对比）
-- [ ] 新增 `export.py`（合并权重 + 推理）
+- [x] 新增 `export.py`（合并权重 + 推理一致性校验）
 
 ## Phase 4：大模型课程（Step 12–22）
 

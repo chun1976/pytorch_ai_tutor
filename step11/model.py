@@ -276,22 +276,30 @@ class CausalSelfAttention(nn.Module):
         B, T, _ = x.shape
 
         # Q/K/V 投影
-        q = self.W_q(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)      # (B, H, T, D)
-        k = self.W_k(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
-        v = self.W_v(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        base_q = self.W_q(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)      # (B, H, T, D)
+        base_k = self.W_k(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        base_v = self.W_v(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+
+        # LoRA 修正必须在 RoPE 之前叠加：
+        #   q = (W_q + ΔW_q) x, 然后再做 RoPE
+        # 若先 RoPE 再加 LoRA，等价于让 LoRA 输出绕过位置编码，
+        # 既不符合 LoRA 的数学定义，也无法在推理时折叠。
+        if self.apply_lora:
+            q = base_q + self.lora_Q(x).view(
+                B, T, self.n_heads, self.head_dim
+            ).transpose(1, 2)
+            k = base_k + self.lora_K(x).view(
+                B, T, self.n_heads, self.head_dim
+            ).transpose(1, 2)
+            v = base_v + self.lora_V(x).view(
+                B, T, self.n_heads, self.head_dim
+            ).transpose(1, 2)
+        else:
+            q, k, v = base_q, base_k, base_v
 
         # 应用 RoPE 位置编码到 Q 和 K
         q = self._apply_rope(q)
         k = self._apply_rope(k)
-
-        # 加上 LoRA 修正（如果启用）
-        if self.apply_lora:
-            lora_q = self.lora_Q(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
-            lora_k = self.lora_K(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
-            lora_v = self.lora_V(x).view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
-            q = q + lora_q
-            k = k + lora_k
-            v = v + lora_v
 
         # 使用 PyTorch 2.x 的 SDPA，is_causal=True 自动施加下三角掩码
         attn_output = F.scaled_dot_product_attention(

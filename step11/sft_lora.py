@@ -335,6 +335,12 @@ class Trainer:
         self.tokenizer = tokenizer
         self.device = torch.device(train_config.device)
 
+        # checkpoint 目录：相对路径统一相对 step11/ 解析
+        ckpt_dir = Path(train_config.checkpoint_dir)
+        if not ckpt_dir.is_absolute():
+            ckpt_dir = PROJECT_ROOT / ckpt_dir
+        self.checkpoints_dir = ckpt_dir
+
         # 设置随机种子
         random.seed(train_config.seed)
         torch.manual_seed(train_config.seed)
@@ -556,8 +562,8 @@ class Trainer:
         Returns:
             检查点文件路径
         """
-        CHECKPOINTS_DIR.mkdir(parents=True, exist_ok=True)
-        filepath = CHECKPOINTS_DIR / filename
+        self.checkpoints_dir.mkdir(parents=True, exist_ok=True)
+        filepath = self.checkpoints_dir / filename
 
         checkpoint = {
             "epoch": epoch,

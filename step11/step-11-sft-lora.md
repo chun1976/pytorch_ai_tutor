@@ -294,6 +294,20 @@ python sft_lora.py --epochs 40 --batch-size 4 --resume checkpoints/latest.pt
 python sft_lora.py --epochs 20 --batch-size 4 --eval-after-train
 ```
 
+### 5.5 导出合并后的模型
+
+LoRA 训练只保存低秩分支。推理前可以把 LoRA 折叠进 `W_q/W_k/W_v`：
+
+```bash
+python export.py --checkpoint checkpoints/latest.pt --output checkpoints/merged.pt --check
+```
+
+`--check` 会在折叠前后各跑一次前向，要求 `max|Δlogits| < 1e-4`。
+实测：参数量 `4,303,360 → 3,492,352`，`max|Δlogits| = 5.2e-06`。
+
+> 注意：LoRA 必须在 **RoPE 之前**叠加（`q = (W_q + ΔW_q)x` 后再旋转）。
+> 若先做 RoPE 再加 LoRA，LoRA 输出会绕过位置编码，既不符合数学定义，也无法在推理时折叠。
+
 ---
 
 ## 6. 实验建议
