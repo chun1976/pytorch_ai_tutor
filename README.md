@@ -36,8 +36,11 @@ torch-ai-tutor/
 ├── step07/                 分布式数据并行训练（DDP）
 ├── step08/                 大规模训练（AMP/ZeRO/FSDP）
 ├── step09/                 数据工程（tokenizer/去重/混合/预处理）
+├── step10/                 缩放定律（Scaling Laws）实验
+├── step11/                 指令微调（SFT）+ LoRA 低秩适配
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
+├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–22）
 ├── ai训练相关的数据结构和算法.md   PyTorch 核心技术参考
 └── README.md               本文件
 ```
@@ -74,6 +77,23 @@ torchrun --standalone --nproc_per_node=2 step07/train.py
 
 # Step 9: 数据工程
 cd step09 && python tokenizer_train.py --vocab-size 5000
+
+# Step 10: Scaling Laws（快速验证）
+cd step10 && python scaling_laws.py --config minimal --epochs 3
+
+# Step 11: 指令微调 + LoRA
+cd step11 && python prepare_data.py --expand 330
+cd step11 && python sft_lora.py --epochs 20 --batch-size 4 --lora-rank 4
+```
+
+### 运行测试
+
+```bash
+# 使用项目虚拟环境（Python 3.12）
+.env/bin/python -m pytest -q
+
+# 只跑某一步
+.env/bin/python -m pytest tests/test_step11_sft.py -q
 ```
 
 ## 📖 文档导航
@@ -81,6 +101,7 @@ cd step09 && python tokenizer_train.py --vocab-size 5000
 | 文档 | 说明 |
 |------|------|
 | [完整成长路径](ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
+| [大模型课程规划](docs/大模型课程规划.md) | Step 10–22 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
 | [PyTorch 数据结构与算法](ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
 | 各 step 目录下的 `.md` 文件 | 每个步骤的详细教程文档 |
 

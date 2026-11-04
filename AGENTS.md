@@ -4,7 +4,7 @@ Instructions for AI coding assistants and developers working on the torch-ai-tut
 
 ## What This Project Is
 
-A **progressive PyTorch learning path** from zero to intermediate AI engineer. Nine step-by-step modules plus one practical project (action/), designed so each step builds on the previous one.
+A **progressive PyTorch learning path** from zero to intermediate AI engineer. Eleven step-by-step modules plus one practical project (action/), designed so each step builds on the previous one. Steps 10–11 form the beginning of the **LLM track** (Scaling Laws → SFT + LoRA), with Steps 12–22 planned in `docs/大模型课程规划.md`.
 
 **Core principle:** Every step must be **runnable, verifiable, and quantifiable**. No theory without code.
 
@@ -69,6 +69,18 @@ torch-ai-tutor/
 │   │   ├── download_oscar.py
 │   │   └── prepare_hf_corpus.py
 │   └── data/                  # HF dataset cache
+├── step10/                    # Step 10: Scaling Laws experiments
+│   ├── model.py               # Scalable Vision Transformer
+│   ├── scaling_laws.py        # MNIST proxy experiment runner
+│   ├── scaling_laws_lm.py     # Language-model scaling experiment
+│   ├── fit_scaling_law.py     # Power-law fit + compute-optimal extrapolation
+│   └── step-10-scaling-laws.md
+├── step11/                    # Step 11: SFT + LoRA
+│   ├── model.py               # Decoder-only LM + LoRA
+│   ├── sft_lora.py            # Training entry
+│   ├── prepare_data.py        # Rebuild instruction dataset
+│   ├── seed_data/             # Seed instructions (tracked)
+│   └── step-11-sft-lora.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -97,7 +109,7 @@ torch-ai-tutor/
 - **Hardcoded paths.** Use relative paths or `Path(__file__).parent` instead of `/mnt/vm2/...` or `/home/wayne/...`.
 - **Mixed Python versions.** The project uses Python 3.12 (in `.env/`). Don't introduce 3.10 or 3.8 specific syntax.
 - **Committing `.env/` or model checkpoints.** They're gitignored, but verify before adding new files.
-- **Changing the learning progression.** The 9-step structure is intentional. New material should fit within or extend it, not restructure it.
+- **Changing the learning progression.** The 9-step core structure is intentional. New material should fit within or extend it (Steps 10–22 form the LLM track), not restructure it.
 
 ---
 
@@ -121,7 +133,17 @@ source .env/bin/activate
 cd step01 && python step1_mnist.py          # MLP on MNIST
 cd step02 && python train.py --epochs 10    # Modular training
 cd step03 && python train_transformer.py    # ViT on MNIST
+cd step10 && python scaling_laws.py --config minimal --epochs 3   # Scaling laws
+cd step11 && python prepare_data.py --expand 330                   # Build SFT data
+cd step11 && python sft_lora.py --epochs 20                        # SFT + LoRA
 cd action && python motion_detector.py      # Motion detection
+```
+
+### Tests
+
+```bash
+.env/bin/python -m pytest -q          # full suite
+.env/bin/python -m pytest tests/test_step11_sft.py -q
 ```
 
 ### TensorBoard
@@ -188,5 +210,7 @@ For each step, verify:
 | 06 | 8 .py files | step6.md, step-06-精简教学版...md | MNIST (downloaded) | Deep dive into autograd, gradients, optimizer internals. |
 | 07 | 3 .py files | (missing dedicated doc) | MNIST (downloaded) | DDP training. best.pt exists (~951MB — larger model). |
 | 08 | 5 .py files | (missing dedicated doc) | MNIST (downloaded) | MoE, AMP, FSDP. best_model.pth exists (~724MB). |
-| 09 | 3 .py files | (missing — only HF README) | HF cache | Data engineering. Only scripts, no step doc. |
+| 09 | 3 .py files | step-09-数据工程.md | HF cache | Data engineering. Tokenizer / dedup / mixture / preprocess. |
+| 10 | 5 .py files | step-10-scaling-laws.md | MNIST (downloaded) | MNIST proxy (9 configs) + language-model scaling + power-law fit. CPU-only works. |
+| 11 | 6 .py files | step-11-sft-lora.md | Instruction JSONL (389 samples, generated) | Decoder-only LM + LoRA SFT. Run `prepare_data.py` first. ~4.3M params, 0.57% trainable. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

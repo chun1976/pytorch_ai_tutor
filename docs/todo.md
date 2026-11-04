@@ -15,45 +15,68 @@
 - [x] action/transformer.py 重命名为 dataset_split.py
 - [x] README.md 更新对齐实际结构
 
-## Phase 3：进行中
+## Phase 3：大模型课程地基（Step 10/11）
 
-### Step 08：大规模训练工程化 ✅
+> 详细施工图见 [大模型课程规划](大模型课程规划.md)。
 
-- [x] 创建 `train-amp.py`（AMP 混合精度训练）
-- [x] 创建 `train-deepspeed.py`（DeepSpeed ZeRO 集成）
-- [x] 创建 `train-fsdp.py`（FSDP 原生分片）
-- [x] 创建 `step-08-大规模训练工程化.md` 教程文档
-- [x] 统一 LargeViT 模型（从 model.py import，修复 d_model 不一致）
-- [x] 修复版本兼容：`torch.amp.GradScaler` → `torch.cuda.amp.GradScaler()`（兼容 PyTorch 1.6~2.x）
-- [x] 修复版本兼容：AMP/CPU 回退 — CPU 环境下自动禁用 autocast+GradScaler
-- [ ] 验证：在有限显存下训练更大模型不 OOM（需要 CUDA 环境）
-- [ ] 验证：`torchrun` 可执行 FSDP 多进程训练（需要 CUDA 环境）
+### Step 10：Scaling Laws
 
-### Step 10+：大模型训练进阶
+- [x] 实验运行器 `scaling_laws.py` + 可缩放 ViT `model.py`
+- [x] 教程文档 `step-10-scaling-laws.md`
+- [x] 回归测试 `tests/test_step10_scaling.py`
+- [x] 新增语言模型版实验 `scaling_laws_lm.py`（交叉熵 loss）
+- [x] 新增幂律拟合 `fit_scaling_law.py`（`L(N,D)` + compute-optimal 外推）
+- [x] 重跑 `--config default --epochs 5` 并提交 `results/` 与 `results/plots/`
+- [x] 文档明确 MNIST 版为「视觉代理实验」
+- [x] 修复 `generate_plots` 的 `np.polyfit` 维度 bug（改用 `lstsq`）
+- [x] 修复 `DecoderOnlyLM.forward` 的 teacher-forcing 形状 bug（`logits[:, :-1]`）
 
-- [ ] Step 10：Scaling Laws 实验（Chinchilla 曲线复现）
-- [ ] Step 11：监督微调 SFT + LoRA/QLoRA
-- [ ] Step 12：偏好对齐（Reward Model + DPO）
-- [ ] Step 13：MoE 架构实现
-- [ ] Step 14：多模态预训练（CLIP/LLaVA 基础）
-- [ ] Step 15：持续预训练 + 领域自适应
-- [ ] Step 16：可靠实验复现 + ablation 规范
-- [ ] Step 17：知识蒸馏（Teacher-Student）
-- [ ] Step 18：模型量化（PTQ/QAT/AWQ/GPTQ）
-- [ ] Step 19：推理引擎与服务化部署（vLLM/TGI）
-- [ ] Step 20：模型评估与 A/B 测试
+### Step 11：SFT + LoRA
 
-### 质量保障
+- [x] Decoder-only LM + LoRA 实现（`model.py`）
+- [x] 训练脚本 `sft_lora.py` + 教学版 `sft_lora-explain.py`
+- [x] 教程文档 `step-11-sft-lora.md`
+- [x] 回归测试 `tests/test_step11_sft.py`
+- [x] 数据可复现：`prepare_data.py` + `seed_data/`（当前 `data/` 被 gitignore）
+- [x] 依赖声明 `requirements.txt`
+- [x] 词表对齐（去掉固定 5025 的浪费）
+- [x] dropout 语义拆分（模型 / LoRA 分支）
+- [x] 真正的门控 SwiGLU（当前名实不符）
+- [x] 修复 `merge_and_unload` 的 bias 形状 bug
+- [x] 文档参数量与预期输出改为实测值
+- [x] 数据扩充到 389 条（含 6 类任务）
+- [x] 新增 `tests/test_step11_prepare_data.py`（12 项）
+- [ ] 新增 `evaluate.py`（PPL + LoRA/全参对比）
+- [ ] 新增 `export.py`（合并权重 + 推理）
+
+## Phase 4：大模型课程（Step 12–22）
+
+- [ ] Step 12：预训练（tiny GPT + packing + z-loss + 续训）
+- [ ] Step 13：奖励模型（Bradley-Terry）+ DPO
+- [ ] Step 14：PPO / GRPO
+- [ ] Step 15：量化（PTQ / QAT / GPTQ-lite / NF4）
+- [ ] Step 16：推理与服务（KV cache / GQA / continuous batching / FastAPI）
+- [ ] Step 17：评估体系（CI / 污染检测 / 消融表）
+- [ ] Step 18：MoE（路由 + 负载均衡）
+- [ ] Step 19：多模态（tiny CLIP + 投影层）
+- [ ] Step 20：长上下文（RoPE 插值 / NTK / YaRN）
+- [ ] Step 21：Agent / RAG（function calling + 检索）
+- [ ] Step 22：Capstone（端到端 pipeline + 报告）
+- [ ] Step 23（可选）：知识蒸馏
+
+## Phase 5：质量保障
 
 - [ ] 每个 step 的 Python 文件通过 `py_compile` 验证
 - [ ] Step 01-04 确保能跑通 1 epoch
 - [ ] Step 07 DDP 确保 `torchrun` 可执行
 - [ ] 所有 `.md` 教程检查链接与引用
 - [ ] 统一命名规范（kebab-case）
+- [x] `pytest` 全量通过（147 项，CPU）
 
-### 文档完善
+## 文档完善
 
-- [ ] 为每个 step 添加快速参考卡片（1 页）
+- [ ] 每个 step 添加快速参考卡片（1 页）
 - [ ] 完善 `ai_grow_path.md` 的工程化项目推荐
 - [ ] 添加常见问题 FAQ
 - [ ] 创建 Docker 开发环境配置
+- [ ] 维护 [大模型课程规划](大模型课程规划.md) 的进度看板
