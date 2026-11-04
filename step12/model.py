@@ -177,7 +177,9 @@ class CausalSelfAttention(nn.Module):
 
         # Scaled dot-product attention with causal mask
         attn_output = F.scaled_dot_product_attention(
-            q, k, v, dropout_p=self.config.dropout, is_causal=True
+            q, k, v,
+            dropout_p=self.config.dropout if self.training else 0.0,
+            is_causal=True,
         )
 
         # Merge heads and output projection
