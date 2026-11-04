@@ -15,7 +15,7 @@ class Trainer:
     train_loader/test_loader:训练/测试数据加载器
 
     '''
-    def __init__(self, model, train_loader, test_loader, args):
+    def __init__(self, model, train_loader, test_loader, args, checkpoint_dir="checkpoints"):
         # 模型绑定到设备
         self.model = model.to(get_device())
         # 保存数据加载器和参数
@@ -26,6 +26,7 @@ class Trainer:
         self.criterion = torch.nn.CrossEntropyLoss()
         self.optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
         self.start_epoch = 1
+        self.checkpoint_dir = Path(checkpoint_dir)
 
         # TensorBoard
         log_dir = Path("logs") / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -33,7 +34,7 @@ class Trainer:
         print(f"TensorBoard: tensorboard --logdir={log_dir.parent}")
 
         # 自动加载最新 checkpoint
-        ckpt_path = Path("checkpoints") / "latest.pt"
+        ckpt_path = self.checkpoint_dir / "latest.pt"
         if ckpt_path.exists():
             self.load_checkpoint(ckpt_path)
 
@@ -44,11 +45,11 @@ class Trainer:
             'model': self.model.state_dict(),
             'optimizer': self.optimizer.state_dict(),
         }
-        latest_path = Path("checkpoints/latest.pt")
-        latest_path.parent.mkdir(exist_ok=True)
+        self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        latest_path = self.checkpoint_dir / "latest.pt"
         torch.save(state, latest_path)
         if is_best:
-            torch.save(state, Path("checkpoints/best.pt"))
+            torch.save(state, self.checkpoint_dir / "best.pt")
 
     # 加载checkpoint
     def load_checkpoint(self, path):

@@ -22,6 +22,7 @@ class Trainer:
         train_loader: DataLoader,
         test_loader: DataLoader,
         args: Any,
+        checkpoint_dir: Path | str = "checkpoints",
     ) -> None:
         self.model = model.to(get_device())
         self.train_loader = train_loader
@@ -32,6 +33,7 @@ class Trainer:
             model.parameters(), lr=args.lr
         )
         self.start_epoch: int = 1
+        self.checkpoint_dir: Path = Path(checkpoint_dir)
 
         # TensorBoard
         log_dir = Path("logs") / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -39,7 +41,7 @@ class Trainer:
         print(f"TensorBoard: tensorboard --logdir={log_dir.parent}")
 
         # 自动加载最新 checkpoint
-        ckpt_path = Path("checkpoints") / "latest.pt"
+        ckpt_path = self.checkpoint_dir / "latest.pt"
         if ckpt_path.exists():
             self.load_checkpoint(ckpt_path)
 
@@ -49,11 +51,11 @@ class Trainer:
             'model': self.model.state_dict(),
             'optimizer': self.optimizer.state_dict(),
         }
-        latest_path = Path("checkpoints/latest.pt")
-        latest_path.parent.mkdir(exist_ok=True)
+        self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        latest_path = self.checkpoint_dir / "latest.pt"
         torch.save(state, latest_path)
         if is_best:
-            torch.save(state, Path("checkpoints/best.pt"))
+            torch.save(state, self.checkpoint_dir / "best.pt")
 
     def load_checkpoint(self, path: Path | str) -> None:
         state: dict[str, Any] = torch.load(path, weights_only=False)

@@ -37,7 +37,10 @@ class TestTrainerInit:
     ) -> None:
         """Verify Trainer class instantiation."""
         (tmp_path / "checkpoints").mkdir(exist_ok=True)
-        trainer = Trainer(dummy_model, mnist_train_loader, mnist_test_loader, Args())
+        trainer = Trainer(
+            dummy_model, mnist_train_loader, mnist_test_loader, Args(),
+            checkpoint_dir=tmp_path / "checkpoints",
+        )
         assert trainer.model is not None
         assert trainer.optimizer is not None
         assert trainer.start_epoch == 1
@@ -63,14 +66,20 @@ class TestTrainerCheckpoint:
 
         monkeypatch.setattr(utils_mod, "get_device", fake_get_device)
 
-        trainer = Trainer(dummy_model, mnist_train_loader, mnist_test_loader, Args())
+        trainer = Trainer(
+            dummy_model, mnist_train_loader, mnist_test_loader, Args(),
+            checkpoint_dir=temp_checkpoint_dir,
+        )
         original_state = {k: v.clone() for k, v in trainer.model.state_dict().items()}
 
         # Save checkpoint at epoch 5
         trainer.save_checkpoint(5)
 
         # Create new trainer and load
-        trainer2 = Trainer(dummy_model, mnist_train_loader, mnist_test_loader, Args())
+        trainer2 = Trainer(
+            dummy_model, mnist_train_loader, mnist_test_loader, Args(),
+            checkpoint_dir=temp_checkpoint_dir,
+        )
         trainer2.load_checkpoint(temp_checkpoint_dir / "latest.pt")
 
         # State dicts should match
@@ -92,7 +101,10 @@ class TestTrainerSingleEpoch:
     ) -> None:
         """Run 1 epoch, verify loss is a finite float."""
         (tmp_path / "checkpoints").mkdir(exist_ok=True)
-        trainer = Trainer(dummy_model, mnist_train_loader, mnist_test_loader, Args())
+        trainer = Trainer(
+            dummy_model, mnist_train_loader, mnist_test_loader, Args(),
+            checkpoint_dir=tmp_path / "checkpoints",
+        )
         loss = trainer.train_one_epoch(1)
 
         assert isinstance(loss, float), f"Expected float loss, got {type(loss)}"
