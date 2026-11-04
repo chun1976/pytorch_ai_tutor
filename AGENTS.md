@@ -96,6 +96,13 @@ torch-ai-tutor/
 │   ├── dpo_train.py
 │   ├── evaluate_winrate.py
 │   └── step-13-alignment-dpo.md
+├── step14/                    # Step 14: PPO + GRPO
+│   ├── rewards.py             # rule / length / RM rewards
+│   ├── rollout.py             # sampling + completion log-prob + GAE
+│   ├── value_head.py
+│   ├── ppo_train.py
+│   ├── grpo_train.py
+│   └── step-14-ppo-grpo.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -233,4 +240,5 @@ For each step, verify:
 | 11 | 6 .py files | step-11-sft-lora.md | Instruction JSONL (389 samples, generated) | Decoder-only LM + LoRA SFT. Run `prepare_data.py` first. ~4.3M params, 0.57% trainable. |
 | 12 | 6 .py files | step-12-pretraining.md | Offline sample + generated corpus | GPT pretraining: RMSNorm/GQA/SwiGLU, packing, z-loss, spike rollback. tiny 3.1M, CPU 200 steps ~90s. |
 | 13 | 5 .py files | step-13-alignment-dpo.md | Preferences (389 pairs, generated) | Bradley-Terry RM + DPO. RM acc 0.881; DPO margin +0.29 @120 steps. |
+| 14 | 6 .py files | step-14-ppo-grpo.md | Preferences (reused) | PPO (GAE/clip/KL) + GRPO (group-relative). Reward flat at this model scale; mechanics verified by tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

@@ -1,0 +1,206 @@
+{
+  "log_data": [
+    {
+      "step": 0,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.1410781294107437,
+      "value_loss": 2.4147109985351562,
+      "approx_kl": -0.06158459186553955,
+      "clip_frac": 0.75,
+      "entropy": 4.995871067047119
+    },
+    {
+      "step": 1,
+      "mean_reward": 0.38750001788139343,
+      "policy_loss": -0.0018191784620285034,
+      "value_loss": 0.3433653712272644,
+      "approx_kl": -0.0234375,
+      "clip_frac": 0.0,
+      "entropy": 1.644399881362915
+    },
+    {
+      "step": 2,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.13532206416130066,
+      "value_loss": 0.03347184136509895,
+      "approx_kl": 0.041165828704833984,
+      "clip_frac": 0.25,
+      "entropy": 6.290529251098633
+    },
+    {
+      "step": 3,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.07849076390266418,
+      "value_loss": 0.0009820129489526153,
+      "approx_kl": 0.05026066303253174,
+      "clip_frac": 0.25,
+      "entropy": 3.3561384677886963
+    },
+    {
+      "step": 4,
+      "mean_reward": 0.42500001192092896,
+      "policy_loss": -0.04150819778442383,
+      "value_loss": 0.001364242285490036,
+      "approx_kl": -0.0070122480392456055,
+      "clip_frac": 0.0,
+      "entropy": 3.6033053398132324
+    },
+    {
+      "step": 5,
+      "mean_reward": 0.38750001788139343,
+      "policy_loss": -0.04756912589073181,
+      "value_loss": 0.0010161611717194319,
+      "approx_kl": -0.030997037887573242,
+      "clip_frac": 0.0,
+      "entropy": 1.6791424751281738
+    },
+    {
+      "step": 6,
+      "mean_reward": 0.5,
+      "policy_loss": -0.06641869246959686,
+      "value_loss": 0.0021820804104208946,
+      "approx_kl": -0.04462242126464844,
+      "clip_frac": 0.0,
+      "entropy": 4.98848819732666
+    },
+    {
+      "step": 7,
+      "mean_reward": 0.375,
+      "policy_loss": -0.020984351634979248,
+      "value_loss": 0.003829207504168153,
+      "approx_kl": -0.001473546028137207,
+      "clip_frac": 0.0,
+      "entropy": 4.419983386993408
+    },
+    {
+      "step": 8,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.016762685030698776,
+      "value_loss": 0.00042781958472914994,
+      "approx_kl": -0.021332621574401855,
+      "clip_frac": 0.0,
+      "entropy": 5.005311965942383
+    },
+    {
+      "step": 9,
+      "mean_reward": 0.5,
+      "policy_loss": -0.007415059953927994,
+      "value_loss": 0.00035083817783743143,
+      "approx_kl": -0.011311054229736328,
+      "clip_frac": 0.0,
+      "entropy": 4.488184928894043
+    },
+    {
+      "step": 10,
+      "mean_reward": 0.46000000834465027,
+      "policy_loss": -0.005203455686569214,
+      "value_loss": 0.001191480434499681,
+      "approx_kl": -0.0034224987030029297,
+      "clip_frac": 0.0,
+      "entropy": 4.9672322273254395
+    },
+    {
+      "step": 11,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.00592002272605896,
+      "value_loss": 0.0005330792046152055,
+      "approx_kl": -0.004708647727966309,
+      "clip_frac": 0.0,
+      "entropy": 3.3643417358398438
+    },
+    {
+      "step": 12,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.010619625449180603,
+      "value_loss": 0.001392191625200212,
+      "approx_kl": -0.0020514726638793945,
+      "clip_frac": 0.0,
+      "entropy": 4.309075355529785
+    },
+    {
+      "step": 13,
+      "mean_reward": 0.42500001192092896,
+      "policy_loss": -0.009414523839950562,
+      "value_loss": 0.00037191883893683553,
+      "approx_kl": -0.010863184928894043,
+      "clip_frac": 0.0,
+      "entropy": 3.1407222747802734
+    },
+    {
+      "step": 14,
+      "mean_reward": 0.5,
+      "policy_loss": -0.030143335461616516,
+      "value_loss": 0.0015314018819481134,
+      "approx_kl": -0.010290861129760742,
+      "clip_frac": 0.0,
+      "entropy": 3.32802152633667
+    },
+    {
+      "step": 15,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.034835487604141235,
+      "value_loss": 0.000878249469678849,
+      "approx_kl": -0.040184974670410156,
+      "clip_frac": 0.0,
+      "entropy": 2.64310622215271
+    },
+    {
+      "step": 16,
+      "mean_reward": 0.42500001192092896,
+      "policy_loss": -0.05071410536766052,
+      "value_loss": 0.00027558603323996067,
+      "approx_kl": -0.04154086112976074,
+      "clip_frac": 0.0,
+      "entropy": 3.329017162322998
+    },
+    {
+      "step": 17,
+      "mean_reward": 0.42500001192092896,
+      "policy_loss": -0.06764191389083862,
+      "value_loss": 0.0002630953676998615,
+      "approx_kl": -0.04602646827697754,
+      "clip_frac": 0.0,
+      "entropy": 2.138943672180176
+    },
+    {
+      "step": 18,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.053728532046079636,
+      "value_loss": 0.0005494512734003365,
+      "approx_kl": 0.02175438404083252,
+      "clip_frac": 0.0,
+      "entropy": 2.8223981857299805
+    },
+    {
+      "step": 19,
+      "mean_reward": 0.4625000059604645,
+      "policy_loss": -0.06692404299974442,
+      "value_loss": 0.00013153294275980443,
+      "approx_kl": -0.0365176796913147,
+      "clip_frac": 0.0,
+      "entropy": 3.2517051696777344
+    }
+  ],
+  "total_steps": 20,
+  "config": {
+    "d_model": 256,
+    "n_heads": 8,
+    "n_layers": 4,
+    "vocab_size": 5025,
+    "max_seq_len": 128,
+    "steps": 20,
+    "batch_prompts": 4,
+    "max_new_tokens": 24,
+    "lr": 0.0001,
+    "clip_eps": 0.2,
+    "k_epochs": 2,
+    "kl_coef": 0.1,
+    "gamma": 1.0,
+    "gae_lambda": 0.95,
+    "reward": "rm",
+    "device": "cpu",
+    "seed": 42,
+    "sft_checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step11/checkpoints/latest.pt",
+    "out_dir": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step14"
+  }
+}

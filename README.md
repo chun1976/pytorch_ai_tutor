@@ -40,6 +40,7 @@ torch-ai-tutor/
 ├── step11/                 指令微调（SFT）+ LoRA 低秩适配
 ├── step12/                 预训练（GPT：RMSNorm/GQA/SwiGLU + packing）
 ├── step13/                 对齐（奖励模型 + DPO）
+├── step14/                 强化学习对齐（PPO + GRPO）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
 ├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–22）
@@ -96,6 +97,10 @@ cd step12 && python train_pretrain.py --preset tiny --max-steps 200 --device cpu
 cd step13 && python make_preference_data.py
 cd step13 && python train_rm.py --epochs 3 --device cpu
 cd step13 && python dpo_train.py --sft-checkpoint ../step11/checkpoints/latest.pt --max-steps 120 --device cpu
+
+# Step 14: PPO / GRPO
+cd step14 && python ppo_train.py --steps 40 --device cpu
+cd step14 && python grpo_train.py --steps 20 --device cpu
 ```
 
 ### 运行测试

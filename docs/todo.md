@@ -55,7 +55,7 @@
 
 - [x] Step 12：预训练（tiny GPT + packing + z-loss + 续训）
 - [x] Step 13：奖励模型（Bradley-Terry）+ DPO
-- [ ] Step 14：PPO / GRPO
+- [x] Step 14：PPO / GRPO
 - [ ] Step 15：量化（PTQ / QAT / GPTQ-lite / NF4）
 - [ ] Step 16：推理与服务（KV cache / GQA / continuous batching / FastAPI）
 - [ ] Step 17：评估体系（CI / 污染检测 / 消融表）
