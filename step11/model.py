@@ -552,12 +552,13 @@ class DecoderOnlyLM(nn.Module):
                 v, _ = torch.topk(logits, top_k)
                 logits[logits < v[:, [-1]]] = float('-inf')
 
-            # 温度缩放 + softmax
-            logits = logits / temperature
-            probs = F.softmax(logits, dim=-1)
-
-            # 采样
-            idx_next = torch.multinomial(probs, num_samples=1)  # (B, 1)
+            # 温度缩放 + softmax（temperature<=0 时使用贪心解码）
+            if temperature <= 0:
+                idx_next = torch.argmax(logits, dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                probs = F.softmax(logits, dim=-1)
+                idx_next = torch.multinomial(probs, num_samples=1)  # (B, 1)
             generated = torch.cat([generated, idx_next], dim=1)
 
         return generated
@@ -586,3 +587,17 @@ class DecoderOnlyLM(nn.Module):
         for block in self.blocks:
             trainable.extend(block.trainable_params())
         return trainable
+
+    def freeze_non_lora(self) -> None:
+        """冻结除 LoRA A/B 之外的所有参数。
+
+        不能按名字是否含 "lora" 判断：``lora_Q.base_linear`` 名字里也含
+        "lora"，但它必须冻结。这里按模块类型精确处理。
+        """
+        if not self.config.apply_lora:
+            return
+        self.requires_grad_(False)
+        for module in self.modules():
+            if isinstance(module, LoRALinear):
+                module.lora_A.requires_grad_(True)
+                module.lora_B.requires_grad_(True)

@@ -308,6 +308,33 @@ python export.py --checkpoint checkpoints/latest.pt --output checkpoints/merged.
 > 注意：LoRA 必须在 **RoPE 之前**叠加（`q = (W_q + ΔW_q)x` 后再旋转）。
 > 若先做 RoPE 再加 LoRA，LoRA 输出会绕过位置编码，既不符合数学定义，也无法在推理时折叠。
 
+### 5.6 评估（PPL + LoRA/全参对比）
+
+```bash
+# 评估单个 checkpoint（默认取数据集最后 10% 作为评估集）
+python evaluate.py --checkpoint checkpoints/latest.pt --device cpu
+
+# 对比 LoRA 与全参数微调
+python sft_lora.py --epochs 20 --no-lora --checkpoint-dir checkpoints/full
+python evaluate.py \
+  --checkpoint checkpoints/latest.pt \
+  --baseline-checkpoint checkpoints/full/latest.pt \
+  --out results/eval.json
+```
+
+输出内容：
+
+| 指标 | 说明 |
+|------|------|
+| `total_params` | 模型总参数量 |
+| `trainable_params` | 实际参与训练的参数量（LoRA 模式只计 A/B） |
+| `eval_loss` | 评估集交叉熵（忽略 pad） |
+| `eval_ppl` | `exp(eval_loss)` |
+| `tokens_per_sec` | 评估吞吐 |
+| `samples` | 固定 prompt 的贪心生成 |
+
+实测（LoRA，1 epoch）：`loss=2.60, ppl=13.5`，可训练参数 `24,576`。
+
 ---
 
 ## 6. 实验建议

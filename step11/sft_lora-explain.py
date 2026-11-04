@@ -308,6 +308,7 @@ class TrainConfig:
             lora_rank=self.lora_rank,
             lora_alpha=self.lora_alpha,
             lora_dropout=self.lora_dropout,
+            dropout=self.lora_dropout,  # 教学版：模型 dropout 与 LoRA dropout 保持一致
             apply_lora=self.apply_lora,
         )
 
@@ -326,6 +327,12 @@ class Trainer:
         self.tokenizer = tokenizer
         self.device = torch.device(train_config.device)
 
+        # checkpoint 目录：相对路径统一相对 step11/ 解析
+        ckpt_dir = Path(train_config.checkpoint_dir)
+        if not ckpt_dir.is_absolute():
+            ckpt_dir = Path(__file__).parent / ckpt_dir
+        self.checkpoints_dir = ckpt_dir
+
         # 设置随机种子（保证实验可复现）
         random.seed(train_config.seed)
         torch.manual_seed(train_config.seed)
@@ -335,6 +342,9 @@ class Trainer:
         # 创建模型
         model_cfg = train_config.to_model_config()
         self.model = DecoderOnlyLM(model_cfg).to(self.device)
+
+        # LoRA 模式下冻结所有非 LoRA 参数（按模块类型，避免误伤 base_linear）
+        self.model.freeze_non_lora()
 
         # 打印模型信息
         total_params = self.model.param_count()
@@ -581,9 +591,8 @@ class Trainer:
         4. train_losses: 训练历史
         5. config: 训练配置
         """
-        CHECKPOINTS_DIR = Path(__file__).parent / "checkpoints"
-        CHECKPOINTS_DIR.mkdir(parents=True, exist_ok=True)
-        filepath = CHECKPOINTS_DIR / filename
+        self.checkpoints_dir.mkdir(parents=True, exist_ok=True)
+        filepath = self.checkpoints_dir / filename
 
         checkpoint = {
             "epoch": epoch,
@@ -724,7 +733,7 @@ def parse_args() -> argparse.Namespace:
 
     # 其他
     parser.add_argument("--eval-after-train", action="store_true", help="训练后进行推理评估")
-    parser.add_argument("--device", type=str, default="cpu", help="训练设备（cpu/cuda）")
+    parser.add_argument("--device", type=str, default="auto", help="训练设备（auto/cpu/cuda）")
 
     return parser.parse_args()
 
@@ -760,6 +769,20 @@ def main() -> None:
         device=args.device,
     )
 
+    # 解析 device：auto → 先探测 CUDA，不可用则回退 CPU
+    if train_cfg.device == "auto":
+        if torch.cuda.is_available():
+            try:
+                _probe = torch.randn(8, 8, device="cuda") @ torch.randn(8, 8, device="cuda")
+                torch.cuda.synchronize()
+                train_cfg.device = "cuda"
+            except Exception as exc:  # noqa: BLE001
+                print(f"[Device] CUDA 探测失败（{exc}），回退 CPU")
+                train_cfg.device = "cpu"
+        else:
+            train_cfg.device = "cpu"
+        print(f"[Device] 使用 {train_cfg.device}")
+
     # 训练 tokenizer
     print("[1/4] 训练 Tokenizer...")
     tokenizer = SimpleTokenizer()
@@ -773,15 +796,13 @@ def main() -> None:
                 continue
             try:
                 data = json.loads(line)
-                instruction = data.get("instruction", "")
-                inp = data.get("input", "")
-                output = data.get("output", "")
-                if instruction:
-                    texts.append(instruction)
-                if inp:
-                    texts.append(inp)
-                if output:
-                    texts.append(output)
+                sample = InstructionSample(
+                    instruction=data.get("instruction", ""),
+                    input=data.get("input", ""),
+                    output=data.get("output", ""),
+                )
+                if sample.instruction or sample.output:
+                    texts.append(sample.full_text)
             except json.JSONDecodeError:
                 continue
 

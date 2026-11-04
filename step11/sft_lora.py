@@ -352,10 +352,8 @@ class Trainer:
         self.model = DecoderOnlyLM(model_cfg).to(self.device)
 
         # LoRA 模式下冻结所有非 LoRA 参数
-        if train_config.apply_lora:
-            for name, param in self.model.named_parameters():
-                if "lora" not in name.lower():
-                    param.requires_grad_(False)
+        # 注意：不能按名字含 "lora" 判断，lora_Q.base_linear 也必须冻结
+        self.model.freeze_non_lora()
 
         # 打印模型信息
         total_params = self.model.param_count()
@@ -769,15 +767,13 @@ def main() -> None:
                 continue
             try:
                 data = json.loads(line)
-                instruction = data.get("instruction", "")
-                inp = data.get("input", "")
-                output = data.get("output", "")
-                if instruction:
-                    texts.append(instruction)
-                if inp:
-                    texts.append(inp)
-                if output:
-                    texts.append(output)
+                sample = InstructionSample(
+                    instruction=data.get("instruction", ""),
+                    input=data.get("input", ""),
+                    output=data.get("output", ""),
+                )
+                if sample.instruction or sample.output:
+                    texts.append(sample.full_text)
             except json.JSONDecodeError:
                 continue
 
