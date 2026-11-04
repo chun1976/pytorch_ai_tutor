@@ -72,6 +72,11 @@ $$r(x, y) = \frac{1}{\beta} \log \frac{\pi_\theta(y \mid x)}{\pi_{ref}(y \mid x)
 
 $$\boxed{\mathcal{L}_{DPO} = -\log \sigma\!\left(\beta \Big[ \underbrace{(\log \pi_\theta(y_w|x) - \log \pi_{ref}(y_w|x))}_{\Delta_w} - \underbrace{(\log \pi_\theta(y_l|x) - \log \pi_{ref}(y_l|x))}_{\Delta_l} \Big]\right)}$$
 
+> **本实现的变体**：上式中的 $\log \pi(y|x)$ 取 **completion token 的平均 log-prob**
+> （除以有效 token 数），而不是整段求和。原因是本实验的 chosen/rejected 长度差异较大，
+> 直接用 sum 会让「更短的序列 log-prob 更接近 0」成为捷径，导致长度偏置和训练震荡。
+> 这属于 length-normalized DPO，公式结构不变，只改变 log-prob 的聚合方式。
+
 ### 2.3 Reference Model 的作用
 
 - **防止模式崩溃**：若无 $\pi_{ref}$，模型可能趋向退化分布
@@ -130,15 +135,18 @@ CUDA_VISIBLE_DEVICES="" ../.env/bin/python make_preference_data.py --limit 400
 ### 4.1 架构
 
 ```
-DecoderOnlyLM（继承 SFT 权重）
+DecoderOnlyLM（可选：--sft-checkpoint 从 step11 初始化）
     │
-    └── LayerNorm(d_model)
+    └── 取最后一个非 pad token 的 hidden state
             │
             └── Linear(d_model, 1)  ← 新增标量头
                     │
                     v
-                reward (B,)  ← 取最后一个非 pad token 的 hidden state
+                reward (B,)
 ```
+
+> 注：默认从头训练；传入 `--sft-checkpoint ../step11/checkpoints/latest.pt`
+> 可复用 SFT 的 backbone。下文 0.881 的准确率是**从头训练**的结果。
 
 ### 4.2 损失函数
 
@@ -175,9 +183,10 @@ Mask：仅对 prompt_len 之后的 token 计算 log-prob
 
 ### 5.2 关键细节
 
-1. **Prompt masking**：`prompt_len` 之前的 token 不参与 loss（它们是固定的输入）
-2. **Reference 冻结**：`ref_model.requires_grad_(False)`，不消耗显存/梯度
-3. **Logprob 归一化**：按 completion token 数量归一化，避免长度偏置
+1. **Prompt masking**：只对 completion 部分计算 log-prob。实现上，completion 的第一个 token 由 prompt 最后一个位置预测，因此 mask 从 `prompt_len - 1` 开始（不是 `prompt_len`）
+2. **Reference 冻结**：`ref_model.requires_grad_(False)` + `eval()`，不产生梯度（仍占用一份权重显存）
+3. **Logprob 归一化**：按 completion token 数量取平均，避免长度偏置（见 §2.2 说明）
+4. **policy 初始化**：通过 `--sft-checkpoint` 加载 step11 的 LoRA SFT 权重；不传则从头训练
 
 ### 5.3 训练命令
 
@@ -246,7 +255,7 @@ RM 过度拟合训练数据，给"看起来像正确答案"的回复高分，但
 
 ### 8.3 长度偏置
 Longer outputs 往往有更高的 log-prob（更多 token 累加），导致模型偏向长回复。
-**对策**：logprob 归一化（除以 completion token 数），长度评分惩罚极端长度。
+**本实现已采用 per-token 平均 log-prob**；若改回 sum，可复现 margin 剧烈震荡的现象。
 
 ### 8.4 偏好数据质量差
 若 rejected 与 chosen 差异太小（如只是字符打乱），模型难以学习 meaningful preference。
@@ -260,7 +269,7 @@ Longer outputs 往往有更高的 log-prob（更多 token 累加），导致模�
 2. **单奖励模型**：本实现只用一个标量 RM。能否引入多个奖励信号（格式、事实性、安全性）？
 3. **β 敏感性**：为什么 β=0.1 是经验值？不同任务需要不同的 β 吗？
 4. **Reference 选择**：reference model 必须初始化自 SFT checkpoint 吗？用随机初始化会有什么后果？
-5. **扩展性**：当前用字符级 tokenizer，序列长度限制在 128。扩展到 BPE tokenizer 和更长序列时，memory 瓶颈在哪里？
+5. **扩展性**：当前用字符级 tokenizer，DPO 序列长度 256（RM 为 128）。扩展到 BPE tokenizer 和更长序列时，memory 瓶颈在哪里？
 6. **在线 DPO**：本实现用静态偏好数据。如果能在线生成新的 rejected samples（用当前 policy 采样），效果会如何变化？
 
 ---
@@ -272,9 +281,10 @@ Longer outputs 往往有更高的 log-prob（更多 token 累加），导致模�
 | `make_preference_data.py` | 从 step11 JSONL 构造偏好数据 |
 | `reward_model.py` | RewardModel 类（DecoderOnlyLM + 标量头） |
 | `train_rm.py` | Bradley-Terry 损失训练 RM |
-| `dpo_train.py` | DPO 损失训练策略模型 |
+| `dpo_train.py` | DPO 损失训练策略模型（length-normalized） |
 | `evaluate_winrate.py` | 规则评分 + win rate 统计 |
-| `data/preferences.jsonl` | 生成的偏好数据集 |
-| `checkpoints/rm.pt` | 训练好的 Reward Model |
-| `checkpoints/dpo.pt` | 训练好的 DPO 策略模型 |
-| `results/rm.json` / `dpo.json` | 训练日志 |
+| `_step11.py` | 按文件路径加载 step11 模块，避免与 step12/model.py 冲突 |
+| `data/preferences.jsonl` | 生成的偏好数据集（gitignored） |
+| `checkpoints/rm.pt` | 训练好的 Reward Model（gitignored） |
+| `checkpoints/dpo.pt` | 训练好的 DPO 策略模型（gitignored） |
+| `results/rm.json` / `dpo.json` / `winrate.json` | 训练与评估日志 |
