@@ -1,0 +1,210 @@
+[
+  {
+    "name": "d64h2l2_data300k",
+    "d_model": 64,
+    "n_heads": 2,
+    "n_layers": 2,
+    "param_count": 168320,
+    "flops_per_step": 129269760,
+    "data_chars": 300000,
+    "seq_len": 128,
+    "train_tokens": 569856,
+    "best_val_loss": 5.9336,
+    "final_val_loss": 5.9336,
+    "val_ppl": 377.51,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 6.5002,
+        "val_loss": 6.0944
+      },
+      {
+        "epoch": 2,
+        "train_loss": 5.9829,
+        "val_loss": 5.9336
+      }
+    ]
+  },
+  {
+    "name": "d64h2l2_data1200k",
+    "d_model": 64,
+    "n_heads": 2,
+    "n_layers": 2,
+    "param_count": 168320,
+    "flops_per_step": 129269760,
+    "data_chars": 1200000,
+    "seq_len": 128,
+    "train_tokens": 2279936,
+    "best_val_loss": 4.3927,
+    "final_val_loss": 4.3927,
+    "val_ppl": 80.86,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 5.6885,
+        "val_loss": 4.7761
+      },
+      {
+        "epoch": 2,
+        "train_loss": 4.6064,
+        "val_loss": 4.3927
+      }
+    ]
+  },
+  {
+    "name": "d96h3l4_data300k",
+    "d_model": 96,
+    "n_heads": 3,
+    "n_layers": 4,
+    "param_count": 536064,
+    "flops_per_step": 411697152,
+    "data_chars": 300000,
+    "seq_len": 128,
+    "train_tokens": 569856,
+    "best_val_loss": 5.6126,
+    "final_val_loss": 5.6126,
+    "val_ppl": 273.86,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 6.2234,
+        "val_loss": 5.7646
+      },
+      {
+        "epoch": 2,
+        "train_loss": 5.6501,
+        "val_loss": 5.6126
+      }
+    ]
+  },
+  {
+    "name": "d96h3l4_data1200k",
+    "d_model": 96,
+    "n_heads": 3,
+    "n_layers": 4,
+    "param_count": 536064,
+    "flops_per_step": 411697152,
+    "data_chars": 1200000,
+    "seq_len": 128,
+    "train_tokens": 2279936,
+    "best_val_loss": 3.6191,
+    "final_val_loss": 3.6191,
+    "val_ppl": 37.3,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 5.2998,
+        "val_loss": 4.1163
+      },
+      {
+        "epoch": 2,
+        "train_loss": 3.8932,
+        "val_loss": 3.6191
+      }
+    ]
+  },
+  {
+    "name": "d128h4l4_data300k",
+    "d_model": 128,
+    "n_heads": 4,
+    "n_layers": 4,
+    "param_count": 878592,
+    "flops_per_step": 674758656,
+    "data_chars": 300000,
+    "seq_len": 128,
+    "train_tokens": 569856,
+    "best_val_loss": 5.3886,
+    "final_val_loss": 5.3886,
+    "val_ppl": 218.9,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 6.0879,
+        "val_loss": 5.5753
+      },
+      {
+        "epoch": 2,
+        "train_loss": 5.4444,
+        "val_loss": 5.3886
+      }
+    ]
+  },
+  {
+    "name": "d128h4l4_data1200k",
+    "d_model": 128,
+    "n_heads": 4,
+    "n_layers": 4,
+    "param_count": 878592,
+    "flops_per_step": 674758656,
+    "data_chars": 1200000,
+    "seq_len": 128,
+    "train_tokens": 2279936,
+    "best_val_loss": 2.8761,
+    "final_val_loss": 2.8761,
+    "val_ppl": 17.74,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 4.9392,
+        "val_loss": 3.4222
+      },
+      {
+        "epoch": 2,
+        "train_loss": 3.2175,
+        "val_loss": 2.8761
+      }
+    ]
+  },
+  {
+    "name": "d192h4l6_data300k",
+    "d_model": 192,
+    "n_heads": 4,
+    "n_layers": 6,
+    "param_count": 2843520,
+    "flops_per_step": 2183823360,
+    "data_chars": 300000,
+    "seq_len": 128,
+    "train_tokens": 569856,
+    "best_val_loss": 4.6653,
+    "final_val_loss": 4.6653,
+    "val_ppl": 106.2,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 5.8252,
+        "val_loss": 5.1922
+      },
+      {
+        "epoch": 2,
+        "train_loss": 4.9222,
+        "val_loss": 4.6653
+      }
+    ]
+  },
+  {
+    "name": "d192h4l6_data1200k",
+    "d_model": 192,
+    "n_heads": 4,
+    "n_layers": 6,
+    "param_count": 2843520,
+    "flops_per_step": 2183823360,
+    "data_chars": 1200000,
+    "seq_len": 128,
+    "train_tokens": 2279936,
+    "best_val_loss": 1.3484,
+    "final_val_loss": 1.3484,
+    "val_ppl": 3.85,
+    "training_history": [
+      {
+        "epoch": 1,
+        "train_loss": 4.0834,
+        "val_loss": 2.0245
+      },
+      {
+        "epoch": 2,
+        "train_loss": 1.8479,
+        "val_loss": 1.3484
+      }
+    ]
+  }
+]

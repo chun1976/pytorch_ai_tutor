@@ -533,10 +533,10 @@ def generate_plots(results: list[dict[str, Any]]) -> None:
         log_tokens = np.log10(tokens[valid])
         log_acc = np.log10(accuracies[valid] + 1)  # add 1 to avoid log(0)
 
-        coeffs = np.polyfit(
-            np.column_stack([log_params, log_tokens]),
-            log_acc, 1
+        design = np.column_stack(
+            [log_params, log_tokens, np.ones_like(log_params)]
         )
+        coeffs, *_ = np.linalg.lstsq(design, log_acc, rcond=None)
         ax.text(0.05, 0.95,
                 f"Power law fit (log-log):\nacc ~ params^{coeffs[0]:.2f} "
                 f"× data^{coeffs[1]:.2f}",

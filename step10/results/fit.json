@@ -1,0 +1,78 @@
+{
+  "n_points": 8,
+  "alpha": 0.33,
+  "beta": 0.99,
+  "a": 180.81100604,
+  "b": 1565060.46676484,
+  "L_inf": 0.00148686,
+  "rmse_raw": 0.421848,
+  "r2_log_space": 0.8505,
+  "compute_optimal": [
+    {
+      "C": 100000000000,
+      "N_star": 20945,
+      "D_star": 795753,
+      "L_optimal": 9.035138
+    },
+    {
+      "C": 1000000000000,
+      "N_star": 115756,
+      "D_star": 1439805,
+      "L_optimal": 5.111129
+    },
+    {
+      "C": 10000000000000,
+      "N_star": 670019,
+      "D_star": 2487493,
+      "L_optimal": 2.891294
+    },
+    {
+      "C": 100000000000000,
+      "N_star": 3703070,
+      "D_star": 4500771,
+      "L_optimal": 1.635922
+    }
+  ],
+  "point_fit": [
+    {
+      "actual": 5.9336,
+      "predicted": 6.5459,
+      "residual": -0.6123
+    },
+    {
+      "actual": 4.3927,
+      "predicted": 4.2049,
+      "residual": 0.1878
+    },
+    {
+      "actual": 5.6126,
+      "predicted": 5.463,
+      "residual": 0.1496
+    },
+    {
+      "actual": 3.6191,
+      "predicted": 3.122,
+      "residual": 0.4971
+    },
+    {
+      "actual": 5.3886,
+      "predicted": 5.1131,
+      "residual": 0.2755
+    },
+    {
+      "actual": 2.8761,
+      "predicted": 2.7721,
+      "residual": 0.104
+    },
+    {
+      "actual": 4.6653,
+      "predicted": 4.4782,
+      "residual": 0.1871
+    },
+    {
+      "actual": 1.3484,
+      "predicted": 2.1372,
+      "residual": -0.7888
+    }
+  ]
+}

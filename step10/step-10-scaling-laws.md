@@ -62,9 +62,16 @@ N ≈ C / (6 * D)
 
 ## 10.3 实验设计
 
-在本节中，我们将在 MNIST 上复现 scaling law 实验。虽然 MNIST 很小，但 scaling law 的规律在大模型上同样适用。
+本节提供**两套互补实验**：
 
-### 实验矩阵
+| 实验 | 代码 | 任务 | 损失 | 作用 |
+|------|------|------|------|------|
+| 视觉代理实验 | `scaling_laws.py` | MNIST 分类 | 交叉熵 | 训练快、曲线清晰，用于观察规模规律 |
+| 语言模型实验 | `scaling_laws_lm.py` | 字符级语言建模 | 交叉熵（next-token） | 与真实 LLM 的 scaling 设定一致 |
+
+> **为什么要两套？** MNIST 是「代理任务」：它无法直接外推到 LLM，但能在几分钟内展示「参数量 × 数据量 → 损失」的幂律趋势。语言模型实验则把同一套方法论搬到 next-token 预测上，损失语义与 Chinchilla 论文一致。
+
+### 视觉代理实验矩阵
 
 我们设计以下实验组合：
 
@@ -100,15 +107,21 @@ N ≈ C / (6 * D)
 ```
 step10/
 ├── model.py                    # 可缩放 Vision Transformer 模型
-├── scaling_laws.py             # 实验运行器（生产代码）
+├── scaling_laws.py             # 视觉代理实验运行器（MNIST）
+├── scaling_laws_lm.py          # 语言模型 scaling 实验（next-token 交叉熵）
+├── lm_data.py                  # 字符级 tokenizer + 语料加载/切分
+├── fit_scaling_law.py          # 幂律拟合 L(N,D) + compute-optimal 外推
 ├── scaling_laws-explain.py     # 带详细中文注释的教学版
 ├── requirements.txt            # 依赖声明
 ├── step-10-scaling-laws.md     # 本教程文档
 └── results/                    # 实验结果输出目录
-    ├── scaling_laws.csv        # CSV 格式的实验结果
-    ├── scaling_laws.json       # JSON 格式的完整结果（含训练历史）
+    ├── scaling_laws.csv        # 视觉代理实验（CSV）
+    ├── scaling_laws.json       # 视觉代理实验（含训练历史）
+    ├── scaling_laws_lm.json    # 语言模型实验
+    ├── fit.json                # 幂律拟合结果
     └── plots/
-        └── scaling_laws.png    # 四张 scaling 曲线图
+        ├── scaling_laws.png
+        └── scaling_laws_lm.png
 ```
 
 ## 10.5 运行实验
@@ -137,7 +150,23 @@ python scaling_laws.py --config minimal --epochs 3
 python scaling_laws.py --config default --epochs 5
 ```
 
-这将运行 9 个实验（3 模型大小 x 3 数据比例），大约需要几分钟。
+这将运行 9 个实验（3 模型大小 x 3 数据比例），CPU 上约需十几分钟。
+
+> 注意：本机 CUDA 的 cuDNN 可能不可用（`CUDNN_STATUS_NOT_INITIALIZED`）。遇到时用
+> `CUDA_VISIBLE_DEVICES="" python scaling_laws.py ...` 强制走 CPU。
+
+### 语言模型实验
+
+```bash
+# 快速验证（单点，CPU < 5 分钟）
+python scaling_laws_lm.py --config minimal --device cpu
+
+# 完整扫描（4 模型 × 2 数据量，CPU 约 15–20 分钟）
+python scaling_laws_lm.py --config default --epochs 2 --device cpu
+
+# 拟合幂律并外推 compute-optimal 配置
+python fit_scaling_law.py --input results/scaling_laws_lm.json --plot
+```
 
 ### 完整配置
 
@@ -202,22 +231,109 @@ scheduler = get_lr_scheduler(optimizer, total_steps, warmup_epochs)
 
 ## 10.7 预期结果
 
-### 观察 1: 模型越大越好？
+### 视觉代理实验结果（`--config default --epochs 5`，CPU）
 
-不一定。在固定数据量下：
-- 太小的模型会**欠拟合**（capacity 不够）
-- 太大的模型会**过拟合**（数据不够，memorize 训练集）
+下表为实际运行结果（`results/scaling_laws.json`）：
 
-### 观察 2: 数据越多越好？
+| 实验 | 参数量 | 训练样本 | 验证准确率 |
+|------|--------|----------|-----------|
+| tiny_data0.1 | 15,146 | 6,000 | 30.85% |
+| tiny_data0.5 | 15,146 | 30,000 | 30.54% |
+| tiny_data1.0 | 15,146 | 60,000 | 30.72% |
+| small_data0.1 | 104,842 | 6,000 | 50.02% |
+| small_data0.5 | 104,842 | 30,000 | 52.49% |
+| small_data1.0 | 104,842 | 60,000 | 52.32% |
+| medium_data0.1 | 802,826 | 6,000 | 65.49% |
+| medium_data0.5 | 802,826 | 30,000 | 73.02% |
+| medium_data1.0 | 802,826 | 60,000 | 74.17% |
 
-在固定模型大小下：
-- 数据太少 → 过拟合
-- 数据适中 → 最佳泛化
-- 数据很多 → 收益递减（但不会变差）
+### 观察 1: 参数量是主导因素
 
-### 观察 3: Compute-Optimal
+在相同数据量下，准确率随参数量单调上升：
+
+```
+15K 参数 → ~31%
+105K 参数 → ~50%
+803K 参数 → ~65–74%
+```
+
+这与 scaling law 的「损失随 N 幂律下降」方向一致。
+
+### 观察 2: 数据收益取决于模型容量
+
+- **tiny / small**：数据从 6k 增到 60k，准确率几乎不变（±2pp）——
+  模型容量或训练步数是瓶颈，增加数据没有转化为收益。
+- **medium**：数据 6k → 30k 带来 +7.5pp，30k → 60k 只有 +1.2pp——
+  典型的数据收益递减。
+
+这正是 Chinchilla 的核心：**N 和 D 要匹配增长**，单方面堆数据或堆参数都会浪费算力。
+
+### 观察 3: 训练充分性是前提
+
+5 个 epoch 下 tiny 模型仍未收敛（训练损失还在下降），
+此时比较「小模型 vs 大模型」会被**欠训练**污染。
+做 scaling 实验必须固定训练 token 预算或固定「训练到收敛」，否则结论不可靠。
+
+### 语言模型实验结果（`--config default --epochs 2`，CPU）
+
+任务为 next-token 预测，损失直接是语言交叉熵，与 Chinchilla 论文设定一致。
+默认使用**本地语料**（`step09` 文本 + `step11` 指令数据 + 内置段落，重复拼接至 3M 字符），
+保证离线可复现；加 `--hf-data` 可尝试下载 wikitext-2。
+
+> **局限**：本地语料靠重复拼接扩展，验证集与训练集内容同源，
+> 因此 val loss 主要反映「拟合程度」而非「真实泛化」。
+> 需要可信的泛化指标时，请使用 `--hf-data` 或换成自己的大规模语料。
+
+| 实验 | 参数量 | 训练 token | 验证损失 |
+|------|--------|-----------|---------|
+| d64h2l2_data300k | 168,320 | 569,856 | 5.9336 |
+| d64h2l2_data1200k | 168,320 | 2,279,936 | 4.3927 |
+| d96h3l4_data300k | 536,064 | 569,856 | 5.6126 |
+| d96h3l4_data1200k | 536,064 | 2,279,936 | 3.6191 |
+| d128h4l4_data300k | 878,592 | 569,856 | 5.3886 |
+| d128h4l4_data1200k | 878,592 | 2,279,936 | 2.8761 |
+| d192h4l6_data300k | 2,843,520 | 569,856 | 4.6653 |
+| d192h4l6_data1200k | 2,843,520 | 2,279,936 | 1.3484 |
+
+**观察 5：数据量的收益远大于参数量（在本实验设定下）**
+
+- 固定模型翻倍数据：d192 从 4.67 → 1.35（-3.3）
+- 固定数据翻倍模型：300k 语料下 d64 → d192 仅 5.93 → 4.67（-1.26）
+
+原因是模型都很小、训练只有 2 epoch，容量不是瓶颈，数据量才是。
+
+**观察 6：幂律拟合结果**
+
+```json
+{
+  "alpha": 0.33,
+  "beta": 0.99,
+  "L_inf": 0.0015,
+  "r2_log_space": 0.85
+}
+```
+
+- `beta` 落在搜索上界 1.0 附近，说明当前实验规模下「数据项」仍在快速下降，
+  还没有进入 Chinchilla 论文中那种 20:1 的 token/参数最优比例区间。
+- 这正是小规模复现的价值：**结论的方向（幂律）成立，常数和最优比例依赖实验设定**。
+- 想更接近论文结论，需要：更大模型、更长训练、更多真实语料（`--hf-data`）。
+
+> **局限**：本地语料靠重复拼接扩展，验证集与训练集内容同源，
+> 因此 val loss 主要反映「拟合程度」而非「真实泛化」。
+> 需要可信的泛化指标时，请使用 `--hf-data` 或换成自己的大规模语料。
+
+运行 `fit_scaling_law.py` 后会输出：
+
+- 拟合参数 `a, b, α, β, L∞`
+- 拟合质量 `R²`
+- 给定算力预算 `C` 下的最优 `N*, D*`
+
+实际数值以 `results/fit.json` 为准（每次运行的语料与随机种子不同，数值会有小幅波动）。
+
+### 观察 4: Compute-Optimal
 
 对于给定的 FLOPs 预算：
+
 - 存在一个**最优的模型大小**
 - 存在一个**最优的数据量**
 - 两者应该**同步增长**
@@ -227,8 +343,9 @@ scheduler = get_lr_scheduler(optimizer, total_steps, warmup_epochs)
 ## 10.8 进阶思考
 
 1. **为什么我们在 MNIST 上做这个？**
-   - MNIST 太小了，真实的 scaling law 在大模型上更明显
-   - 但原理是一样的，只是规模不同
+   - MNIST 是**视觉代理任务**：几千个样本、几秒钟一个 epoch，适合快速观察规律
+   - 但它不能直接外推到 LLM；语言模型版见 `scaling_laws_lm.py`
+   - 两套实验对照，才能理解「哪些结论是通用的，哪些依赖任务」
 
 2. **Scaling Law 只在语言模型上成立吗？**
    - 不，视觉模型（ViT、CNN）也遵循类似的规律
