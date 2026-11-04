@@ -24,3 +24,5 @@ thoughts/
 */*.pth
 */*.ckpt
 */checkpoints/
+
+/checkpoints/
