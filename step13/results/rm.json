@@ -1,0 +1,43 @@
+{
+  "train_losses": [
+    0.6213707899560734,
+    0.4168530361992972,
+    0.23800962865922828
+  ],
+  "epoch_metrics": [
+    {
+      "epoch": 1,
+      "loss": 0.6213707899560734,
+      "accuracy": 0.6153061225706217
+    },
+    {
+      "epoch": 2,
+      "loss": 0.4168530361992972,
+      "accuracy": 0.7704081632653061
+    },
+    {
+      "epoch": 3,
+      "loss": 0.23800962865922828,
+      "accuracy": 0.8811224492228761
+    }
+  ],
+  "best_accuracy": 0.8811224492228761,
+  "config": {
+    "d_model": 256,
+    "n_heads": 8,
+    "n_layers": 4,
+    "vocab_size": 1064,
+    "max_seq_len": 128,
+    "epochs": 3,
+    "batch_size": 8,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "warmup_ratio": 0.1,
+    "seed": 42,
+    "device": "cpu",
+    "max_samples": 400,
+    "checkpoint_dir": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step13/checkpoints",
+    "sft_checkpoint": null
+  }
+}

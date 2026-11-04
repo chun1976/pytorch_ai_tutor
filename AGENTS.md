@@ -89,6 +89,13 @@ torch-ai-tutor/
 │   ├── hf_reference.py        # Optional HF comparison
 │   ├── data_sample/           # Tracked offline corpus
 │   └── step-12-pretraining.md
+├── step13/                    # Step 13: Reward Model + DPO
+│   ├── make_preference_data.py
+│   ├── reward_model.py
+│   ├── train_rm.py
+│   ├── dpo_train.py
+│   ├── evaluate_winrate.py
+│   └── step-13-alignment-dpo.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -225,4 +232,5 @@ For each step, verify:
 | 10 | 5 .py files | step-10-scaling-laws.md | MNIST (downloaded) | MNIST proxy (9 configs) + language-model scaling + power-law fit. CPU-only works. |
 | 11 | 6 .py files | step-11-sft-lora.md | Instruction JSONL (389 samples, generated) | Decoder-only LM + LoRA SFT. Run `prepare_data.py` first. ~4.3M params, 0.57% trainable. |
 | 12 | 6 .py files | step-12-pretraining.md | Offline sample + generated corpus | GPT pretraining: RMSNorm/GQA/SwiGLU, packing, z-loss, spike rollback. tiny 3.1M, CPU 200 steps ~90s. |
+| 13 | 5 .py files | step-13-alignment-dpo.md | Preferences (389 pairs, generated) | Bradley-Terry RM + DPO. RM acc 0.881; DPO margin +0.29 @120 steps. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

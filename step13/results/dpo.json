@@ -1,0 +1,41 @@
+{
+  "train_losses": [
+    0.6838565712072411,
+    0.6774718463420868
+  ],
+  "epoch_metrics": [
+    {
+      "epoch": 1,
+      "loss": 0.6838565712072411,
+      "margin": 0.1613880493202988,
+      "steps": 98,
+      "time": 51.403717041015625
+    },
+    {
+      "epoch": 2,
+      "loss": 0.6774718463420868,
+      "margin": 0.29441103068265045,
+      "steps": 22,
+      "time": 12.471654176712036
+    }
+  ],
+  "total_steps": 120,
+  "config": {
+    "d_model": 256,
+    "n_heads": 8,
+    "n_layers": 4,
+    "vocab_size": 1064,
+    "max_seq_len": 256,
+    "beta": 0.1,
+    "epochs": 2,
+    "max_steps": 120,
+    "batch_size": 4,
+    "lr": 5e-05,
+    "weight_decay": 0.01,
+    "seed": 42,
+    "device": "cpu",
+    "sft_checkpoint": "../step11/checkpoints/latest.pt",
+    "out_dir": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step13",
+    "max_samples": null
+  }
+}
