@@ -53,7 +53,7 @@
 
 ## Phase 4：大模型课程（Step 12–22）
 
-- [ ] Step 12：预训练（tiny GPT + packing + z-loss + 续训）
+- [x] Step 12：预训练（tiny GPT + packing + z-loss + 续训）
 - [ ] Step 13：奖励模型（Bradley-Terry）+ DPO
 - [ ] Step 14：PPO / GRPO
 - [ ] Step 15：量化（PTQ / QAT / GPTQ-lite / NF4）

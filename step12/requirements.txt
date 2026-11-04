@@ -1,0 +1,7 @@
+# Step 12 dependencies
+torch>=2.0
+numpy
+
+# Optional (for HF dataset source and visualization)
+# datasets
+# matplotlib

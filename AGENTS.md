@@ -81,6 +81,14 @@ torch-ai-tutor/
 │   ├── prepare_data.py        # Rebuild instruction dataset
 │   ├── seed_data/             # Seed instructions (tracked)
 │   └── step-11-sft-lora.md
+├── step12/                    # Step 12: Pretraining
+│   ├── prepare_corpus.py      # Offline corpus: split before repeat
+│   ├── tokenizer.py           # Word-level BPE (pure stdlib)
+│   ├── model.py               # GPT: RMSNorm + GQA + gated SwiGLU
+│   ├── train_pretrain.py      # packing + z-loss + spike rollback
+│   ├── hf_reference.py        # Optional HF comparison
+│   ├── data_sample/           # Tracked offline corpus
+│   └── step-12-pretraining.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -136,6 +144,9 @@ cd step03 && python train_transformer.py    # ViT on MNIST
 cd step10 && python scaling_laws.py --config minimal --epochs 3   # Scaling laws
 cd step11 && python prepare_data.py --expand 330                   # Build SFT data
 cd step11 && python sft_lora.py --epochs 20                        # SFT + LoRA
+cd step12 && python prepare_corpus.py --chars 200000               # Build pretrain corpus
+cd step12 && python tokenizer.py --corpus data/train.txt --vocab-size 1024 --out data/tokenizer.json
+cd step12 && python train_pretrain.py --preset tiny --max-steps 200 --device cpu
 cd action && python motion_detector.py      # Motion detection
 ```
 
@@ -213,4 +224,5 @@ For each step, verify:
 | 09 | 3 .py files | step-09-数据工程.md | HF cache | Data engineering. Tokenizer / dedup / mixture / preprocess. |
 | 10 | 5 .py files | step-10-scaling-laws.md | MNIST (downloaded) | MNIST proxy (9 configs) + language-model scaling + power-law fit. CPU-only works. |
 | 11 | 6 .py files | step-11-sft-lora.md | Instruction JSONL (389 samples, generated) | Decoder-only LM + LoRA SFT. Run `prepare_data.py` first. ~4.3M params, 0.57% trainable. |
+| 12 | 6 .py files | step-12-pretraining.md | Offline sample + generated corpus | GPT pretraining: RMSNorm/GQA/SwiGLU, packing, z-loss, spike rollback. tiny 3.1M, CPU 200 steps ~90s. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

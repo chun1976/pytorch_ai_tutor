@@ -38,6 +38,7 @@ torch-ai-tutor/
 ├── step09/                 数据工程（tokenizer/去重/混合/预处理）
 ├── step10/                 缩放定律（Scaling Laws）实验
 ├── step11/                 指令微调（SFT）+ LoRA 低秩适配
+├── step12/                 预训练（GPT：RMSNorm/GQA/SwiGLU + packing）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
 ├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–22）
@@ -84,6 +85,11 @@ cd step10 && python scaling_laws.py --config minimal --epochs 3
 # Step 11: 指令微调 + LoRA
 cd step11 && python prepare_data.py --expand 330
 cd step11 && python sft_lora.py --epochs 20 --batch-size 4 --lora-rank 4
+
+# Step 12: 预训练（tiny GPT）
+cd step12 && python prepare_corpus.py --chars 200000
+cd step12 && python tokenizer.py --corpus data/train.txt --vocab-size 1024 --out data/tokenizer.json
+cd step12 && python train_pretrain.py --preset tiny --max-steps 200 --device cpu
 ```
 
 ### 运行测试
