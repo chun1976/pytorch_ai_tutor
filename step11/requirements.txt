@@ -1,0 +1,4 @@
+# Step 11: SFT + LoRA
+torch>=2.0
+numpy
+# optional: matplotlib

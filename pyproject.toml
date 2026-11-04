@@ -62,3 +62,6 @@ select = ["E", "F", "I", "N", "W", "UP"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["torch-ai-tutor"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff", "mypy"]

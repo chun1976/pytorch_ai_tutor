@@ -18,6 +18,8 @@ snapshots/
 thoughts/
 
 */data/
+!step11/data/
+!step11/data/alpaca_style.jsonl
 */*.pt
 */*.pth
 */*.ckpt
