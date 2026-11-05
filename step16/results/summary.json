@@ -1,0 +1,506 @@
+{
+  "timestamp": "2026-11-05T17:26:04.736197+00:00",
+  "commit": "e9a15b4",
+  "device": "cpu",
+  "steps_evaluated": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "dataset_hash": "1f90a489bd66767c727de87b76d49626b0936e9a50310f8f3c5f1b396f728572",
+  "n_ppl_samples": 5,
+  "n_task_samples": 50,
+  "judge_meta": {
+    "mode": "mock",
+    "model": "mock-model",
+    "base_url": "",
+    "cache_path": "results/judge_cache.jsonl",
+    "cache_hits": 397
+  },
+  "records": [
+    {
+      "step": 11,
+      "artifact": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step11/checkpoints/latest.pt",
+      "source": "measured",
+      "device": "cpu",
+      "tokenizer": "SimpleTokenizer",
+      "dataset": "tasks+n=50,ppl+n=5",
+      "metrics": {
+        "nll": 6.679557484282545,
+        "tokens": 169,
+        "chars": 169,
+        "ppl": 795.9668062488971,
+        "bpc": 9.636564457907188,
+        "ppl_ci": null,
+        "n": 50,
+        "em": 0.0,
+        "char_f1": 0.027311324778480518,
+        "avg_rule_score": 0.019922448979591837,
+        "outputs": [
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>"
+        ],
+        "judge_scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "judge_mean": 1.0,
+        "judge_ci": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "unstable": false
+        },
+        "judge_reasons": [
+          "严重偏离参考输出 (rule_score=0.003)",
+          "严重偏离参考输出 (rule_score=0.005)",
+          "严重偏离参考输出 (rule_score=0.005)",
+          "严重偏离参考输出 (rule_score=0.003)",
+          "严重偏离参考输出 (rule_score=0.010)"
+        ]
+      },
+      "warnings": [],
+      "config": {
+        "mode": "measured",
+        "checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step11/checkpoints/latest.pt",
+        "data_path": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step11/data/alpaca_style.jsonl"
+      },
+      "timestamp": "2026-11-06T01:24:27",
+      "dataset_hash": "1f90a489bd66767c727de87b76d49626b0936e9a50310f8f3c5f1b396f728572"
+    },
+    {
+      "step": 12,
+      "artifact": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/results/pretrain.json",
+      "source": "historical",
+      "device": "cpu",
+      "tokenizer": "",
+      "dataset": "tasks+n=50",
+      "metrics": {
+        "best_val_loss": 5.650305271148682,
+        "ppl": 284.3782650542296,
+        "total_steps": 30
+      },
+      "warnings": [
+        "30-step CPU baseline; docs 200-step not in JSON"
+      ],
+      "config": {},
+      "timestamp": "",
+      "dataset_hash": "1f90a489bd66767c727de87b76d49626b0936e9a50310f8f3c5f1b396f728572"
+    },
+    {
+      "step": 13,
+      "artifact": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step13/checkpoints/dpo.pt",
+      "source": "measured",
+      "device": "cpu",
+      "tokenizer": "SimpleTokenizer",
+      "dataset": "tasks+n=50,ppl+n=5",
+      "metrics": {
+        "nll": 6.816079043777736,
+        "tokens": 169,
+        "chars": 169,
+        "ppl": 912.4005048926498,
+        "bpc": 9.833523434765329,
+        "ppl_ci": null,
+        "n": 50,
+        "em": 0.0,
+        "char_f1": 0.0296532220116821,
+        "avg_rule_score": 0.020432674774138633,
+        "outputs": [
+          "面<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "面<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "面<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "面<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "面面<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "面面<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "面<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>"
+        ],
+        "judge_scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "judge_mean": 1.0,
+        "judge_ci": {
+          "mean": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "unstable": false
+        },
+        "judge_reasons": [
+          "严重偏离参考输出 (rule_score=0.003)",
+          "严重偏离参考输出 (rule_score=0.005)",
+          "严重偏离参考输出 (rule_score=0.005)",
+          "严重偏离参考输出 (rule_score=0.003)",
+          "严重偏离参考输出 (rule_score=0.010)"
+        ],
+        "policy_win_rate": 0.0,
+        "baseline_win_rate": 0.0,
+        "tie_rate": 1.0,
+        "inconsistent_rate": 0.0,
+        "wins_a": 0,
+        "wins_b": 0,
+        "ties": 50
+      },
+      "warnings": [],
+      "config": {
+        "mode": "measured",
+        "checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step13/checkpoints/dpo.pt"
+      },
+      "timestamp": "2026-11-06T01:25:15",
+      "dataset_hash": "1f90a489bd66767c727de87b76d49626b0936e9a50310f8f3c5f1b396f728572"
+    },
+    {
+      "step": 14,
+      "artifact": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step14/checkpoints/ppo.pt",
+      "source": "measured",
+      "device": "cpu",
+      "tokenizer": "SimpleTokenizer",
+      "dataset": "tasks+n=50,ppl+n=5",
+      "metrics": {
+        "nll": 6.658702240893121,
+        "tokens": 169,
+        "chars": 169,
+        "ppl": 779.5386270491522,
+        "bpc": 9.606476701692735,
+        "ppl_ci": null,
+        "n": 50,
+        "em": 0.0,
+        "char_f1": 0.009636363636363636,
+        "avg_rule_score": 0.09351448668331011,
+        "outputs": [
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟",
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟",
+          "<pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad><pad>",
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟",
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟",
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟",
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟",
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟",
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟",
+          "拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟拟"
+        ],
+        "judge_scores": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          1,
+          2,
+          3,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "judge_mean": 1.3,
+        "judge_ci": {
+          "mean": 1.3,
+          "lo": 1.16,
+          "hi": 1.46,
+          "unstable": false
+        },
+        "judge_reasons": [
+          "严重偏离参考输出 (rule_score=0.013)",
+          "严重偏离参考输出 (rule_score=0.025)",
+          "严重偏离参考输出 (rule_score=0.005)",
+          "严重偏离参考输出 (rule_score=0.013)",
+          "严重偏离参考输出 (rule_score=0.050)"
+        ],
+        "policy_win_rate": 0.26,
+        "baseline_win_rate": 0.0,
+        "tie_rate": 0.74,
+        "inconsistent_rate": 0.0,
+        "wins_a": 13,
+        "wins_b": 0,
+        "ties": 37
+      },
+      "warnings": [],
+      "config": {
+        "mode": "measured",
+        "checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step14/checkpoints/ppo.pt"
+      },
+      "timestamp": "2026-11-06T01:26:04",
+      "dataset_hash": "1f90a489bd66767c727de87b76d49626b0936e9a50310f8f3c5f1b396f728572"
+    },
+    {
+      "step": 15,
+      "artifact": "",
+      "source": "historical",
+      "device": "cpu",
+      "tokenizer": "",
+      "dataset": "tasks+n=50",
+      "metrics": {
+        "methods": {
+          "fp32": {
+            "ppl": 94.2545,
+            "storage_mb": 16.416,
+            "latency_tokens_per_sec": 10872.3
+          },
+          "ptq_int8": {
+            "ppl": 94.2868,
+            "storage_mb": 4.1976,
+            "compression_ratio": 3.9108,
+            "ppl_delta": 0.0323,
+            "latency_tokens_per_sec": 7113.1
+          },
+          "gptq_lite": {
+            "ppl": 94.2587,
+            "storage_mb": 4.1976,
+            "compression_ratio": 3.9108,
+            "ppl_delta": 0.0043,
+            "latency_tokens_per_sec": 7086.4
+          },
+          "qlora_nf4": {
+            "ppl": 94.7093,
+            "storage_mb": 2.3502,
+            "compression_ratio": 6.9849,
+            "ppl_delta": 0.4548,
+            "latency_tokens_per_sec": 4978.6,
+            "trainable_params": 24576,
+            "total_params": 4327936
+          }
+        },
+        "ppl": 94.2545,
+        "storage_mb": 16.416,
+        "total_params": 4303360
+      },
+      "warnings": [],
+      "config": {},
+      "timestamp": "",
+      "dataset_hash": "1f90a489bd66767c727de87b76d49626b0936e9a50310f8f3c5f1b396f728572"
+    }
+  ],
+  "warnings": [
+    "30-step CPU baseline; docs 200-step not in JSON"
+  ],
+  "contamination": {
+    "overlap_rate": 0.14,
+    "matched_samples": 7,
+    "max_common_len": 34,
+    "suspicious": [
+      [
+        11,
+        " The weather "
+      ],
+      [
+        11,
+        "The weather i"
+      ],
+      [
+        11,
+        "he weather is"
+      ],
+      [
+        13,
+        "：Machine lear"
+      ],
+      [
+        13,
+        "Machine learn"
+      ],
+      [
+        13,
+        "achine learni"
+      ],
+      [
+        14,
+        " I love learn"
+      ],
+      [
+        14,
+        "I love learni"
+      ],
+      [
+        14,
+        " love learnin"
+      ],
+      [
+        15,
+        " Beijing is t"
+      ],
+      [
+        15,
+        "Beijing is th"
+      ],
+      [
+        15,
+        "eijing is the"
+      ],
+      [
+        16,
+        "：Artificial i"
+      ],
+      [
+        16,
+        "Artificial in"
+      ],
+      [
+        16,
+        "rtificial int"
+      ],
+      [
+        17,
+        "Deep learning"
+      ],
+      [
+        22,
+        "Transformer通过"
+      ],
+      [
+        22,
+        "ransformer通过自"
+      ],
+      [
+        22,
+        "ansformer通过自注"
+      ]
+    ]
+  }
+}

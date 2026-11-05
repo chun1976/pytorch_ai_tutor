@@ -26,3 +26,9 @@ thoughts/
 */checkpoints/
 
 /checkpoints/
+
+# Step16 runtime caches
+step16/results/judge_cache.jsonl
+step16/results/judge_raw.jsonl
+
+/data/

@@ -1,0 +1,58 @@
+# Step 16 — Default evaluation config
+# All paths are relative to the project root (torcha-ai-tutor/)
+
+# ---- Datasets ----
+alpaca_path: "../step11/data/alpaca_style.jsonl"
+train_text_path: "../step12/data/train.txt"
+task_set_path: "data/tasks.jsonl"
+
+# ---- Bootstrap CI ----
+bootstrap:
+  n: 1000
+  alpha: 0.05
+
+# ---- Steps to evaluate ----
+steps: [11, 12, 13, 14, 15]
+
+# ---- Model configs ----
+models:
+  step11:
+    mode: measured
+    checkpoint: "../step11/checkpoints/latest.pt"
+    data_path: "../step11/data/alpaca_style.jsonl"
+
+  step12:
+    mode: historical
+    # 30-step CPU baseline; do NOT rerun. Results are in step12/results/pretrain.json
+    # To measure instead, set mode: measured and provide checkpoint/tokenizer_path
+
+  step13:
+    mode: measured
+    checkpoint: "../step13/checkpoints/dpo.pt"
+    # Fallback: if dpo.pt is unavailable, comment out checkpoint and set mode: historical
+
+  step14:
+    mode: measured
+    checkpoint: "../step14/checkpoints/ppo.pt"
+
+  step15:
+    mode: historical
+    # Benchmark results are in step15/results/benchmark.json
+
+# ---- Judge ----
+judge:
+  # Available modes: "mock" (rule-based), "openai" (API call)
+  # For openai:
+  #   base_url: "https://api.openai.com/v1"   # or your proxy
+  #   model: "gpt-4o-mini"
+  #   api_key: "sk-..."                       # or set OPENAI_API_KEY env var
+  mode: mock
+  model: mock-model
+
+# ---- Contamination detection ----
+contamination:
+  ngram: 13
+  # train_text_path is defined above
+
+# ---- Output ----
+cache_path: "results/judge_cache.jsonl"

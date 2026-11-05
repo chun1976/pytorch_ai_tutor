@@ -57,7 +57,7 @@
 - [x] Step 13：奖励模型（Bradley-Terry）+ DPO
 - [x] Step 14：PPO / GRPO
 - [x] Step 15：量化（PTQ / QAT / GPTQ-lite / NF4）
-- [ ] Step 16：评估体系（adapters / datasets / metrics / 生成式 judge / 污染检测 / report）
+- [x] Step 16：评估体系（adapters / datasets / metrics / 生成式 judge / 污染检测 / report）
 - [ ] Step 17：推理与服务（KV cache / GQA / batching / FastAPI；可选 ONNX/TensorRT；Mini PC / Mac Studio / DGX Spark 部署）
 - [ ] Step 18：MoE（路由 + 负载均衡）
 - [ ] Step 19：长上下文（RoPE 插值 / NTK / YaRN）
