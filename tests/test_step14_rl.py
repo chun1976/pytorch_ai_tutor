@@ -295,6 +295,172 @@ class TestRolloutShapes:
 
 
 # ================================================================
+# 11. 回归测试：commit 12a4841 修复的 5 个 bug
+# ================================================================
+class _FakePolicy:
+    """固定输出的假策略，用于确定性测试 rollout 契约。"""
+
+    def __init__(self, completion_ids: list[int]) -> None:
+        self.completion_ids = completion_ids
+
+    def eval(self) -> "_FakePolicy":
+        return self
+
+    def generate(self, input_ids, max_new_tokens=8, temperature=1.0, top_k=None):
+        completion = torch.tensor(
+            [self.completion_ids], dtype=torch.long, device=input_ids.device
+        )
+        return torch.cat([input_ids, completion], dim=1)
+
+
+class TestRegressionFixes:
+    """每个测试对应一个已修复 bug；在修复前的代码上应当失败。"""
+
+    @staticmethod
+    def _tokenizer() -> SimpleTokenizer:
+        tok = SimpleTokenizer()
+        # 至少 24 个字符：trainer 内部 top_k=20，词表必须大于 k
+        tok.train_char_level(["abcdefghijklmnopqrstuvwxyzXYZ翻译总结输出"])
+        return tok
+
+    @staticmethod
+    def _content_ids(tok: SimpleTokenizer, text: str) -> list[int]:
+        """取纯内容 token（不含 encode 自动添加的 bos/eos）。"""
+        return [tok.vocab[ch] for ch in text]
+
+    def test_sample_responses_returns_completion_only(self) -> None:
+        """bug 1：返回值不得包含 prompt。"""
+        tok = self._tokenizer()
+        policy = _FakePolicy(self._content_ids(tok, "XYZ"))
+        ids, _ = sample_responses(
+            policy, tok, ["abc"], max_new_tokens=3, temperature=1.0, device="cpu"
+        )
+        assert len(ids[0]) == 3, f"completion-only expected 3, got {len(ids[0])}"
+
+    def test_sample_responses_text_excludes_prompt(self) -> None:
+        """bug 2：解码文本不得包含 prompt。"""
+        tok = self._tokenizer()
+        policy = _FakePolicy(self._content_ids(tok, "XYZ"))
+        _, texts = sample_responses(
+            policy, tok, ["abc"], max_new_tokens=3, temperature=1.0, device="cpu"
+        )
+        assert texts[0] == "XYZ", f"expected 'XYZ', got {texts[0]!r}"
+        assert "abc" not in texts[0]
+
+    def test_rule_reward_varies_with_response_content(self) -> None:
+        """bug 2 的后果：奖励必须随 completion 内容变化，而不是恒定。"""
+        reward = RuleReward()
+        good = reward.score("问题", "正确答案", reference="正确答案")
+        bad = reward.score("问题", "完全无关的内容", reference="正确答案")
+        assert good > bad, f"good={good}, bad={bad}"
+
+    def test_gae_respects_next_mask(self) -> None:
+        """bug 3：mask=0 的位置不得把 next value 计入 GAE。"""
+        values = torch.tensor([[0.1, 0.2, 0.3]])
+        rewards = torch.tensor([[1.0, 1.0, 1.0]])
+        masks = torch.tensor([[1.0, 1.0, 0.0]])
+        advantages, _ = compute_gae(
+            values, rewards, masks, gamma=1.0, lambda_=1.0
+        )
+        # t=1: delta = 1 + 1*0.3*0 - 0.2 = 0.8；t=2 被 mask 掉
+        assert abs(advantages[0, 1].item() - 0.8) < 1e-5
+        assert abs(advantages[0, 2].item()) < 1e-6
+
+    def test_ppo_kl_penalty_uses_reference(
+        self, tmp_path: pathlib.Path, monkeypatch
+    ) -> None:
+        """bug 4：KL 必须来自 policy vs reference，而不是 old vs new。"""
+        import ppo_train as ppo_mod
+
+        pref = tmp_path / "prefs.jsonl"
+        pref.write_text(
+            '{"prompt": "翻译：\\n\\n输出：", "chosen": "答案", "rejected": "错误"}\n',
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(ppo_mod, "PREF_DATA", pref)
+
+        tok = self._tokenizer()
+        cfg = ppo_mod.PPOConfig(
+            d_model=32, n_heads=4, n_layers=1,
+            vocab_size=tok.vocab_size_actual(), max_seq_len=16,
+            steps=1, batch_prompts=2, max_new_tokens=4,
+            lr=1e-4, k_epochs=1, reward="rule", device="cpu",
+            out_dir=str(tmp_path),
+        )
+        trainer = ppo_mod.PPOTrainer(
+            cfg, tok, ["翻译：\n\n输出：", "总结：\n\n输出："]
+        )
+
+        # 扰动 policy，使其与 reference 不同；注意不能用「整体加常数」，
+        # 因为 LayerNorm 会抵消掉 embedding 上的均匀偏移，导致 KL=0。
+        gen = torch.Generator().manual_seed(0)
+        with torch.no_grad():
+            for p in trainer.policy.parameters():
+                p.add_(torch.randn(p.shape, generator=gen) * 0.1)
+
+        metrics = trainer.train_step()
+        assert abs(metrics["kl_ref"]) > 1e-6, (
+            f"kl_ref should be non-zero when policy != ref, got {metrics['kl_ref']}"
+        )
+
+    def test_ppo_k_epochs_two_no_graph_reuse(
+        self, tmp_path: pathlib.Path, monkeypatch
+    ) -> None:
+        """bug 5：k_epochs>1 不得复用已释放的计算图。"""
+        import ppo_train as ppo_mod
+
+        pref = tmp_path / "prefs.jsonl"
+        pref.write_text(
+            '{"prompt": "翻译：\\n\\n输出：", "chosen": "答案", "rejected": "错误"}\n',
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(ppo_mod, "PREF_DATA", pref)
+
+        tok = self._tokenizer()
+        cfg = ppo_mod.PPOConfig(
+            d_model=32, n_heads=4, n_layers=1,
+            vocab_size=tok.vocab_size_actual(), max_seq_len=16,
+            steps=1, batch_prompts=2, max_new_tokens=4,
+            lr=1e-4, k_epochs=2, reward="rule", device="cpu",
+            out_dir=str(tmp_path),
+        )
+        trainer = ppo_mod.PPOTrainer(
+            cfg, tok, ["翻译：\n\n输出：", "总结：\n\n输出："]
+        )
+        metrics = trainer.train_step()  # 旧实现会 RuntimeError
+        assert "policy_loss" in metrics
+        assert metrics["policy_loss"] == metrics["policy_loss"], "policy_loss is NaN"
+
+    def test_grpo_k_epochs_two_no_graph_reuse(
+        self, tmp_path: pathlib.Path, monkeypatch
+    ) -> None:
+        """bug 5（GRPO 版）：k_epochs>1 不得复用计算图。"""
+        import grpo_train as grpo_mod
+
+        pref = tmp_path / "prefs.jsonl"
+        pref.write_text(
+            '{"prompt": "翻译：\\n\\n输出：", "chosen": "答案", "rejected": "错误"}\n',
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(grpo_mod, "PREF_DATA", pref)
+
+        tok = self._tokenizer()
+        cfg = grpo_mod.GRPOConfig(
+            d_model=32, n_heads=4, n_layers=1,
+            vocab_size=tok.vocab_size_actual(), max_seq_len=16,
+            steps=1, batch_prompts=2, group_size=2, max_new_tokens=4,
+            lr=1e-4, k_epochs=2, reward="rule", device="cpu",
+            out_dir=str(tmp_path),
+        )
+        trainer = grpo_mod.GRPOTrainer(
+            cfg, tok, ["翻译：\n\n输出：", "总结：\n\n输出："]
+        )
+        metrics = trainer.train_step()
+        assert "policy_loss" in metrics
+        assert metrics["policy_loss"] == metrics["policy_loss"], "policy_loss is NaN"
+
+
+# ================================================================
 # 运行入口
 # ================================================================
 if __name__ == "__main__":

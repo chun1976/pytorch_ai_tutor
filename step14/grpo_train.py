@@ -302,6 +302,7 @@ class GRPOTrainer:
             "mean_reward": float(rewards.mean().item()),
             "policy_loss": float(policy_loss.item()),
             "approx_kl": float(approx_kl),
+            "kl_ref": float(kl_ref.item()),
             "clip_frac": clip_frac,
             "entropy": float(entropy.item()),
         }

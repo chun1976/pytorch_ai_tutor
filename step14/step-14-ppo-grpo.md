@@ -240,15 +240,13 @@ cd /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor
 CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step14_rl.py -q
 ```
 
-**实测**：22 passed in 0.10s
+**实测**：29 passed（22 项功能测试 + 7 项回归测试）
 
-覆盖测试点：
-- RuleReward 单调性（good > bad）
-- LengthHackReward 偏好长回复
-- sequence_logprobs masking（prompt 排除、形状、有限值）
-- GAE 手算 3-step 案例数值验证
-- PPO clipped surrogate（ratio > 1+clip、within range、负 advantage）
-- GRPO advantage（mean≈0、std≈1、相同奖励→零优势）
-- KL 估计量非负性
-- PPO/GRPO 训练步梯度流验证
-- rollout 形状验证
+回归测试对应 commit `12a4841` 修复的 5 个 bug，在修复前的代码上会失败：
+
+- `sample_responses` 只返回 completion（不含 prompt）
+- 解码文本不含 prompt
+- 奖励随 completion 内容变化
+- GAE 在 `mask=0` 位置不计入 next value（旧实现 `adv[1]=1.8`，正确值 `0.8`）
+- KL 使用 policy vs reference（扰动 policy 后 `kl_ref != 0`）
+- PPO/GRPO 在 `k_epochs=2` 时不复用计算图

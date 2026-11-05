@@ -376,6 +376,7 @@ class PPOTrainer:
             "policy_loss": float(policy_loss.item()),
             "value_loss": float(value_loss.item()),
             "approx_kl": float(approx_kl),
+            "kl_ref": float(kl_ref.item()),
             "clip_frac": clip_frac,
             "entropy": entropy,
         }
