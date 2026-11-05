@@ -235,3 +235,53 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python step12/train_pretrain.py \
 6. 权重共享（tie_weights）在多大规模的模型上仍然有效？为什么？
 7. PackedDataset 中为什么要插入 `<eos>` token？如果省略会有什么影响？
 8. Cosine decay 为什么要从 warmup 结束后开始？提前衰减有什么风险？
+
+## 从预训练到指令微调（完整链路）
+
+Step 12 不仅包含从零预训练，还完成了 **预训练 → 指令微调** 的完整链路。
+
+### 两条训练路径
+
+| 路径 | 说明 |
+|------|------|
+| **(A) 预训练 → SFT** | 先运行 `train_pretrain.py` 得到 `checkpoints/latest.pt`，再用 `sft_from_base.py --pretrained` 微调 |
+| **(B) 随机初始化 SFT** | 用 `--from-scratch` 直接在一个随机初始化的 tiny 模型上做指令微调，作为消融实验对比 |
+
+### 完整命令
+
+```bash
+# 1. 准备语料
+python prepare_corpus.py --chars 200000
+
+# 2. 训练 tokenizer
+python tokenizer.py --corpus data/train.txt --vocab-size 1024 --out data/tokenizer.json
+
+# 3. 预训练（路径 A 的前提）
+python train_pretrain.py --preset tiny --max-steps 200 --device cpu
+
+# 4a. 从预训练 checkpoint 做 SFT
+python sft_from_base.py --pretrained checkpoints/latest.pt --max-steps 100 --device cpu
+
+# 4b. 从随机初始化做 SFT（消融）
+python sft_from_base.py --from-scratch --max-steps 100 --device cpu
+```
+
+### 实测结果（CPU, 100 步, batch=4）
+
+| 指标 | 路径 A（预训练→SFT） | 路径 B（随机→SFT） |
+|------|---------------------|-------------------|
+| 训练前 Val Loss | 5.8588 | 7.1214 |
+| 训练后 Val Loss | 4.7494 | 5.2629 |
+| Val Loss 下降 | −1.1094 | −1.8585 |
+| 耗时 | ~5.0s | ~4.4s |
+| Tokens/sec | ~11,000 | ~11,000 |
+
+路径 A 的初始 val loss 更低（预训练已学到语言分布），路径 B 的下降幅度更大（随机初始化有更多学习空间）。两种路径在 100 步后 val loss 均显著下降，路径 A 的最终 val loss 更优（4.75 vs 5.26），说明预训练为指令微调提供了更好的起点。
+
+### 与其他步骤的关系
+
+- **Step 11**：使用 LoRA 对已有解码器模型做指令微调（更高效，参数量更少）
+- **Step 13**： Reward Model + DPO，基于偏好数据进一步优化
+- **Step 15**：PTQ/GPTQ/QLoRA 量化，压缩微调后的模型用于部署
+
+SFT 之后的进一步对齐（DPO/RLHF）和量化（PTQ/QLoRA）分别由 Step 13 和 Step 15 覆盖。
