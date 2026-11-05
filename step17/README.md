@@ -29,6 +29,7 @@ Step 17 逐个解决这些工程问题，并给出可量化的 TTFT / tokens/s /
 5. 实现 draft-target 投机解码并报告接受率
 6. 用 FastAPI 暴露 `/generate` 并做压测
 7. （可选）导出 ONNX / TensorRT 并验证输出一致
+8. 在 Mini PC / Mac Studio / DGX Spark 上部署 LLM + 记忆服务
 
 ---
 
@@ -147,7 +148,22 @@ CUDA_VISIBLE_DEVICES="" ../.env/bin/python export_onnx.py --check
 
 ---
 
-## 9. DoD
+## 9. 多硬件部署（Mini PC / Mac Studio / DGX Spark）
+
+同一套 Agent + 记忆服务可以部署在三种本地硬件：
+
+| 设备 | 推荐模型 | 运行时 | 记忆后端 |
+|------|----------|--------|----------|
+| Mini PC | 7B–14B Q4 | llama.cpp / Ollama | SQLite + sqlite-vec |
+| Mac Studio | 7B–70B 4bit | MLX / llama.cpp (Metal) | SQLite / LanceDB |
+| DGX Spark | 7B–120B 量化 | vLLM / llama.cpp (CUDA) | Postgres+pgvector / Qdrant |
+
+完整拓扑、systemd/launchd 配置、记忆服务接口与基准协议见：
+**[docs/deployment-hardware.md](../docs/deployment-hardware.md)**。
+
+---
+
+## 10. DoD
 
 - [ ] 所有入口 `--help` 正常
 - [ ] CPU smoke < 5 分钟（不含服务压测）

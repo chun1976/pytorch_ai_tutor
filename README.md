@@ -129,6 +129,7 @@ cd step15 && python qlora_nf4.py --steps 20 --device cpu
 | [完整成长路径](ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
 | [大模型课程规划](docs/大模型课程规划.md) | Step 10–24 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
 | [云端 GPU 运行指南](docs/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
+| [多硬件部署指南](docs/deployment-hardware.md) | Mini PC / Mac Studio / DGX Spark 上的 LLM + Agent 记忆体部署 |
 | [知识补充：哲学/逻辑/元认知](docs/knowledge-foundations.md) | Agent 知识体系的理论底座与练习 |
 | [PyTorch 数据结构与算法](ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
 | 各 step 目录下的 `.md` 文件 | 每个步骤的详细教程文档 |

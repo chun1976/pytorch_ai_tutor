@@ -58,7 +58,7 @@
 - [x] Step 14：PPO / GRPO
 - [x] Step 15：量化（PTQ / QAT / GPTQ-lite / NF4）
 - [ ] Step 16：评估体系（统一 harness / CI / 污染检测 / 消融表）
-- [ ] Step 17：推理与服务（KV cache / GQA / continuous batching / FastAPI；可选 ONNX/TensorRT）
+- [ ] Step 17：推理与服务（KV cache / GQA / batching / FastAPI；可选 ONNX/TensorRT；Mini PC / Mac Studio / DGX Spark 部署）
 - [ ] Step 18：MoE（路由 + 负载均衡）
 - [ ] Step 19：长上下文（RoPE 插值 / NTK / YaRN）
 - [ ] Step 20：多模态（tiny CLIP + 投影层）

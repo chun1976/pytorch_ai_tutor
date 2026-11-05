@@ -191,6 +191,9 @@ step22/
 
 **模块**：`memory_manager.py`（巩固/衰减/遗忘/权限/迁移）。
 
+**部署形态**：Mini PC（SQLite/sqlite-vec）、Mac Studio（SQLite/LanceDB）、DGX Spark（Postgres+pgvector/Qdrant）；
+拓扑与配置见 [docs/deployment-hardware.md](../docs/deployment-hardware.md)。
+
 ### 4.9 持续开发（Continuous Development）
 
 Agent 上线后仍需持续迭代，但必须有门禁：
