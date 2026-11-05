@@ -19,12 +19,14 @@ cd step14
 # PPO 训练（30 步 CPU smoke）
 ../.env/bin/python ppo_train.py \
   --sft-checkpoint ../step11/checkpoints/latest.pt \
-  --steps 30 --batch-prompts 4 --reward rule --device cpu
+  --steps 30 --batch-prompts 4 --reward rule --device cpu \
+  --checkpoint-dir checkpoints
 
 # GRPO 训练（30 步 CPU smoke）
 ../.env/bin/python grpo_train.py \
   --sft-checkpoint ../step11/checkpoints/latest.pt \
-  --steps 30 --batch-prompts 4 --group-size 4 --reward rule --device cpu
+  --steps 30 --batch-prompts 4 --group-size 4 --reward rule --device cpu \
+  --checkpoint-dir checkpoints
 
 # 使用 RM reward（需 Step 13 的 rm.pt）
 ../.env/bin/python ppo_train.py \
@@ -40,12 +42,16 @@ cd step14
 | `rewards.py` | RuleReward（关键词/长度/重复惩罚）、LengthHackReward、compute_rewards() |
 | `rollout.py` | sample_responses、sequence_logprobs、compute_gae（GAE(γ,λ)） |
 | `value_head.py` | 独立标量 value network（与 policy 共享 backbone 架构但不共享参数） |
-| `ppo_train.py` | PPO 训练入口（clip surrogate + value loss + KL penalty） |
-| `grpo_train.py` | GRPO 训练入口（group-relative advantage，无需 value head） |
+| `ppo_train.py` | PPO 训练入口（clip surrogate + value loss + KL penalty）；含 `load_policy_checkpoint()` |
+| `grpo_train.py` | GRPO 训练入口（group-relative advantage，无需 value head）；可 import `load_policy_checkpoint` |
 | `_step11.py` | importlib 加载 step11 模块的兼容性 shim |
 | `_step13.py` | importlib 加载 step13 RewardModel 的兼容性 shim |
 | `results/ppo.json` | PPO 训练日志（mean_reward / policy_loss / KL / entropy） |
 | `results/grpo.json` | GRPO 训练日志 |
+| `checkpoints/ppo.pt` | PPO latest policy checkpoint（每轮训练后覆盖） |
+| `checkpoints/ppo_best.pt` | PPO best policy checkpoint（mean_reward 最高时保存） |
+| `checkpoints/grpo.pt` | GRPO latest policy checkpoint |
+| `checkpoints/grpo_best.pt` | GRPO best policy checkpoint |
 | `step-14-ppo-grpo.md` | 详细教程（254 行） |
 
 ## 产出
@@ -59,15 +65,36 @@ cd step14
 
 > reward 在少数步骤后趋于饱和，这是小模型的正常现象；算法正确性由测试验证。
 
+### Checkpoint 格式
+
+每个 checkpoint（`.pt`）包含以下 key：
+
+```python
+{
+  "model_state_dict": <policy 参数>,
+  "config": <PPOConfig / GRPOConfig 序列化>,
+  "model_config": {"d_model","n_heads","n_layers","vocab_size","max_seq_len",
+                   "apply_lora","lora_rank","lora_alpha"},
+  "step": int,                    # 保存时的训练步数
+  "final_metrics": {"mean_reward","approx_kl","entropy","clip_frac"},
+  "sft_checkpoint": <原始 SFT 路径或 None>,
+  "tokenizer": "step11-char",
+}
+```
+
+使用 `load_policy_checkpoint(path, device)` 加载并验证 logits 一致性（详见 `tests/test_step14_checkpoint.py`）。
+
+**Step 16** 的评估脚本将通过此接口加载 PPO/GRPO 训练后的 policy 模型。
+
 ## 测试
 
 ```bash
-CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step14_rl.py -q
-# 29 passed
+CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step14_rl.py tests/test_step14_checkpoint.py -q
+# 39 passed
 ```
 
 测试覆盖：RuleReward 评分逻辑、LengthHackReward、GAE 形状与 next_mask、
-PPO/GRPO 的 k-epochs 独立计算、KL 估计器。
+PPO/GRPO 的 k-epochs 独立计算、KL 估计器、checkpoint 保存与加载（含 logits 复现验证）。
 
 ## 详细教程
 

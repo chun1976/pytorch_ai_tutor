@@ -98,6 +98,7 @@ class PPOConfig:
     seed: int = 42
     sft_checkpoint: str | None = None
     out_dir: str = "."
+    checkpoint_dir: str = "checkpoints"
 
 
 # ================================================================
@@ -115,7 +116,10 @@ class PPOTrainer:
         if not out_dir.is_absolute():
             out_dir = PROJECT_ROOT / out_dir
         self.results_dir = out_dir / "results"
-        self.checkpoints_dir = out_dir / "checkpoints"
+        cd = Path(cfg.checkpoint_dir)
+        if not cd.is_absolute():
+            cd = out_dir / cd
+        self.checkpoints_dir = cd
 
         torch.manual_seed(cfg.seed)
         if torch.cuda.is_available():
@@ -410,6 +414,9 @@ class PPOTrainer:
         print(f"[PPO 训练] steps={self.cfg.steps}, batch={self.cfg.batch_prompts}, "
               f"reward={self.cfg.reward}, device={self.cfg.device}")
         start_time = time.time()
+        self.best_mean_reward: float = float("-inf")
+        self.best_step: int = 0
+        self.best_metrics: dict[str, float] = {}
 
         for step in range(self.cfg.steps):
             metrics = self.train_step()
@@ -424,9 +431,14 @@ class PPOTrainer:
                     f"entropy={metrics['entropy']:.4f} | "
                     f"time={elapsed:.1f}s"
                 )
+            if metrics["mean_reward"] > self.best_mean_reward:
+                self.best_mean_reward = metrics["mean_reward"]
+                self.best_step = step
+                self.best_metrics = dict(metrics)
 
         elapsed = time.time() - start_time
         print(f"\n[PPO 训练完成] {self.cfg.steps} steps, 耗时 {elapsed:.1f}s")
+        self._save_checkpoints(self.cfg.steps - 1, self.log_data[-1] if self.log_data else {})
         return {
             "log_data": self.log_data,
             "total_steps": self.cfg.steps,
@@ -446,6 +458,81 @@ class PPOTrainer:
             json.dump(serializable, f, indent=2, ensure_ascii=False)
         print(f"[保存] 结果已保存到: {path}")
         return path
+
+    def _save_checkpoints(self, final_step: int, final_metrics: dict[str, float]) -> None:
+        """保存 latest 和 best policy checkpoints。"""
+        self.checkpoints_dir.mkdir(parents=True, exist_ok=True)
+        mcfg = self.policy.config
+        model_config = {
+            "d_model": mcfg.d_model,
+            "n_heads": mcfg.n_heads,
+            "n_layers": mcfg.n_layers,
+            "vocab_size": mcfg.vocab_size,
+            "max_seq_len": mcfg.max_seq_len,
+            "apply_lora": getattr(mcfg, "apply_lora", False),
+            "lora_rank": getattr(mcfg, "lora_rank", 0),
+            "lora_alpha": getattr(mcfg, "lora_alpha", 0.0),
+        }
+        ckpt = {
+            "model_state_dict": self.policy.state_dict(),
+            "config": asdict(self.cfg),
+            "model_config": model_config,
+            "step": final_step,
+            "final_metrics": {
+                "mean_reward": final_metrics.get("mean_reward", 0.0),
+                "approx_kl": final_metrics.get("approx_kl", 0.0),
+                "entropy": final_metrics.get("entropy", 0.0),
+                "clip_frac": final_metrics.get("clip_frac", 0.0),
+            },
+            "sft_checkpoint": self.cfg.sft_checkpoint,
+            "tokenizer": "step11-char",
+        }
+        latest_path = self.checkpoints_dir / "ppo.pt"
+        torch.save(ckpt, latest_path)
+        print(f"[保存] PPO latest checkpoint: {latest_path}")
+        if self.best_metrics:
+            best_ckpt = dict(ckpt)
+            best_ckpt["step"] = self.best_step
+            best_ckpt["final_metrics"] = {
+                "mean_reward": self.best_metrics.get("mean_reward", 0.0),
+                "approx_kl": self.best_metrics.get("approx_kl", 0.0),
+                "entropy": self.best_metrics.get("entropy", 0.0),
+                "clip_frac": self.best_metrics.get("clip_frac", 0.0),
+            }
+            best_path = self.checkpoints_dir / "ppo_best.pt"
+            torch.save(best_ckpt, best_path)
+            print(f"[保存] PPO best checkpoint  ({self.best_step} steps, reward={self.best_mean_reward:.4f}): {best_path}")
+
+
+# ================================================================
+# 4. Checkpoint Loader
+# ================================================================
+def load_policy_checkpoint(path: str | Path, device: str = "cpu") -> tuple[DecoderOnlyLM, dict]:
+    """加载 PPO/GRPO policy checkpoint，返回 (model, checkpoint_dict)。
+
+    Args:
+        path:    checkpoint .pt 文件路径
+        device:  加载设备，默认 cpu
+
+    Returns:
+        (policy_model, full_checkpoint_dict)
+    """
+    ckpt = torch.load(path, map_location=device, weights_only=False)
+    mc = ckpt["model_config"]
+    mcfg = DecoderOnlyLMConfig(
+        d_model=mc["d_model"],
+        n_heads=mc["n_heads"],
+        n_layers=mc["n_layers"],
+        vocab_size=mc["vocab_size"],
+        max_seq_len=mc["max_seq_len"],
+        apply_lora=mc.get("apply_lora", False),
+        lora_rank=mc.get("lora_rank", 4),
+        lora_alpha=mc.get("lora_alpha", 8.0),
+    )
+    policy = DecoderOnlyLM(mcfg).to(device)
+    policy.load_state_dict(ckpt["model_state_dict"])
+    policy.eval()
+    return policy, ckpt
 
 
 # ================================================================
@@ -469,6 +556,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--sft-checkpoint", type=str, default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out", type=str, default=str(PROJECT_ROOT))
+    parser.add_argument("--checkpoint-dir", type=str, default="checkpoints",
+                        help="Policy checkpoint output directory (relative to --out)")
     return parser.parse_args()
 
 
@@ -493,6 +582,7 @@ def main() -> None:
         seed=args.seed,
         sft_checkpoint=sft_ckpt,
         out_dir=args.out,
+        checkpoint_dir=args.checkpoint_dir,
     )
 
     # 加载 tokenizer 和 prompts
