@@ -108,6 +108,8 @@ $$
 
 ## 5. 运行命令与实测数字
 
+> **运行设备**：PPO/GRPO 建议云端 GPU（**≥8GB 显存**）；本文数字为 CPU smoke 基线。
+
 > **注意**：本环境 cuDNN 损坏，必须设置 `CUDA_VISIBLE_DEVICES=""`。部分系统需要 `-u` 参数禁用 Python 输出缓冲才能看到实时日志。
 
 ### 5.1 PPO 训练（rule reward）

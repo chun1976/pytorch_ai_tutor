@@ -1,5 +1,7 @@
 # Step 13：对齐训练 — Reward Model & DPO
 
+> **运行设备**：RM/DPO 建议在云端 GPU（**≥8GB 显存**）执行；本文实测数字为 CPU smoke 基线，GPU 上更快。
+
 > **前置知识**：完成 Step 11（SFT + LoRA）后，模型已具备基础指令跟随能力。
 > Step 13 在 SFT 基础上引入**人类偏好反馈**，通过 Reward Model（RM）和
 > Direct Preference Optimization（DPO）让模型输出更符合人类期望。

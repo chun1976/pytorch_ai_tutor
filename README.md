@@ -53,9 +53,10 @@ torch-ai-tutor/
 
 ### 环境要求
 
-- Python 3.8+
-- PyTorch 1.10+
-- CUDA（可选）
+- Python 3.12
+- PyTorch 2.x
+- **训练/调优需要云端 CUDA GPU（最低 8GB 显存）**；本地 CPU 仅用于数据准备、smoke、推理
+- 云端环境与实例选择见 [云端 GPU 运行指南](docs/cloud-gpu-guide.md)
 
 ### 安装
 
@@ -65,6 +66,8 @@ pip install ultralytics opencv-python Pillow
 ```
 
 ### 运行示例
+
+> 下列命令用 CPU smoke 验证流程；正式训练请改用云端 GPU（≥8GB）并把 `--device cpu` 换成 `--device cuda`。
 
 ```bash
 # Step 1: MLP 训练
@@ -93,6 +96,7 @@ cd step11 && python sft_lora.py --epochs 20 --batch-size 4 --lora-rank 4
 cd step12 && python prepare_corpus.py --chars 200000
 cd step12 && python tokenizer.py --corpus data/train.txt --vocab-size 1024 --out data/tokenizer.json
 cd step12 && python train_pretrain.py --preset tiny --max-steps 200 --device cpu
+cd step12 && python sft_from_base.py --max-steps 100 --device cpu
 
 # Step 13: 奖励模型 + DPO
 cd step13 && python make_preference_data.py
@@ -123,7 +127,8 @@ cd step15 && python qlora_nf4.py --steps 20 --device cpu
 | 文档 | 说明 |
 |------|------|
 | [完整成长路径](ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
-| [大模型课程规划](docs/大模型课程规划.md) | Step 10–22 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
+| [大模型课程规划](docs/大模型课程规划.md) | Step 10–23 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
+| [云端 GPU 运行指南](docs/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
 | [PyTorch 数据结构与算法](ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
 | 各 step 目录下的 `.md` 文件 | 每个步骤的详细教程文档 |
 

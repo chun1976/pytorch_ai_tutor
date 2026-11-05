@@ -3,6 +3,7 @@
 > **状态**：📝 规划中（尚未实现）
 > **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 17
 > **依赖**：Step 12 的 GPT（RoPE/GQA）或 Step 11 的 SFT 模型；Step 16 的评估口径
+> **运行设备**：训练/服务建议云端 GPU（**≥8GB 显存**）；本地 CPU 仅做 smoke
 > **目标**：从零实现 KV cache、GQA 推理、paged KV、continuous batching、投机解码，并封装成 FastAPI 服务。
 
 ---

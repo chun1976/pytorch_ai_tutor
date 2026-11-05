@@ -1,5 +1,7 @@
 # Step 15：模型量化入门
 
+> **运行设备**：量化校准可在 CPU；QAT / QLoRA 微调建议云端 GPU（**≥8GB 显存**）。本文数字为 CPU 基线。
+
 > 本步讲解大模型推理加速的核心技术——**量化（Quantization）**。我们将从最基础的 per-channel int8 对称量化出发，逐步介绍 PTQ、QAT、GPTQ-lite 和 NF4/QLoRA，并通过真实代码演示每一步的精度、存储和速度差异。
 
 ---

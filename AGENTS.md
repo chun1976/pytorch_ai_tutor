@@ -86,6 +86,7 @@ torch-ai-tutor/
 │   ├── tokenizer.py           # Word-level BPE (pure stdlib)
 │   ├── model.py               # GPT: RMSNorm + GQA + gated SwiGLU
 │   ├── train_pretrain.py      # packing + z-loss + spike rollback
+│   ├── sft_from_base.py       # Instruction fine-tune from pretrained base
 │   ├── hf_reference.py        # Optional HF comparison
 │   ├── data_sample/           # Tracked offline corpus
 │   └── step-12-pretraining.md
@@ -149,7 +150,7 @@ torch-ai-tutor/
 
 - Python 3.12
 - Virtual environment in `.env/` (contains torch, torchvision, ultralytics, opencv-python, etc.)
-- CUDA GPU (optional, most steps work on CPU for MNIST)
+- CUDA GPU：**训练/调优使用云端 GPU（最低 8GB 显存）**；本地 CPU 仅用于数据准备、smoke 与推理
 
 ### Quick start
 
@@ -246,7 +247,7 @@ For each step, verify:
 | 09 | 3 .py files | step-09-数据工程.md | HF cache | Data engineering. Tokenizer / dedup / mixture / preprocess. |
 | 10 | 5 .py files | step-10-scaling-laws.md | MNIST (downloaded) | MNIST proxy (9 configs) + language-model scaling + power-law fit. CPU-only works. |
 | 11 | 6 .py files | step-11-sft-lora.md | Instruction JSONL (389 samples, generated) | Decoder-only LM + LoRA SFT. Run `prepare_data.py` first. ~4.3M params, 0.57% trainable. |
-| 12 | 6 .py files | step-12-pretraining.md | Offline sample + generated corpus | GPT pretraining: RMSNorm/GQA/SwiGLU, packing, z-loss, spike rollback. tiny 3.1M, CPU 200 steps ~90s. |
+| 12 | 7 .py files | step-12-pretraining.md | Offline sample + generated corpus | GPT pretraining: RMSNorm/GQA/SwiGLU, packing, z-loss, spike rollback. tiny 3.1M, CPU 200 steps ~90s; then SFT from base. |
 | 13 | 5 .py files | step-13-alignment-dpo.md | Preferences (389 pairs, generated) | Bradley-Terry RM + DPO. RM acc 0.881; DPO margin +0.29 @120 steps. |
 | 14 | 6 .py files | step-14-ppo-grpo.md | Preferences (reused) | PPO (GAE/clip/KL) + GRPO (group-relative). Reward flat at this model scale; mechanics verified by tests. |
 | 15 | 7 .py files | step-15-quantization.md | Reuses step11 data | PTQ int8 (3.9x, +0.03 PPL), GPTQ-lite (+0.004), QAT, NF4 QLoRA (7x, 0.69% trainable). |
