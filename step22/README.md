@@ -1,4 +1,4 @@
-# Step 22：Agent 工程化（构建、记忆、知识）
+# Step 22：Agent 工程化（构建、记忆、知识、持续演化）
 
 > **状态**：📝 规划中（尚未实现）
 > **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 22
@@ -33,6 +33,18 @@
 22.7 知识的存储与使用
      结构化知识（三元组/规则/流程）与非结构化知识（文档/向量）；
      检索注入、工具化、版本管理
+
+22.8 Agent 记忆管理
+     生命周期：巩固 / 衰减 / 遗忘 / 权限 / 多 Agent 共享 / 迁移
+
+22.9 持续开发
+     反馈飞轮 / 版本化 / 评测门禁 / 灰度发布 / 回滚 / 监控
+
+22.10 伴生 / 共生 Agent
+     长期关系、共享记忆、主动性、信任边界、人与 Agent 互增强
+
+22.11 知识补充
+     哲学与逻辑、元认知、自主学习
 ```
 
 ---
@@ -47,6 +59,9 @@
 6. 用思维链提升多步任务成功率，并评估其真实增益
 7. 让知识可检索、可引用、可版本化、可被工具调用
 8. 建立哲学/逻辑、元认知与自主学习的基础，理解「知识、置信度、自我改进」的边界
+9. 设计记忆生命周期：巩固、遗忘、权限、多 Agent 共享与迁移
+10. 建立持续开发闭环：反馈飞轮、版本化、评测门禁、灰度与回滚
+11. 理解伴生/共生 Agent 的信任边界、主动性控制与长期评估
 
 ---
 
@@ -66,6 +81,9 @@ step22/
 ├── knowledge.py           # 知识库：三元组/规则/流程/文档
 ├── cot.py                 # CoT / self-consistency / 验证器
 ├── knowledge_use.py       # 检索注入、知识工具化、引用
+├── memory_manager.py      # 记忆生命周期：巩固/衰减/遗忘/权限/迁移
+├── continuous_dev.py      # 反馈飞轮、版本注册、评测门禁、灰度/回滚
+├── companion_agent.py     # 伴生/共生：用户 profile、共享记忆、主动建议
 ├── agent_eval.py          # 任务成功率/记忆命中/知识一致性
 ├── configs/
 │   └── default.yaml
@@ -151,7 +169,67 @@ step22/
   - 版本管理：知识条目带 version/provenance
 - **验收**：知识注入后答案准确率提升；引用可追溯
 
-### 4.8 知识补充：哲学、逻辑、元认知与自主学习
+### 4.8 Agent 记忆管理（Memory Management）
+
+记忆不是「写进数据库就完了」，需要完整生命周期：
+
+```
+写入 → 巩固（consolidate）→ 检索 → 衰减/遗忘 → 归档/迁移/删除
+```
+
+| 能力 | 要点 |
+|------|------|
+| 分层 | 工作记忆 / 情景记忆 / 语义记忆 / 程序性记忆（技能/流程） |
+| 巩固 | 轨迹摘要、事实抽取、相似条目合并、去重 |
+| 遗忘 | TTL、容量上限、低价值淘汰、用户主动删除 |
+| 冲突 | 时间优先 / 来源优先 / 置信度加权 |
+| 权限 | 用户/租户隔离、敏感字段脱敏、可审计 |
+| 多 Agent 共享 | 命名空间、读写权限、版本、冲突合并 |
+| 迁移 | schema 版本、导出/导入、回滚 |
+
+**指标**：记忆命中率、检索 precision、污染率、延迟、存储增长。
+
+**模块**：`memory_manager.py`（巩固/衰减/遗忘/权限/迁移）。
+
+### 4.9 持续开发（Continuous Development）
+
+Agent 上线后仍需持续迭代，但必须有门禁：
+
+```
+反馈采集 → 数据清洗 → 评测/回归 → 训练或知识更新 → 灰度发布 → 监控 → 回滚
+```
+
+- **反馈来源**：用户反馈、失败轨迹、线上日志、人工抽检
+- **数据飞轮**：只把验证过的样本进入训练/知识库
+- **版本化**：prompt / model / knowledge / memory schema 四个版本独立
+- **门禁**：离线指标 + 回归集 + 安全/隐私检查，全部通过才可发布
+- **发布**：canary/灰度、按租户分流、一键回滚
+- **监控**：任务成功率、拒答率、延迟、成本、错误分类
+- **防遗忘**：旧任务回放 + 固定回归集
+
+**模块**：`continuous_dev.py`（反馈入库、版本注册、eval gate、灰度/回滚）。
+
+### 4.10 伴生 / 共生 Agent
+
+- **伴生 Agent（companion）**：长期陪伴个人用户，持续积累偏好与记忆，主动提供建议
+- **共生 Agent（symbiotic）**：人与 Agent 互相增强；多个 Agent 长期协作（planner/executor/critic）
+
+设计要点：
+
+| 维度 | 问题 | 机制 |
+|------|------|------|
+| 记忆所有权 | 谁能读/写/删？ | 用户授权、分区、可导出/删除 |
+| 主动性 | 何时该主动？ | 打扰成本、置信度阈值、静默时段 |
+| 可控性 | 用户能否纠正？ | 可编辑记忆、反馈入口、撤销 |
+| 可解释 | 为什么这样建议？ | 引用记忆/知识 provenance |
+| 依赖风险 | 是否会过度依赖？ | 能力保留、提醒、退出机制 |
+| 多 Agent 共生 | 如何长期协作？ | 共享知识、角色边界、冲突仲裁 |
+
+**评估**：长期任务成功率、用户满意度、记忆准确率、主动建议 precision、隐私事件数。
+
+**模块**：`companion_agent.py`（用户 profile、共享记忆、主动建议、同意/删除）。
+
+### 4.11 知识补充：哲学、逻辑、元认知与自主学习
 
 工程模块之外，Agent 的可靠性依赖四层基础：
 
@@ -189,6 +267,16 @@ python memory_to_knowledge.py --trajectories data/trajectories.jsonl --out data/
 python cot.py --dataset data/multi_step.jsonl --samples 5
 python knowledge_use.py --query "DPO 的 beta 作用" --top-k 3
 
+# 4.8 记忆管理：巩固/衰减/遗忘/权限
+python memory_manager.py --db data/memory.db --consolidate --decay --max-items 1000
+
+# 4.9 持续开发：反馈入库 + 门禁 + 回滚
+python continuous_dev.py --feedback data/feedback.jsonl --gate --version v2
+python continuous_dev.py --rollback v1
+
+# 4.10 伴生/共生 Agent
+python companion_agent.py --user demo --task "根据我的偏好安排明天的学习"
+
 # 评估
 python agent_eval.py --dataset data/agent_eval.jsonl --out results/agent_eval.json
 ```
@@ -206,6 +294,9 @@ python agent_eval.py --dataset data/agent_eval.jsonl --out results/agent_eval.js
 | 记忆→知识 | 抽取精确率抽检；provenance 完整 |
 | 思维链 | 多步任务成功率相对无 CoT 提升 |
 | 知识使用 | 注入后答案准确率提升；引用可追溯 |
+| 记忆管理 | 巩固/衰减/删除/权限/迁移测试通过 |
+| 持续开发 | 版本注册、门禁拒绝、灰度回滚可复现 |
+| 伴生/共生 | 主动建议 precision 可量化；用户删除记忆后不再被检索 |
 | 工程 | 所有入口 `--help`；CPU mock smoke；GPU SFT 可跑 |
 
 ---
@@ -219,6 +310,9 @@ python agent_eval.py --dataset data/agent_eval.jsonl --out results/agent_eval.js
 - 记忆→知识：抽取 schema、冲突消解
 - CoT：self-consistency 投票、验证器
 - 知识使用：检索注入、引用校验
+- 记忆管理：巩固/衰减/TTL/删除/权限/迁移
+- 持续开发：版本注册、门禁拒绝、回滚
+- 伴生/共生：同意/删除记忆、主动建议阈值
 - 评估指标在合成轨迹上的正确性
 
 ---
@@ -230,6 +324,9 @@ python agent_eval.py --dataset data/agent_eval.jsonl --out results/agent_eval.js
 - 记忆写入噪声会污染知识库，需要验证与人工抽检
 - CoT 的增益在小模型上可能不稳定，需报告置信区间
 - 工具执行需沙箱，避免真实副作用
+- 记忆巩固可能把一次性噪声放大为长期偏好，需要验证与回滚
+- 持续发布存在回归风险，必须有固定回归集与灰度
+- 伴生 Agent 涉及隐私、依赖与操纵风险，必须有同意/删除/退出机制
 
 ---
 
@@ -238,6 +335,6 @@ python agent_eval.py --dataset data/agent_eval.jsonl --out results/agent_eval.js
 - [ ] 所有入口 `--help` 正常
 - [ ] CPU mock 工具 smoke 通过；GPU SFT 命令可用
 - [ ] 产出 `results/agent_eval.json`、`data/knowledge.jsonl`
-- [ ] 教程覆盖 22.1–22.7 全部模块
+- [ ] 教程覆盖 22.1–22.11 全部模块
 - [ ] `tests/test_step22_agent.py` 通过
 - [ ] 根 `README.md` / `AGENTS.md` 登记
