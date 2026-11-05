@@ -63,7 +63,7 @@
 - [ ] Step 19：长上下文（RoPE 插值 / NTK / YaRN）
 - [ ] Step 20：多模态（tiny CLIP + 投影层）
 - [ ] Step 21：RAG 工程化（文档转 MD / 标签化 / 切分 / 向量化 / 混合召回 / 引用 / 评测）
-- [ ] Step 22：Agent（function calling / 工具循环）
+- [ ] Step 22：Agent 工程化（从 0 / 基于 π / 嵌套 Agent / 记忆 / 记忆→知识 / CoT / 知识使用）
 - [ ] Step 23：Capstone（端到端 pipeline + 报告）
 - [ ] Step 24（可选）：知识蒸馏
 

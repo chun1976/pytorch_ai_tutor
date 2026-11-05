@@ -1,31 +1,51 @@
-# Step 22：Agent（工具调用）
+# Step 22：Agent 工程化（构建、记忆、知识）
 
 > **状态**：📝 规划中（尚未实现）
 > **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 22
-> **依赖**：Step 13/14 的 SFT/DPO 模型；Step 17 的服务；Step 21 的 RAG 可作为工具
-> **运行设备**：训练/推理建议云端 GPU（≥8GB）
-> **目标**：从零实现 function calling 数据、工具 schema、调用循环、错误恢复与评测。
+> **依赖**：Step 13/14 的 SFT/DPO 策略模型；Step 17 的服务；Step 21 的 RAG（可作为工具/知识源）
+> **运行设备**：SFT/推理建议云端 GPU（≥8GB）；Agent 循环、记忆与知识模块可在 CPU 调试
+> **目标**：从 0 实现 Agent，再基于策略模型 π 构建 Agent，进一步在 Agent 之上构建 Agent；并打通记忆 → 知识 → 思维链 → 知识使用的闭环。
 
 ---
 
-## 1. 为什么单独成章
+## 1. 章节结构
 
-RAG 解决「查资料」，Agent 解决「采取行动」：
+```
+22.1 从 0 构建 Agent
+     状态机 / 消息 / 工具注册 / ReAct 循环 / 停止条件
 
-- 多步工具调用（天气 → 计算 → 汇总）
-- 工具报错后的重试/换工具
-- 何时停止、何时向用户追问
-- 如何评估「任务完成」而不是「单轮回答」
+22.2 基于策略模型 π 构建 Agent
+     Step 13 的 SFT/DPO 作为 policy；function calling 数据与 SFT；
+     JSON 约束、解析、重试、错误恢复
+
+22.3 在 Agent 之上构建 Agent
+     Agent-as-Tool、Planner-Executor、Critic/Reflector、多 Agent 编排
+
+22.4 Agent 记忆
+     工作记忆 / 情景记忆 / 语义记忆；写入、检索、压缩、遗忘、去重
+
+22.5 记忆 → 知识
+     轨迹抽取事实/规则、验证、冲突消解、写入知识库
+
+22.6 知识：思维链构建
+     CoT / self-consistency / 验证；把隐式推理沉淀为可复用知识
+
+22.7 知识的存储与使用
+     结构化知识（三元组/规则/流程）与非结构化知识（文档/向量）；
+     检索注入、工具化、版本管理
+```
 
 ---
 
 ## 2. 学习目标
 
-1. 设计可被模型理解的工具 schema
-2. 构造 function calling 训练数据（含负样本/错误调用）
-3. 实现「解析 → 执行 → 回填 → 继续」的循环
-4. 把 Step 21 的 RAG 封装成工具
-5. 评估工具调用准确率与多步任务成功率
+1. 不依赖 LangChain/LlamaIndex，从 0 写出可测试的 Agent 循环
+2. 用自己训练的 π（SFT/DPO）驱动工具调用，而不是只调 API
+3. 理解 Agent-as-Tool 与层级 Agent 的收益与失控风险
+4. 设计三类记忆的存储结构、写入策略与检索方式
+5. 把「记忆」提炼为「知识」，并处理冲突、过期与置信度
+6. 用思维链提升多步任务成功率，并评估其真实增益
+7. 让知识可检索、可引用、可版本化、可被工具调用
 
 ---
 
@@ -33,11 +53,21 @@ RAG 解决「查资料」，Agent 解决「采取行动」：
 
 ```
 step22/
-├── tool_schema.py     # 工具定义（weather/calculator/search_rag）
-├── tool_data.py       # 训练/评测数据构造（正/负样本）
-├── tool_sft.py        # LoRA/全参 SFT，复用 step13 栈
-├── tool_loop.py       # 调用循环：解析、执行、回填、停止条件
-├── agent_eval.py      # 工具准确率 / 多步成功率 / 错误恢复
+├── agent_core.py          # 从 0：State/Message/ToolRegistry/ReAct loop
+├── tools.py               # 工具 schema、注册、执行、mock（calculator/weather/search）
+├── policy_agent.py        # 基于 π 的 Agent：prompt、JSON 解析、约束、重试
+├── tool_data.py           # function calling 训练/评测数据
+├── tool_sft.py            # 对 π 做 LoRA SFT（复用 Step 13 栈）
+├── agent_compose.py       # Agent-as-Tool / Planner-Executor / Critic
+├── memory.py              # 工作/情景/语义记忆的接口与策略
+├── memory_store.py        # SQLite/JSONL/向量存储、去重、遗忘、冲突
+├── memory_to_knowledge.py # 轨迹 → 事实/规则，验证后入库
+├── knowledge.py           # 知识库：三元组/规则/流程/文档
+├── cot.py                 # CoT / self-consistency / 验证器
+├── knowledge_use.py       # 检索注入、知识工具化、引用
+├── agent_eval.py          # 任务成功率/记忆命中/知识一致性
+├── configs/
+│   └── default.yaml
 ├── requirements.txt
 ├── step-22-agent.md
 └── tests/test_step22_agent.py
@@ -45,18 +75,80 @@ step22/
 
 ---
 
-## 4. 实现要点
+## 4. 各模块实现要点
 
-1. **Schema**：JSON schema + 自然语言描述；参数类型、必填、枚举。
-2. **数据**：从模板生成「问题 → tool_call 参数」；混入错误调用作为负样本。
-3. **SFT**：复用 Step 13 的模型与 tokenizer；只训练 LoRA，保持可训练比例 < 5%。
-4. **循环**：
-   - 模型输出 tool_call → 解析 JSON
-   - 执行工具（本地函数/RAG 检索）
-   - 把结果回填到上下文
-   - 达到 max_steps 或模型输出 final answer 时停止
-5. **错误恢复**：工具抛错时回填错误信息，允许重试或换工具。
-6. **评估**：工具名/参数 exact match；多步任务用规则脚本判定；记录失败轨迹。
+### 4.1 从 0 构建 Agent
+
+- `State`：`messages`、`scratchpad`、`step`、`budget`、`last_error`
+- `ToolRegistry`：名称 → schema + 执行函数；参数校验
+- `ReActLoop`：
+  1. 组装 prompt（系统指令 + 工具 schema + 历史）
+  2. 模型输出：`thought` / `tool_call` / `final`
+  3. 解析 → 执行 → 回填 observation
+  4. 达到 `max_steps`、预算耗尽或 `final` 时停止
+- 错误处理：解析失败、工具异常、超时；最多重试 N 次
+- **验收**：mock 工具下完成 2 步任务；循环可单测
+
+### 4.2 基于策略模型 π 构建 Agent
+
+- π = Step 13 的 SFT/DPO checkpoint（或 Step 12 的 base + SFT）
+- `tool_data.py` 生成「问题 → tool_call」样本（含错误调用负样本）
+- `tool_sft.py`：LoRA 微调 π，保持可训练比例 < 5%
+- `policy_agent.py`：
+  - 约束 JSON 输出（模板/正则/受限解码）
+  - 解析失败时回填错误并重试
+  - 工具名/参数校验
+- **验收**：工具名准确率 > 90%，参数 exact match > 80%
+
+### 4.3 在 Agent 之上构建 Agent
+
+- **Agent-as-Tool**：把子 Agent 注册成工具，主 Agent 只负责编排
+- **Planner-Executor**：Planner 拆解任务，Executor 逐步执行
+- **Critic/Reflector**：检查结果、触发重试或换工具
+- **多 Agent**：消息总线/共享状态；限制深度与总步数，防止递归失控
+- **验收**：嵌套 Agent 完成 3 步任务；深度/预算限制生效
+
+### 4.4 Agent 记忆
+
+| 类型 | 内容 | 存储 |
+|------|------|------|
+| 工作记忆 | 当前任务上下文、scratchpad | 内存 |
+| 情景记忆 | 历史轨迹（成功/失败） | SQLite/JSONL |
+| 语义记忆 | 事实、偏好、规则 | 结构化表 + 向量索引 |
+
+- 写入策略：重要性打分、去重（hash/相似度）、摘要压缩
+- 检索：BM25/向量/时间衰减混合；按任务注入 top-k
+- 遗忘：TTL、容量上限、冲突时降权
+- **验收**：重复问题命中记忆；过期/冲突条目被正确处理
+
+### 4.5 记忆 → 知识
+
+- 从轨迹抽取：
+  - 事实（「用户偏好中文」）
+  - 规则（「查天气必须先问城市」）
+  - 流程（「先检索再计算」）
+- 验证：与现有知识一致性、来源置信度、人工抽检
+- 冲突消解：时间优先/来源优先/置信度加权
+- 写入 `knowledge.py`，保留 provenance（来自哪条轨迹/文档）
+- **验收**：抽取精确率可抽检；冲突条目不覆盖高置信知识
+
+### 4.6 知识：思维链构建
+
+- CoT prompting：显式 `thought` 步骤
+- self-consistency：多次采样投票
+- 验证器：数值/事实/格式检查
+- 沉淀：把稳定推理模板写入知识库（规则/流程），而不是只留在 prompt
+- **验收**：多步任务成功率提升可量化；错误案例分析
+
+### 4.7 知识的存储与使用
+
+- 结构化：三元组、规则表、流程 DAG
+- 非结构化：文档/向量（复用 Step 21）
+- 使用：
+  - 检索注入 prompt（带引用）
+  - 知识工具化（`lookup_knowledge(query)`）
+  - 版本管理：知识条目带 version/provenance
+- **验收**：知识注入后答案准确率提升；引用可追溯
 
 ---
 
@@ -64,50 +156,73 @@ step22/
 
 ```bash
 cd step22
+
+# 4.1 从 0：mock 工具跑通循环
+python agent_core.py --task "查北京天气并计算 23*17" --max-steps 4
+
+# 4.2 基于 π：生成数据 + LoRA SFT
 python tool_data.py --out data/agent_train.jsonl
 python tool_sft.py --base ../step13/checkpoints/dpo.pt --device cuda --max-steps 300
-python tool_loop.py --query "北京今天天气如何？顺便算一下 23*17" --max-steps 4
-python agent_eval.py --dataset data/agent_eval.jsonl --device cuda
+python policy_agent.py --query "北京今天天气如何？" --checkpoint checkpoints/agent_lora.pt
+
+# 4.3 Agent 之上：嵌套 Agent
+python agent_compose.py --mode planner-executor --task "检索 DPO 的定义并用一句话解释"
+
+# 4.4–4.7 记忆与知识
+python memory_store.py --init data/memory.db
+python memory_to_knowledge.py --trajectories data/trajectories.jsonl --out data/knowledge.jsonl
+python cot.py --dataset data/multi_step.jsonl --samples 5
+python knowledge_use.py --query "DPO 的 beta 作用" --top-k 3
+
+# 评估
+python agent_eval.py --dataset data/agent_eval.jsonl --out results/agent_eval.json
 ```
 
 ---
 
 ## 6. 验收标准
 
-| 指标 | 目标 |
+| 维度 | 指标 |
 |------|------|
-| 工具名准确率 | > 90% |
-| 参数 exact match | > 80% |
-| 多步任务成功率 | 可量化，且高于 no-tool 基线 |
-| 错误恢复 | 工具报错后能重试/换工具 |
-| RAG-as-tool | 能调用 Step 21 的检索工具并引用 |
+| 从 0 Agent | mock 工具 2 步任务成功；循环/停止条件单测通过 |
+| π Agent | 工具名 > 90%；参数 exact match > 80% |
+| 嵌套 Agent | 3 步任务成功；深度/预算限制生效 |
+| 记忆 | 重复问题命中率；过期/冲突处理正确 |
+| 记忆→知识 | 抽取精确率抽检；provenance 完整 |
+| 思维链 | 多步任务成功率相对无 CoT 提升 |
+| 知识使用 | 注入后答案准确率提升；引用可追溯 |
+| 工程 | 所有入口 `--help`；CPU mock smoke；GPU SFT 可跑 |
 
 ---
 
 ## 7. 测试计划
 
-- schema 序列化/反序列化
-- tool_call JSON 解析（正常/畸形/缺参）
-- 循环停止条件与 max_steps
-- 工具报错后的恢复路径
+- ReAct 循环：正常、解析失败、工具异常、超预算
+- JSON 解析：合法/缺参/多参/非法工具名
+- Agent-as-Tool：嵌套调用与深度限制
+- 记忆：写入/检索/去重/TTL/冲突
+- 记忆→知识：抽取 schema、冲突消解
+- CoT：self-consistency 投票、验证器
+- 知识使用：检索注入、引用校验
 - 评估指标在合成轨迹上的正确性
 
 ---
 
 ## 8. 风险与局限
 
-- 小模型生成合法 JSON 的能力弱，需要约束解码或模板兜底
-- 多步任务评测依赖规则，覆盖有限
-- 工具执行需要沙箱，避免真实副作用
-- 训练数据模板化会带来过拟合，需留出真实改写测试
+- 小模型生成合法 JSON 能力弱，需要模板/受限解码兜底
+- 多 Agent 容易递归/放大错误，必须设置深度、步数、预算
+- 记忆写入噪声会污染知识库，需要验证与人工抽检
+- CoT 的增益在小模型上可能不稳定，需报告置信区间
+- 工具执行需沙箱，避免真实副作用
 
 ---
 
 ## 9. DoD
 
 - [ ] 所有入口 `--help` 正常
-- [ ] CPU 可跑 `tool_loop` 的 mock 工具 smoke
-- [ ] 产出 `results/agent_eval.json`
-- [ ] 教程覆盖 schema、数据、循环、评估、错误恢复
+- [ ] CPU mock 工具 smoke 通过；GPU SFT 命令可用
+- [ ] 产出 `results/agent_eval.json`、`data/knowledge.jsonl`
+- [ ] 教程覆盖 22.1–22.7 全部模块
 - [ ] `tests/test_step22_agent.py` 通过
 - [ ] 根 `README.md` / `AGENTS.md` 登记
