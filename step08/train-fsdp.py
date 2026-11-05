@@ -186,6 +186,6 @@ def main():
 
 
 if __name__ == "__main__":
-    from torch.distributed.fsdp import FullStateDictConfig, FullStateDictState
+    from torch.distributed.fsdp import FullStateDictConfig
     from torch.distributed.fsdp import StateDictType
     main()

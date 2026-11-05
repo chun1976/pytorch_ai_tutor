@@ -239,7 +239,7 @@ For each step, verify:
 | 01 | 2 .py files | step-01-mlp.md | MNIST (downloaded) | Code is minimal but complete. Doc is off-topic (TensorBoard general, not MLP-specific). |
 | 02 | 4 .py files (2 explain) | step-02-模块化模型训练.md | MNIST (downloaded) | Good modular design. Trainer class with checkpoint + TensorBoard. |
 | 03 | 5 .py files | step-03...md | MNIST (downloaded) | ViT implementation present. Checkpoint best.pt exists (~156MB). |
-| 04 | 6 .py files | step-04.md, readme.md | MNIST (downloaded) | Augmentation analysis, better transforms. |
+| 04 | 6 .py files | step-04.md, README.md | MNIST (downloaded) | Augmentation analysis, better transforms. |
 | 05 | 7 .py files | step-05.md (26KB!) | MNIST (downloaded) | Most detailed step. Normalization, RoPE, FlashAttention topics. |
 | 06 | 8 .py files | step6.md, step-06-精简教学版...md | MNIST (downloaded) | Deep dive into autograd, gradients, optimizer internals. |
 | 07 | 3 .py files | (missing dedicated doc) | MNIST (downloaded) | DDP training. best.pt exists (~951MB — larger model). |
