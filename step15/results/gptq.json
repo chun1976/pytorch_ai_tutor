@@ -1,0 +1,14 @@
+{
+  "method": "gptq_lite_diagonal_hessian",
+  "ppl_fp32": 82.3396,
+  "ppl_gptq": 82.3361,
+  "ppl_delta": -0.0035,
+  "storage_fp32_mb": 16.3828,
+  "storage_int8_mb": 4.1644,
+  "compression_ratio": 3.934,
+  "latency_fp32_tokens_per_sec": 8068.3,
+  "latency_gptq_tokens_per_sec": 6163.1,
+  "calib_batches": 2,
+  "total_params": 4294656,
+  "note": "简化版 GPTQ：对角 Hessian 近似，无 act-order，无 Cholesky"
+}

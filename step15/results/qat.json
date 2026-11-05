@@ -1,0 +1,10 @@
+{
+  "method": "qat_ste_fake_quant",
+  "ppl_before": 94.2868,
+  "ppl_after": 74.5638,
+  "ppl_delta": -19.723,
+  "avg_train_loss": 4.9103,
+  "steps": 20,
+  "storage_fp32_mb": 16.4807,
+  "total_params": 4320304
+}

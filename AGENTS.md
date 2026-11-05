@@ -103,6 +103,14 @@ torch-ai-tutor/
 │   ├── ppo_train.py
 │   ├── grpo_train.py
 │   └── step-14-ppo-grpo.md
+├── step15/                    # Step 15: Quantization
+│   ├── quant_utils.py         # int8 / NF4 / QuantLinear / QLoRA
+│   ├── quantize_ptq.py
+│   ├── quantize_qat.py
+│   ├── gptq_lite.py
+│   ├── qlora_nf4.py
+│   ├── benchmark.py
+│   └── step-15-quantization.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -241,4 +249,5 @@ For each step, verify:
 | 12 | 6 .py files | step-12-pretraining.md | Offline sample + generated corpus | GPT pretraining: RMSNorm/GQA/SwiGLU, packing, z-loss, spike rollback. tiny 3.1M, CPU 200 steps ~90s. |
 | 13 | 5 .py files | step-13-alignment-dpo.md | Preferences (389 pairs, generated) | Bradley-Terry RM + DPO. RM acc 0.881; DPO margin +0.29 @120 steps. |
 | 14 | 6 .py files | step-14-ppo-grpo.md | Preferences (reused) | PPO (GAE/clip/KL) + GRPO (group-relative). Reward flat at this model scale; mechanics verified by tests. |
+| 15 | 7 .py files | step-15-quantization.md | Reuses step11 data | PTQ int8 (3.9x, +0.03 PPL), GPTQ-lite (+0.004), QAT, NF4 QLoRA (7x, 0.69% trainable). |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

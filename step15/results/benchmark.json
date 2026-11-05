@@ -1,0 +1,36 @@
+{
+  "fp32": {
+    "ppl": 94.2545,
+    "storage_mb": 16.416,
+    "latency_tokens_per_sec": 10872.3
+  },
+  "ptq_int8": {
+    "ppl": 94.2868,
+    "storage_mb": 4.1976,
+    "compression_ratio": 3.9108,
+    "ppl_delta": 0.0323,
+    "latency_tokens_per_sec": 7113.1
+  },
+  "gptq_lite": {
+    "ppl": 94.2587,
+    "storage_mb": 4.1976,
+    "compression_ratio": 3.9108,
+    "ppl_delta": 0.0043,
+    "latency_tokens_per_sec": 7086.4
+  },
+  "qlora_nf4": {
+    "ppl": 94.7093,
+    "storage_mb": 2.3502,
+    "compression_ratio": 6.9849,
+    "ppl_delta": 0.4548,
+    "latency_tokens_per_sec": 4978.6,
+    "trainable_params": 24576,
+    "total_params": 4327936
+  },
+  "config": {
+    "device": "cpu",
+    "eval_samples": 20,
+    "seq_len": 128,
+    "total_params": 4303360
+  }
+}

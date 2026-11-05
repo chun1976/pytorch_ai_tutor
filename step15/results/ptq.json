@@ -1,0 +1,14 @@
+{
+  "method": "ptq_int8_per_channel",
+  "ppl_fp32": 94.2545,
+  "ppl_int8": 94.2868,
+  "ppl_delta": 0.0323,
+  "storage_fp32_mb": 16.3828,
+  "storage_int8_mb": 4.1644,
+  "compression_ratio": 3.934,
+  "latency_fp32_tokens_per_sec": 7529.8,
+  "latency_int8_tokens_per_sec": 6210.0,
+  "total_params": 4294656,
+  "eval_samples": 20,
+  "seq_len": 128
+}
