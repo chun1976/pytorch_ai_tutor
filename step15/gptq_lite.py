@@ -1,9 +1,9 @@
 """Step 15: GPTQ-lite — layer-wise second-order quantization (simplified).
 
 简化版 GPTQ：
-- 不使用 Cholesky 分解，仅用对角 Hessian 近似
-- 不使用 activation reorder（act-order）
-- 对每个 output channel 独立做误差补偿
+- 使用完整 Hessian 逆（`torch.linalg.inv`），而非对角近似
+- 不做 activation reorder（act-order）
+- 按输入通道逐列量化，并把量化残差补偿到剩余列
 
 用法：
     CUDA_VISIBLE_DEVICES="" python gptq_lite.py --device cpu --calib-batches 4 --out results/gptq.json

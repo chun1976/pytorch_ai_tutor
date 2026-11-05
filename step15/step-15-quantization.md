@@ -51,7 +51,7 @@ $$\hat{W}_j = q_j \cdot s_j$$
 ```python
 def quantize_per_channel_int8(weight):
     abs_max = weight.abs().max(dim=-1, keepdim=True).values
-    scales = abs_max / 127.0
+    scales = (abs_max / 127.0).clamp(min=1e-8)   # 防止全零行除零
     qweight = (weight / scales).round().clamp(-127, 127).to(torch.int8)
     return qweight, scales
 ```
@@ -69,9 +69,9 @@ def quantize_per_channel_int8(weight):
 ### 流程
 
 1. 加载预训练 fp32 模型
-2. 用少量校准数据（calibration data）跑前向，收集激活统计量（可选）
-3. 对每个 `nn.Linear` 层（除 lm_head 和 embedding）替换为 `QuantLinear`
-4. 评估量化后模型的 PPL
+2. 直接对每个 `nn.Linear` 的权重做 per-channel absmax 量化（**本实现不做校准**，weight-only PTQ 不需要激活统计）
+3. 替换为 `QuantLinear`（保存 int8 buffer + scales）
+4. 评估量化后模型的 PPL / 存储 / 速度
 
 ### 关键设计选择
 
@@ -91,11 +91,11 @@ CUDA_VISIBLE_DEVICES="" ../.env/bin/python quantize_ptq.py \
 
 ### 预期结果
 
-| 指标 | fp32 | int8 PTQ |
-|------|------|----------|
-| 存储 | 基线 | ≈ 1/4 fp32 |
-| PPL | 基线 | 劣化 < 0.5（tiny 模型） |
-| 速度 | 基线 | 模拟量化无明显加速 |
+| 指标 | fp32 | int8 PTQ（实测） |
+|------|------|------------------|
+| 存储 | 16.42 MB | 4.20 MB（**3.91x**） |
+| PPL | 94.2545 | 94.2868（**+0.032**） |
+| 速度 | ~10872 tok/s | ~7113 tok/s（反量化开销，未加速） |
 
 ---
 
@@ -113,7 +113,7 @@ $$\frac{\partial \mathcal{L}}{\partial W} \approx \frac{\partial \mathcal{L}}{\p
 
 ```python
 def _fake_quant(self, w):
-    abs_max = w.abs().max(dim=-1, keepdim=True).values
+    abs_max = w.abs().max(dim=-1, keepdim=True).values.clamp(min=1e-8)
     scale = abs_max / 127.0
     w_q = (w / scale).round().clamp(-127, 127)
     # STE：反向时绕过 round/clamp
@@ -135,7 +135,7 @@ CUDA_VISIBLE_DEVICES="" ../.env/bin/python quantize_qat.py \
     --out results/qat.json
 ```
 
-**实测（20 步，CPU）**：PPL `94.2868 → 74.5638`，平均 loss 4.91。
+**实测（20 步，CPU）**：PPL `94.2868 → 74.5638`，平均 loss 4.91，fp32 等效存储 16.48 MB。
 （这个模型本身欠训练，QAT 的微调收益里混有「继续训练」的成分，不能全部归因于量化感知。）
 
 ### QAT vs PTQ
@@ -153,7 +153,7 @@ CUDA_VISIBLE_DEVICES="" ../.env/bin/python quantize_qat.py \
 
 ### GPTQ 的核心思想
 
-GPTQ（Ghost Quantization）通过**逐通道二阶优化**来最小化量化后的输出误差：
+GPTQ（**G**enerative **P**re-trained **T**ransformer **Q**uantization）通过**逐通道二阶优化**来最小化量化后的输出误差：
 
 $$\min_{Q} \| W - Q \|_{H}^2$$
 
@@ -235,9 +235,11 @@ NF4_CODEBOOK = [
      └─────────────────┘
 ```
 
-- Base 权重以 NF4 格式存储（冻结）
+- Base 权重以 NF4 格式存储（冻结，`register_buffer` 保存 packed + scales）
 - LoRA A/B 为 fp32 可训练参数
 - Forward 时 dequantize NF4 → 加 LoRA 修正
+- **本实现只替换 attention 的 Q/K/V 投影**（不含 FFN），以保持可训练比例 < 1%
+- 原 Linear 的 bias 会保留（早期版本曾丢失，已修复）
 
 ### 运行
 
@@ -263,7 +265,7 @@ CUDA_VISIBLE_DEVICES="" ../.env/bin/python qlora_nf4.py \
 CUDA_VISIBLE_DEVICES="" ../.env/bin/python benchmark.py --device cpu
 ```
 
-输出示例（实际数值请运行后填写）：
+输出（实测）：
 
 ```
 ## 量化方法对比基准
@@ -329,12 +331,14 @@ CUDA_VISIBLE_DEVICES="" ../.env/bin/python benchmark.py --device cpu
 | `qlora_nf4.py` | QLoRA 脚本：NF4 base + LoRA 微调 |
 | `benchmark.py` | 四方法对比基准测试 |
 | `_step11.py` | 通过 importlib 加载 step11 模块（避免 pytest 冲突） |
+| `requirements.txt` | torch / numpy |
+| `results/` | 各脚本的实测 JSON（ptq/qat/gptq/qlora/benchmark） |
 
 ---
 
 ## 下一步
 
 完成 Step 15 后，你可以继续学习：
-- **Step 16**：推理引擎集成（ONNX/TensorRT 导出）
-- **Step 17**：KV Cache 优化与长序列推理
-- **Step 18**：多模态语言模型基础
+- **Step 16**：推理与服务（KV cache、GQA、continuous batching、投机解码、FastAPI）
+- **Step 17**：评估体系（PPL、CI、污染检测、消融表）
+- **Step 18**：MoE 架构

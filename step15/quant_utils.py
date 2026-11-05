@@ -1,7 +1,8 @@
 """Quantization utilities for step 15: PTQ, QAT, GPTQ-lite, NF4/QLoRA.
 
-所有量化操作均为 simulated quantization（模拟量化），不依赖 int8 matmul 加速。
-目标：教学演示 + 精度/存储/压缩率对比，而非追求极致推理速度。
+int8/NF4 权重以真实量化 buffer 存储（存储确实变小）；
+但前向仍反量化成 fp32 做 matmul，因此不解锁 int8 硬件加速。
+目标：教学演示 + 精度/存储/速度对比。
 """
 from __future__ import annotations
 
@@ -404,9 +405,9 @@ def prepare_model_qlora(
     r: int = 4,
     alpha: float = 8.0,
 ) -> nn.Module:
-    """将模型的 attention Q/K/V 和 FFN w1/w2/w3 替换为 NF4Linear（QLoRA）。
+    """将模型的 attention Q/K/V 投影替换为 NF4Linear（QLoRA）。
 
-    遵循 QLoRA 论文设计：仅量化注意力投影（q/k/v）和 FFN 投影，
+    仅量化 Q/K/V（不含 FFN），以保持可训练比例 < 1%；
     lm_head / embedding 保持 fp32。
 
     Args:
