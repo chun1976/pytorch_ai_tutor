@@ -57,11 +57,11 @@
 - [x] Step 13：奖励模型（Bradley-Terry）+ DPO
 - [x] Step 14：PPO / GRPO
 - [x] Step 15：量化（PTQ / QAT / GPTQ-lite / NF4）
-- [ ] Step 16：推理与服务（KV cache / GQA / continuous batching / FastAPI）
-- [ ] Step 17：评估体系（CI / 污染检测 / 消融表）
+- [ ] Step 16：评估体系（统一 harness / CI / 污染检测 / 消融表）
+- [ ] Step 17：推理与服务（KV cache / GQA / continuous batching / FastAPI；可选 ONNX/TensorRT）
 - [ ] Step 18：MoE（路由 + 负载均衡）
-- [ ] Step 19：多模态（tiny CLIP + 投影层）
-- [ ] Step 20：长上下文（RoPE 插值 / NTK / YaRN）
+- [ ] Step 19：长上下文（RoPE 插值 / NTK / YaRN）
+- [ ] Step 20：多模态（tiny CLIP + 投影层）
 - [ ] Step 21：Agent / RAG（function calling + 检索）
 - [ ] Step 22：Capstone（端到端 pipeline + 报告）
 - [ ] Step 23（可选）：知识蒸馏

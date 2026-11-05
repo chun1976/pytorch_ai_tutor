@@ -339,6 +339,6 @@ CUDA_VISIBLE_DEVICES="" ../.env/bin/python benchmark.py --device cpu
 ## 下一步
 
 完成 Step 15 后，你可以继续学习：
-- **Step 16**：推理与服务（KV cache、GQA、continuous batching、投机解码、FastAPI）
-- **Step 17**：评估体系（PPL、CI、污染检测、消融表）
+- **Step 16**：评估体系（统一复评预训练/对齐/量化，输出 report）
+- **Step 17**：推理与服务（KV cache、GQA、continuous batching、投机解码、FastAPI；可选 ONNX/TensorRT 导出）
 - **Step 18**：MoE 架构
