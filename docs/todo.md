@@ -62,9 +62,10 @@
 - [ ] Step 18：MoE（路由 + 负载均衡）
 - [ ] Step 19：长上下文（RoPE 插值 / NTK / YaRN）
 - [ ] Step 20：多模态（tiny CLIP + 投影层）
-- [ ] Step 21：Agent / RAG（function calling + 检索）
-- [ ] Step 22：Capstone（端到端 pipeline + 报告）
-- [ ] Step 23（可选）：知识蒸馏
+- [ ] Step 21：RAG 工程化（文档转 MD / 标签化 / 切分 / 向量化 / 混合召回 / 引用 / 评测）
+- [ ] Step 22：Agent（function calling / 工具循环）
+- [ ] Step 23：Capstone（端到端 pipeline + 报告）
+- [ ] Step 24（可选）：知识蒸馏
 
 ## Phase 5：质量保障
 

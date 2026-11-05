@@ -1,0 +1,105 @@
+# Step 24（可选）：知识蒸馏
+
+> **状态**：📝 规划中（可选）
+> **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 24
+> **依赖**：Step 12 的 base/tiny 模型 + Step 15 的压缩视角
+> **运行设备**：云端 GPU（≥8GB）
+> **目标**：用大模型（teacher）指导小模型（student），在体积/速度与质量之间取平衡。
+
+---
+
+## 1. 为什么放在最后
+
+蒸馏与量化都是「部署优化」，但方向不同：
+
+| 方法 | 做法 | 代价 |
+|------|------|------|
+| 量化 | 降低单个权重的位宽 | 精度损失 |
+| 蒸馏 | 让小模型模仿大模型的输出分布 | 需要 teacher 前向 |
+
+二者可以叠加：先蒸馏得到小模型，再量化。
+
+---
+
+## 2. 学习目标
+
+1. 理解 KD loss：`KL(teacher || student) * T² + CE`
+2. 理解温度 T 对软标签的影响
+3. 比较「蒸馏 vs 从零训练 vs 量化」
+4. 评估体积、速度、PPL/任务指标
+
+---
+
+## 3. 交付物
+
+```
+step24/
+├── kd_loss.py         # KL + CE + 温度缩放
+├── train_distill.py   # teacher/student 训练
+├── compare.py         # 蒸馏 vs 从零 vs 量化对比
+├── requirements.txt
+├── step-24-distillation.md
+└── tests/test_step24_distill.py
+```
+
+---
+
+## 4. 实现要点
+
+1. **Teacher**：Step 12 的 `base`（冻结，eval）。
+2. **Student**：Step 12 的 `tiny`（随机初始化或从预训练初始化）。
+3. **Loss**：`alpha * KL(p_teacher^T || p_student^T) * T² + (1-alpha) * CE`。
+4. **温度**：T ∈ {1, 2, 4} 消融；报告 PPL 与生成样例。
+5. **对比**：同参数量的「从零训练」作为 baseline。
+6. **部署**：可叠加 Step 15 的 int8/NF4，报告最终体积。
+
+---
+
+## 5. 计划运行方式
+
+```bash
+cd step24
+python train_distill.py --teacher ../step12/checkpoints/best.pt \
+  --student-config tiny --temperature 2.0 --device cuda --max-steps 500
+python compare.py --out results/distill_compare.json
+```
+
+---
+
+## 6. 验收标准
+
+| 指标 | 目标 |
+|------|------|
+| 质量 | 同参数量下，蒸馏 PPL ≤ 从零训练 |
+| 体积 | student 显著小于 teacher |
+| 速度 | student tokens/s 高于 teacher |
+| 温度消融 | 至少 3 个 T 的结果 |
+| 可复现 | 固定 seed 与 teacher checkpoint |
+
+---
+
+## 7. 测试计划
+
+- KD loss 在 teacher==student 时等于 CE
+- 温度 T=1 时退化为标准 KL
+- 梯度只流向 student
+- 对比脚本对缺失结果容错
+
+---
+
+## 8. 风险与局限
+
+- teacher 与 student 必须同 tokenizer；跨 tokenizer 蒸馏需要额外对齐
+- 小模型容量有限，蒸馏收益可能不明显
+- 云端训练需 teacher 前向，显存占用高于普通训练
+
+---
+
+## 9. DoD
+
+- [ ] `--help` 正常
+- [ ] 云端 GPU smoke（20 步）通过
+- [ ] `results/distill_compare.json`
+- [ ] 教程覆盖 KD 公式、温度、对比、局限
+- [ ] `tests/test_step24_distill.py` 通过
+- [ ] 根 `README.md` / `AGENTS.md` 登记

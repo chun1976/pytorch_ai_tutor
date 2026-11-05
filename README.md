@@ -44,7 +44,7 @@ torch-ai-tutor/
 ├── step15/                 量化（PTQ / QAT / GPTQ-lite / NF4 + QLoRA）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
-├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–22）
+├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–24）
 ├── ai训练相关的数据结构和算法.md   PyTorch 核心技术参考
 └── README.md               本文件
 ```
@@ -127,7 +127,7 @@ cd step15 && python qlora_nf4.py --steps 20 --device cpu
 | 文档 | 说明 |
 |------|------|
 | [完整成长路径](ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
-| [大模型课程规划](docs/大模型课程规划.md) | Step 10–23 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
+| [大模型课程规划](docs/大模型课程规划.md) | Step 10–24 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
 | [云端 GPU 运行指南](docs/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
 | [PyTorch 数据结构与算法](ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
 | 各 step 目录下的 `.md` 文件 | 每个步骤的详细教程文档 |
