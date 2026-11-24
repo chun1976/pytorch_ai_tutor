@@ -1,0 +1,64 @@
+# torch-ai-tutor
+
+一门从零到中级 AI 工程师的 PyTorch/LLM 课程仓库。每个 step 目录是一个可独立运行的章节，
+章节之间靠"复用上一步训练出的 checkpoint"衔接，而不是靠共享代码库。
+
+## Language
+
+**step**：
+一个自包含的课程章节目录（`stepNN/`），有自己的代码、教程、测试和结果文件。
+_Avoid_: 模块、lesson、chapter
+
+**checkpoint 约定**：
+`latest.pt` 每轮覆盖，`best.pt` 仅在校验指标改善时覆盖；统一为
+`{'epoch'|'step', 'model', 'optimizer', 'config'}` 字典。
+_Avoid_: 权重文件、模型文件
+
+**PPL（困惑度）**：
+每 token 平均负对数似然的指数。跨分词器不可比，char-level 与 BPE 之间必须换算成 BPC 再比较。
+_Avoid_: loss、perplexity 值
+
+**completion-only PPL**：
+只在 completion 区间计 loss 的 PPL（mask 掉 prompt 与 padding）。Step 16 起统一采用此口径。
+_Avoid_: 评测 PPL、SFT PPL
+
+**BPC（bits per character）**：
+`PPL` 按每 token 字符数折算后的比特数，用于跨分词器比较。
+_Avoid_: bits-per-byte
+
+**历史基线**：
+Step 12/15 在旧口径（含 prompt、旧数据）下记录的 PPL，只作参考保留，不与新口径并列排名。
+_Avoid_: 旧结果、过期指标
+
+---
+
+## Step 17 推理与服务
+
+**KV cache**：
+每层保存已计算过的 K/V，使解码每步只前向一个新 token，代价是显存随序列线性增长。
+_Avoid_: 注意力缓存、memo
+
+**prefill / decode**：
+prefill 一次前向整段 prompt 并填充 cache；decode 每步只喂一个新 token。
+_Avoid_: 编码阶段、生成阶段
+
+**TTFT（time to first token）**：
+从请求到第一个生成 token 的耗时，主要由 prefill 决定。
+_Avoid_: 首字延迟、latency
+
+**GQA / MQA / MHA**：
+K/V 头数分别为 `n_heads/group`、1、`n_heads` 的注意力变体；决定 KV cache 大小与访存带宽。
+_Avoid_: 多头优化、共享头
+
+**paged KV**：
+把 KV cache 切成固定大小 block，用 `block_table` 间接寻址，从而消除连续显存预分配带来的碎片。
+_Avoid_: 分块缓存、KV 分页池
+
+**continuous batching**：
+以"一步"为调度单位，请求完成即退出 batch、新请求随时加入，而不是等整个 batch 全部生成完。
+_Avoid_: 动态 batch、流式 batch
+
+**投机解码（speculative decoding）**：
+draft 模型先连续猜 k 个 token，target 模型一次前向并行验证，按最长匹配前缀接受；
+接受率为接受 token 数 / 提出 token 数。
+_Avoid_: 草稿解码、预测解码

@@ -1,0 +1,509 @@
+{
+  "kv_cache": {
+    "model": {
+      "source": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/checkpoints/sft.pt",
+      "trained": true,
+      "step": 100,
+      "val_loss": 5.262947,
+      "config": {
+        "d_model": 256,
+        "n_heads": 8,
+        "n_layers": 4,
+        "vocab_size": 1114,
+        "max_seq_len": 128,
+        "n_kv_heads": 2,
+        "ffn_hidden": 704,
+        "dropout": 0.0,
+        "tie_weights": true,
+        "norm_type": "rmsnorm"
+      }
+    },
+    "equivalence": {
+      "prompt_len": 24,
+      "split": 12,
+      "max_abs_diff": 2.4437904357910156e-06,
+      "mean_abs_diff": 3.993870620888629e-07,
+      "tokens_checked": 24
+    },
+    "decode": [
+      {
+        "prompt_len": 64,
+        "new_tokens": 32,
+        "device": "cpu",
+        "cached_s": 0.05357000899675768,
+        "uncached_s": 0.2207857219982543,
+        "speedup": 4.1214426902862265,
+        "cache_bytes": 131072,
+        "target_speedup_gpu": 2.0
+      },
+      {
+        "prompt_len": 96,
+        "new_tokens": 32,
+        "device": "cpu",
+        "cached_s": 0.056160302003263496,
+        "uncached_s": 0.2889617150067352,
+        "speedup": 5.145302014044431,
+        "cache_bytes": 196608,
+        "target_speedup_gpu": 2.0
+      }
+    ]
+  },
+  "gqa": {
+    "equivalence": {
+      "n_heads": 8,
+      "n_kv_heads": 2,
+      "max_abs_diff": 2.384185791015625e-07
+    },
+    "step12_arch": {
+      "seq_len": 512,
+      "header": "d_model=256, n_heads=8, n_layers=4; the GQA row is the shipped n_kv_heads=2",
+      "variants": [
+        {
+          "variant": "MHA",
+          "n_kv_heads": 8,
+          "head_dim": 32,
+          "bytes_per_token": 4096,
+          "ratio_vs_mha": 1.0,
+          "cache_bytes_at_seq": 2097152,
+          "cache_mib_at_seq": 2.0
+        },
+        {
+          "variant": "GQA",
+          "n_kv_heads": 2,
+          "head_dim": 32,
+          "bytes_per_token": 1024,
+          "ratio_vs_mha": 0.25,
+          "cache_bytes_at_seq": 524288,
+          "cache_mib_at_seq": 0.5
+        },
+        {
+          "variant": "MQA",
+          "n_kv_heads": 1,
+          "head_dim": 32,
+          "bytes_per_token": 512,
+          "ratio_vs_mha": 0.125,
+          "cache_bytes_at_seq": 262144,
+          "cache_mib_at_seq": 0.25
+        }
+      ]
+    },
+    "7b_arch": {
+      "seq_len": 512,
+      "header": "d_model=4096, n_heads=32, n_layers=32, fp16",
+      "variants": [
+        {
+          "variant": "MHA",
+          "n_kv_heads": 32,
+          "head_dim": 128,
+          "bytes_per_token": 524288,
+          "ratio_vs_mha": 1.0,
+          "cache_bytes_at_seq": 268435456,
+          "cache_mib_at_seq": 256.0
+        },
+        {
+          "variant": "GQA",
+          "n_kv_heads": 8,
+          "head_dim": 128,
+          "bytes_per_token": 131072,
+          "ratio_vs_mha": 0.25,
+          "cache_bytes_at_seq": 67108864,
+          "cache_mib_at_seq": 64.0
+        },
+        {
+          "variant": "MQA",
+          "n_kv_heads": 1,
+          "head_dim": 128,
+          "bytes_per_token": 16384,
+          "ratio_vs_mha": 0.03125,
+          "cache_bytes_at_seq": 8388608,
+          "cache_mib_at_seq": 8.0
+        }
+      ]
+    },
+    "step12_bench": [
+      {
+        "variant": "MHA",
+        "n_kv_heads": 8,
+        "cache_bytes_prompt": 524288,
+        "median_s": 0.02593613699718844,
+        "best_s": 0.02582699299819069,
+        "tokens_per_s": 619.5068857269168
+      },
+      {
+        "variant": "GQA",
+        "n_kv_heads": 2,
+        "cache_bytes_prompt": 131072,
+        "median_s": 0.02666818099532975,
+        "best_s": 0.024851137997757178,
+        "tokens_per_s": 643.8336949174724
+      },
+      {
+        "variant": "MQA",
+        "n_kv_heads": 1,
+        "cache_bytes_prompt": 65536,
+        "median_s": 0.020282705998397432,
+        "best_s": 0.020228709996445104,
+        "tokens_per_s": 790.9550338509852
+      }
+    ]
+  },
+  "paged_kv": {
+    "block_size": 16,
+    "pool": {
+      "num_blocks": 16,
+      "block_size": 16,
+      "used_blocks": 9,
+      "free_blocks": 7,
+      "utilisation": 0.5625,
+      "live_sequences": 4
+    },
+    "trace": [
+      {
+        "seq": "seq0",
+        "length": 8,
+        "blocks": [
+          0
+        ],
+        "allocated_tokens": 16,
+        "waste_tokens": 8
+      },
+      {
+        "seq": "seq1",
+        "length": 20,
+        "blocks": [
+          1,
+          2
+        ],
+        "allocated_tokens": 32,
+        "waste_tokens": 12
+      },
+      {
+        "seq": "seq2",
+        "length": 33,
+        "blocks": [
+          3,
+          4,
+          5
+        ],
+        "allocated_tokens": 48,
+        "waste_tokens": 15
+      },
+      {
+        "seq": "seq3",
+        "length": 48,
+        "blocks": [
+          6,
+          7,
+          8
+        ],
+        "allocated_tokens": 48,
+        "waste_tokens": 0
+      }
+    ],
+    "vs_contiguous": {
+      "sequences": 4,
+      "reserved_tokens": 192,
+      "used_tokens": 109,
+      "paged_tokens": 144,
+      "contiguous_bytes": 49152,
+      "paged_bytes": 36864,
+      "saved_fraction": 0.25,
+      "internal_waste_fraction": 0.24305555555555555
+    },
+    "pool_bytes_total": 65536,
+    "pool_bytes_used_tokens": 27904
+  },
+  "continuous_batching": {
+    "model": {
+      "source": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/checkpoints/sft.pt",
+      "trained": true,
+      "step": 100,
+      "val_loss": 5.262947,
+      "config": {
+        "d_model": 256,
+        "n_heads": 8,
+        "n_layers": 4,
+        "vocab_size": 1114,
+        "max_seq_len": 128,
+        "n_kv_heads": 2,
+        "ffn_hidden": 704,
+        "dropout": 0.0,
+        "tie_weights": true,
+        "norm_type": "rmsnorm"
+      }
+    },
+    "continuous": {
+      "requests": 16,
+      "steps": 36,
+      "total_tokens": 160,
+      "elapsed_s": 0.17321208499924978,
+      "tokens_per_s": 923.723076254714,
+      "avg_batch_size": 4.0,
+      "max_batch": 4,
+      "slots": 160,
+      "slot_efficiency": 1.0,
+      "avg_queue_wait_steps": 13.5,
+      "per_request": [
+        {
+          "request_id": 3,
+          "prompt_len": 44,
+          "generated_tokens": 4,
+          "arrival_step": 0,
+          "admit_step": 0,
+          "finish_step": 2,
+          "queue_wait_steps": 0
+        },
+        {
+          "request_id": 2,
+          "prompt_len": 40,
+          "generated_tokens": 8,
+          "arrival_step": 0,
+          "admit_step": 0,
+          "finish_step": 6,
+          "queue_wait_steps": 0
+        },
+        {
+          "request_id": 1,
+          "prompt_len": 36,
+          "generated_tokens": 12,
+          "arrival_step": 0,
+          "admit_step": 0,
+          "finish_step": 10,
+          "queue_wait_steps": 0
+        },
+        {
+          "request_id": 0,
+          "prompt_len": 32,
+          "generated_tokens": 16,
+          "arrival_step": 0,
+          "admit_step": 0,
+          "finish_step": 14,
+          "queue_wait_steps": 0
+        },
+        {
+          "request_id": 4,
+          "prompt_len": 48,
+          "generated_tokens": 16,
+          "arrival_step": 0,
+          "admit_step": 3,
+          "finish_step": 17,
+          "queue_wait_steps": 3
+        },
+        {
+          "request_id": 5,
+          "prompt_len": 32,
+          "generated_tokens": 12,
+          "arrival_step": 0,
+          "admit_step": 7,
+          "finish_step": 17,
+          "queue_wait_steps": 7
+        },
+        {
+          "request_id": 6,
+          "prompt_len": 36,
+          "generated_tokens": 8,
+          "arrival_step": 0,
+          "admit_step": 11,
+          "finish_step": 17,
+          "queue_wait_steps": 11
+        },
+        {
+          "request_id": 7,
+          "prompt_len": 40,
+          "generated_tokens": 4,
+          "arrival_step": 0,
+          "admit_step": 15,
+          "finish_step": 17,
+          "queue_wait_steps": 15
+        },
+        {
+          "request_id": 11,
+          "prompt_len": 36,
+          "generated_tokens": 4,
+          "arrival_step": 0,
+          "admit_step": 18,
+          "finish_step": 20,
+          "queue_wait_steps": 18
+        },
+        {
+          "request_id": 10,
+          "prompt_len": 32,
+          "generated_tokens": 8,
+          "arrival_step": 0,
+          "admit_step": 18,
+          "finish_step": 24,
+          "queue_wait_steps": 18
+        },
+        {
+          "request_id": 9,
+          "prompt_len": 48,
+          "generated_tokens": 12,
+          "arrival_step": 0,
+          "admit_step": 18,
+          "finish_step": 28,
+          "queue_wait_steps": 18
+        },
+        {
+          "request_id": 8,
+          "prompt_len": 44,
+          "generated_tokens": 16,
+          "arrival_step": 0,
+          "admit_step": 18,
+          "finish_step": 32,
+          "queue_wait_steps": 18
+        },
+        {
+          "request_id": 12,
+          "prompt_len": 40,
+          "generated_tokens": 16,
+          "arrival_step": 0,
+          "admit_step": 21,
+          "finish_step": 35,
+          "queue_wait_steps": 21
+        },
+        {
+          "request_id": 13,
+          "prompt_len": 44,
+          "generated_tokens": 12,
+          "arrival_step": 0,
+          "admit_step": 25,
+          "finish_step": 35,
+          "queue_wait_steps": 25
+        },
+        {
+          "request_id": 14,
+          "prompt_len": 48,
+          "generated_tokens": 8,
+          "arrival_step": 0,
+          "admit_step": 29,
+          "finish_step": 35,
+          "queue_wait_steps": 29
+        },
+        {
+          "request_id": 15,
+          "prompt_len": 32,
+          "generated_tokens": 4,
+          "arrival_step": 0,
+          "admit_step": 33,
+          "finish_step": 35,
+          "queue_wait_steps": 33
+        }
+      ]
+    },
+    "static": {
+      "requests": 16,
+      "total_tokens": 160,
+      "elapsed_s": 0.22892480199516285,
+      "tokens_per_s": 698.9194644072719,
+      "avg_batch_size": 4.0,
+      "steps": 76,
+      "slots": 256,
+      "slot_efficiency": 0.625
+    },
+    "speedup_vs_static": 1.321644514562332
+  },
+  "speculative": {
+    "model": {
+      "source": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/checkpoints/sft.pt",
+      "trained": true,
+      "step": 100,
+      "val_loss": 5.262947,
+      "config": {
+        "d_model": 256,
+        "n_heads": 8,
+        "n_layers": 4,
+        "vocab_size": 1114,
+        "max_seq_len": 128,
+        "n_kv_heads": 2,
+        "ffn_hidden": 704,
+        "dropout": 0.0,
+        "tie_weights": true,
+        "norm_type": "rmsnorm"
+      }
+    },
+    "draft_layers": 2,
+    "corpus": "step12/data/train.txt",
+    "corpus_only": {
+      "distill": {
+        "steps": 500,
+        "first_loss": 7.441469192504883,
+        "final_loss": 0.2693302631378174,
+        "top1_agreement": 0.9022817611694336,
+        "params": 1695488
+      },
+      "rows": [
+        {
+          "k": 2,
+          "acceptance_rate": 0.0,
+          "tokens_per_iteration": 1.0,
+          "elapsed_s": 0.150405973996385,
+          "tokens_per_s": 159.56812992399384,
+          "speedup_vs_target_only": 0.3201869229158006,
+          "matches_target": true
+        },
+        {
+          "k": 4,
+          "acceptance_rate": 0.0,
+          "tokens_per_iteration": 1.0,
+          "elapsed_s": 0.18993293200037442,
+          "tokens_per_s": 126.36039336218265,
+          "speedup_vs_target_only": 0.25355279621525295,
+          "matches_target": true
+        },
+        {
+          "k": 6,
+          "acceptance_rate": 0.0,
+          "tokens_per_iteration": 1.0,
+          "elapsed_s": 0.2305121089957538,
+          "tokens_per_s": 104.1160054652144,
+          "speedup_vs_target_only": 0.20891755410100185,
+          "matches_target": true
+        }
+      ],
+      "baseline_s": 0.04815802600205643,
+      "baseline_tokens_per_s": 498.35929734692945
+    },
+    "target_rollouts": {
+      "distill": {
+        "steps": 500,
+        "first_loss": 7.208604335784912,
+        "final_loss": 0.0061773862689733505,
+        "top1_agreement": 1.0,
+        "params": 1695488
+      },
+      "windows": 48,
+      "rows": [
+        {
+          "k": 2,
+          "acceptance_rate": 1.0,
+          "tokens_per_iteration": 3.0,
+          "elapsed_s": 0.0531715079996502,
+          "tokens_per_s": 451.369556796431,
+          "speedup_vs_target_only": 0.9083969558052015,
+          "matches_target": true
+        },
+        {
+          "k": 4,
+          "acceptance_rate": 1.0,
+          "tokens_per_iteration": 4.8,
+          "elapsed_s": 0.04442787199513987,
+          "tokens_per_s": 540.2014303684284,
+          "speedup_vs_target_only": 1.0871741956881926,
+          "matches_target": true
+        },
+        {
+          "k": 6,
+          "acceptance_rate": 1.0,
+          "tokens_per_iteration": 6.0,
+          "elapsed_s": 0.043467928997415584,
+          "tokens_per_s": 552.1312046273688,
+          "speedup_vs_target_only": 1.1111832819393332,
+          "matches_target": true
+        }
+      ],
+      "baseline_s": 0.04830083600245416,
+      "baseline_tokens_per_s": 496.8858095702642
+    },
+    "note": "greedy only; speculative decoding does not guarantee a speedup on CPU"
+  }
+}

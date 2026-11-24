@@ -42,6 +42,8 @@ torch-ai-tutor/
 ├── step13/                 对齐（奖励模型 + DPO）
 ├── step14/                 强化学习对齐（PPO + GRPO）
 ├── step15/                 量化（PTQ / QAT / GPTQ-lite / NF4 + QLoRA）
+├── step16/                 评估体系（统一 PPL/BPC、judge、污染检测、报告）
+├── step17/                 推理与服务（KV cache / GQA / paged KV / 连续批处理 / 投机解码 + FastAPI）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
 ├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–24）
@@ -110,6 +112,13 @@ cd step14 && python grpo_train.py --steps 20 --device cpu
 # Step 15: 量化对比
 cd step15 && python benchmark.py --device cpu
 cd step15 && python qlora_nf4.py --steps 20 --device cpu
+
+# Step 16: 统一评估
+cd step16 && python eval_harness.py --config configs/default.yaml
+
+# Step 17: 推理与服务（KV cache / 连续批处理 / 投机解码 / FastAPI）
+cd step17 && python kv_cache.py --seq-lens 64 96
+cd step17 && python bench.py --concurrency 1 2 4
 ```
 
 ### 运行测试

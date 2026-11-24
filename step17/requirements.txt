@@ -1,0 +1,12 @@
+# Step 17 dependencies
+torch>=2.0
+numpy
+
+# Service / benchmark (CPU inference)
+fastapi
+uvicorn
+httpx
+
+# Optional: ONNX export is described in the tutorial only, not shipped as a script.
+# onnx
+# onnxruntime

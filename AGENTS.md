@@ -112,6 +112,27 @@ torch-ai-tutor/
 │   ├── qlora_nf4.py
 │   ├── benchmark.py
 │   └── step-15-quantization.md
+├── step16/                    # Step 16: Evaluation harness
+│   ├── configs/default.yaml   # paths, judge, contamination settings
+│   ├── datasets.py            # PPL holdout + 50 template tasks
+│   ├── metrics.py             # PPL/BPC/EM/F1/bootstrap CI
+│   ├── adapters.py            # Step 11–14 live + Step 12–15 historical
+│   ├── judge.py               # mock / OpenAI pointwise & pairwise
+│   ├── contamination.py       # 13-gram overlap detection
+│   ├── eval_harness.py        # unified entry point
+│   ├── ablation_table.py      # historical results → one table
+│   ├── report.py              # summary.json → report.md
+│   └── step-16-evaluation.md
+├── step17/                    # Step 17: Inference & serving
+│   ├── kv_cache.py            # KV cache + incremental decode (equivalence vs step12)
+│   ├── gqa_infer.py           # MHA/GQA/MQA cache size + decode cost
+│   ├── paged_kv.py            # block table / allocator simulation
+│   ├── continuous_batching.py # per-step scheduler over padded KV
+│   ├── speculative.py         # distilled 2-layer draft + target verification
+│   ├── server.py              # FastAPI /health, /generate, /stats
+│   ├── bench.py               # concurrency → TTFT / tokens-s CSV
+│   ├── results/               # infer.json, bench.csv (generated)
+│   └── step-17-inference.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -251,4 +272,6 @@ For each step, verify:
 | 13 | 5 .py files | step-13-alignment-dpo.md | Preferences (389 pairs, generated) | Bradley-Terry RM + DPO. RM acc 0.881; DPO margin +0.29 @120 steps. |
 | 14 | 6 .py files | step-14-ppo-grpo.md | Preferences (reused) | PPO (GAE/clip/KL) + GRPO (group-relative). Reward flat at this model scale; mechanics verified by tests. |
 | 15 | 7 .py files | step-15-quantization.md | Reuses step11 data | PTQ int8 (3.9x, +0.03 PPL), GPTQ-lite (+0.004), QAT, NF4 QLoRA (7x, 0.69% trainable). |
+| 16 | 9 .py + configs | step-16-evaluation.md, README.md | PPL holdout + 50 tasks | Unified harness: completion-only PPL, BPC, bootstrap CI, mock/OpenAI judge, 13-gram contamination. 59 tests. |
+| 17 | 7 .py files | step-17-inference.md, README.md | Step 12 `sft.pt` | KV cache 2.4e-06 equiv, 4.1x decode @64; GQA 1:0.25:0.125; paged KV 25% saved; continuous batching 1.32x (100% vs 62.5% slots); speculative 1.11x (rollout-distilled draft); FastAPI + bench. 30 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |
