@@ -28,6 +28,7 @@ _Avoid_: bits-per-byte
 
 **历史基线**：
 Step 12/15 在旧口径（含 prompt、旧数据）下记录的 PPL，只作参考保留，不与新口径并列排名。
+（例外：`step12/checkpoints/ctx320` 是 40 步短训的**测量专用** checkpoint，质量不可用，不属于任何基线。）
 _Avoid_: 旧结果、过期指标
 
 ---

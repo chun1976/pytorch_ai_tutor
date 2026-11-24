@@ -270,7 +270,7 @@ def train(args: argparse.Namespace) -> None:
     # Checkpoint directory (relative to script)
     ckpt_dir = _SCRIPT_DIR / args.checkpoint_dir
     ckpt_dir.mkdir(parents=True, exist_ok=True)
-    results_dir = _SCRIPT_DIR / "results"
+    results_dir = _SCRIPT_DIR / args.results_dir
     results_dir.mkdir(parents=True, exist_ok=True)
 
     start_step = 0
@@ -481,6 +481,8 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--checkpoint-dir", type=str, default="checkpoints")
+    parser.add_argument("--results-dir", type=str, default="results",
+                        help="directory for pretrain.json (relative to step12/)")
     parser.add_argument("--sample-every", type=int, default=20)
     parser.add_argument("--val-every", type=int, default=20)
     parser.add_argument("--bf16", action="store_true", help="Use BF16 autocast on CUDA")

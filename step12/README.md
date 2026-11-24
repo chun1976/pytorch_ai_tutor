@@ -26,6 +26,10 @@ cd step12
 # 云端 GPU 完整训练
 ../.env/bin/python train_pretrain.py --preset tiny --device cuda
 
+# 只用于测量长上下文推理速度的短训 checkpoint（Step 17 使用；质量不可用）
+../.env/bin/python train_pretrain.py --preset tiny --seq-len 320 --max-steps 40 \
+    --checkpoint-dir checkpoints/ctx320 --results-dir results/ctx320 --device cpu
+
 # 第 4 步：从预训练模型做指令微调（SFT）
 ../.env/bin/python sft_from_base.py --pretrained checkpoints/latest.pt --max-steps 100 --device cpu
 # 或从零开始微调（消融实验）

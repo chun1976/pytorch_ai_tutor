@@ -76,7 +76,8 @@ def load_step12_model(
     candidates = [which] if which else ["sft.pt", "pretrain.pt", "latest.pt", "best.pt"]
     for name in candidates:
         path = Path(name)
-        if not path.is_absolute():
+        # Explicit paths are relative to the caller's CWD; bare names map to checkpoints/.
+        if not path.is_absolute() and not path.exists():
             path = ckpt_dir / name
         if not path.exists():
             continue
@@ -446,6 +447,9 @@ def main() -> None:
     parser.add_argument("--new-tokens", type=int, default=32)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--out", default=str(HERE / "results" / "infer.json"))
+    parser.add_argument("--note", default=None, help="free-form note stored with the result")
+    parser.add_argument("--section", default="kv_cache",
+                        help="JSON section key (use a distinct one for alternate checkpoints)")
     parser.add_argument("--json", action="store_true", help="print machine-readable output")
     args = parser.parse_args()
 
@@ -467,7 +471,9 @@ def main() -> None:
         "equivalence": equivalence,
         "decode": timings,
     }
-    merge_json(args.out, "kv_cache", payload)
+    if args.note:
+        payload["note"] = args.note
+    merge_json(args.out, args.section, payload)
 
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))

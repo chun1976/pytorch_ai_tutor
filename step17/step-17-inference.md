@@ -109,7 +109,30 @@ equivalence: max|Δlogits|=2.444e-06 over 24 tokens
 ```
 
 注意 `cached_s` 几乎不随 prompt 变长而涨，`full_s` 线性上涨 —— 这才是"每步只前向一个新 token"
-的直接证据。CPU 上已经有 4–5 倍，GPU 上因为访存更贵，收益通常更大（但要用 ≥8GB 显存的实例实测）。
+的直接证据。
+
+`sft.pt` 的 `max_seq_len=128`，所以 256 长度要用另一个 checkpoint 才测得到。为此在 Step 12 补了一个
+**只服务测量**的 checkpoint（`--seq-len 320 --max-steps 40`，CPU 约 1 分钟）：
+
+```bash
+cd step17
+CUDA_VISIBLE_DEVICES="" ../.env/bin/python kv_cache.py \
+    --checkpoint ../step12/checkpoints/ctx320/latest.pt \
+    --seq-lens 128 192 256 --new-tokens 32 --section kv_cache_ctx320
+```
+
+```
+  seq  cached s    full s  speedup  cache KB
+  128     0.058     0.359     6.17     256.0
+  192     0.065     0.511     7.81     384.0
+  256     0.073     0.679     9.26     512.0
+```
+
+加速比随上下文单调上升（4.1x @64 → 9.3x @256），因为全量前向的代价是 O(T²) 而 cache 只是 O(T)。
+两个 checkpoint 的等价性误差都在 2e-06 量级，与权重大小无关 —— 这正是"测量用 checkpoint 不需要好的
+语言能力"的原因：**cache 正确性与加速比只依赖结构和序列长度，不依赖训练质量**。
+
+这个 ctx320 checkpoint（val_loss 6.12）**不进入任何评估链**，Step 13/14/16 仍然只用 `sft.pt`。
 
 ---
 

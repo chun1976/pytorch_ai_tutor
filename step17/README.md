@@ -47,9 +47,11 @@ step17/
 
 ## 3. 实测结果（CPU，单线程，`step12/checkpoints/sft.pt`）
 
-模型：d_model=256、8 头、2 个 KV 头（GQA）、4 层、vocab 1114、`max_seq_len=128`。
+模型：d_model=256、8 头、2 个 KV 头（GQA）、4 层、vocab 1114。
 
 ### 3.1 KV cache
+
+`sft.pt`（`max_seq_len=128`）：
 
 | 项 | 值 |
 |----|----|
@@ -58,8 +60,27 @@ step17/
 | 解码加速 @ prompt=96, new=32 | **5.15x**（0.056s vs 0.289s） |
 | cache 占用 @ 96 token | 192 KB |
 
-> `max_seq_len=128` 是 Step 12 的 checkpoint 配置，因此 `seq_len=256` 在本 checkpoint 上不可测；
-> 要复现 README 原定的 256，需要先用 `--max-seq-len 320` 重跑 Step 12 预训练。
+`ctx320`（`step12/checkpoints/ctx320/latest.pt`，`max_seq_len=320`，**仅用于长上下文速度测量**）：
+
+| 项 | 值 |
+|----|----|
+| 与全量前向的等价性 | `max|Δlogits| = 2.28e-06`（24 token） |
+| 解码加速 @ prompt=128 | **6.17x** |
+| 解码加速 @ prompt=192 | **7.81x** |
+| 解码加速 @ prompt=256, new=32 | **9.26x**（0.073s vs 0.679s） |
+| cache 占用 @ 256 token | 512 KB |
+
+> `ctx320` 只训了 40 步（val_loss 6.12，ppl 455.9），**质量不可用**，也不进入 Step 13/14/16 的任何
+> 评估链；它存在的唯一目的就是让 256 token 上下文的加速比可测。复现命令：
+>
+> ```bash
+> cd step12 && ../.env/bin/python train_pretrain.py --preset tiny --seq-len 320 \
+>     --max-steps 40 --batch-size 4 --grad-accum 2 --device cpu \
+>     --checkpoint-dir checkpoints/ctx320 --results-dir results/ctx320
+> cd step17 && ../.env/bin/python kv_cache.py \
+>     --checkpoint ../step12/checkpoints/ctx320/latest.pt \
+>     --seq-lens 128 192 256 --section kv_cache_ctx320
+> ```
 
 ### 3.2 MHA / GQA / MQA
 
@@ -130,8 +151,12 @@ TTFT 持平、吞吐封顶、尾延迟随并发线性增长 —— 这是**单�
 cd step17 && source ../.env/bin/activate
 export CUDA_VISIBLE_DEVICES=""   # 本机 cuDNN 损坏，强制 CPU
 
-# KV cache 等价性 + 加速比
+# KV cache 等价性 + 加速比（sft.pt，ctx ≤128）
 python kv_cache.py --seq-lens 64 96 --new-tokens 32
+
+# KV cache 加速比（ctx320 测量用 checkpoint，可测到 256）
+python kv_cache.py --checkpoint ../step12/checkpoints/ctx320/latest.pt \
+    --seq-lens 128 192 256 --section kv_cache_ctx320
 
 # MHA/GQA/MQA 体积与实测
 python gqa_infer.py --bench
@@ -172,7 +197,7 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 | 指标 | 目标 | 实测 | 结论 |
 |------|------|------|------|
 | KV cache 等价性 | `< 1e-4` | 2.44e-06 | ✅ |
-| 解码加速 | seq=256 ≥ 2x | seq 64/96 = 4.12x / 5.15x（256 不可测） | ⚠️ 口径下移 |
+| 解码加速 | seq=256 ≥ 2x | **9.26x**（`ctx320` 测量用 checkpoint）；`sft.pt` 上 4.12x @64 | ✅ |
 | GQA cache | 报告比例 | 1 : 0.25 : 0.125 | ✅ |
 | Paged KV | 映射测试全绿 | 全绿 | ✅ |
 | Continuous batching | 吞吐高于静态 | 1.32x，槽位 100% vs 62.5% | ✅ |

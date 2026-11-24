@@ -505,5 +505,65 @@
       "baseline_tokens_per_s": 496.8858095702642
     },
     "note": "greedy only; speculative decoding does not guarantee a speedup on CPU"
+  },
+  "kv_cache_ctx320": {
+    "model": {
+      "source": "../step12/checkpoints/ctx320/latest.pt",
+      "trained": true,
+      "step": 40,
+      "val_loss": null,
+      "config": {
+        "d_model": 256,
+        "n_heads": 8,
+        "n_layers": 4,
+        "vocab_size": 1114,
+        "max_seq_len": 320,
+        "n_kv_heads": 2,
+        "ffn_hidden": 704,
+        "dropout": 0.0,
+        "tie_weights": true,
+        "norm_type": "rmsnorm"
+      }
+    },
+    "equivalence": {
+      "prompt_len": 24,
+      "split": 12,
+      "max_abs_diff": 2.2798776626586914e-06,
+      "mean_abs_diff": 3.7886422887822846e-07,
+      "tokens_checked": 24
+    },
+    "decode": [
+      {
+        "prompt_len": 128,
+        "new_tokens": 32,
+        "device": "cpu",
+        "cached_s": 0.05828398899757303,
+        "uncached_s": 0.35947530300472863,
+        "speedup": 6.1676509996544215,
+        "cache_bytes": 262144,
+        "target_speedup_gpu": 2.0
+      },
+      {
+        "prompt_len": 192,
+        "new_tokens": 32,
+        "device": "cpu",
+        "cached_s": 0.0654486419953173,
+        "uncached_s": 0.5114439259996288,
+        "speedup": 7.814431444371626,
+        "cache_bytes": 393216,
+        "target_speedup_gpu": 2.0
+      },
+      {
+        "prompt_len": 256,
+        "new_tokens": 32,
+        "device": "cpu",
+        "cached_s": 0.07331544399494305,
+        "uncached_s": 0.6791586330000428,
+        "speedup": 9.263513879106943,
+        "cache_bytes": 524288,
+        "target_speedup_gpu": 2.0
+      }
+    ],
+    "note": "step12/checkpoints/ctx320/latest.pt: 40-step CPU pretrain at seq_len=320. Quality is NOT usable; this checkpoint exists only to measure KV-cache speedup at 256-token context."
   }
 }
