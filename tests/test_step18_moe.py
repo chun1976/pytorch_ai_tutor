@@ -236,3 +236,89 @@ def test_packed_dataset_chunks_and_chars_per_token():
     assert len(dataset) == 8
     assert dataset.chunks.shape == (8, 32)
     assert dataset.chars_per_token == pytest.approx(1.0)
+
+
+# ---------------------------------------------------------------------------
+# Diagnostics (Step 18.1)
+# ---------------------------------------------------------------------------
+from diagnose_moe import (  # noqa: E402
+    data_adequacy,
+    expert_redundancy,
+    gap_curve,
+    routing_summary,
+    verdict,
+)
+
+
+def test_routing_entropy_is_log_e_when_uniform():
+    layer = MoEFFN(d_model=8, n_experts=4, top_k=2, expert_hidden=4)
+    layer.router.gate.weight.data.zero_()          # all logits 0 → uniform probs
+    layer(torch.randn(1, 6, 8))
+    assert layer.last_stats.entropy == pytest.approx(math.log(4), abs=1e-5)
+
+
+def test_expert_cosine_is_one_for_identical_experts():
+    _, moe = build_pair(d_model=32, n_heads=4, n_layers=2, vocab_size=64,
+                        seq_len=16, expert_hidden=32)
+    # Make every expert in every block identical.
+    for block in moe.blocks:
+        reference = block.ff.experts[0]
+        for index in range(1, block.ff.n_experts):
+            block.ff.experts[index].load_state_dict(reference.state_dict())
+
+    report = expert_redundancy(moe, torch.randint(0, 64, (2, 16)))
+    for row in report:
+        assert row["mean_off_diagonal_cosine"] == pytest.approx(1.0, abs=1e-4)
+        assert row["cosine_matrix"][0][0] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_gap_curve_trends():
+    widening = gap_curve([{"step": 1, "train_loss": 5.0, "val_loss": 5.1},
+                          {"step": 2, "train_loss": 4.0, "val_loss": 4.6}])
+    assert widening["trend"] == "widening"
+
+    flat = gap_curve([{"step": 1, "train_loss": 5.0, "val_loss": 5.1},
+                      {"step": 2, "train_loss": 4.9, "val_loss": 5.0}])
+    assert flat["trend"] == "flat"
+
+    shrinking = gap_curve([{"step": 1, "train_loss": 4.0, "val_loss": 4.6},
+                           {"step": 2, "train_loss": 4.0, "val_loss": 4.05}])
+    assert shrinking["trend"] == "shrinking"
+
+
+def test_data_adequacy_math():
+    dataset = tiny_dataset(seq_len=32, chunks=8)     # 256 packed tokens
+    report = data_adequacy(dataset, 1000, 1500, steps=10, batch_size=4)
+    assert report["tokens_seen"] == 10 * 4 * 32
+    assert report["epochs_over_packed"] == pytest.approx(1280 / 256)
+    assert report["unique_tokens_per_param_dense"] == pytest.approx(
+        report["unique_source_chars"] / 1000, rel=1e-3
+    )
+
+
+def test_verdict_flags_drive_interpretation():
+    adequacy = {"unique_tokens_per_param_dense": 0.05}
+    redundancy = [{"mean_off_diagonal_cosine": 0.16}]
+    routing = {"per_layer": [{"entropy_ratio": 0.77}]}
+
+    specialise_but_starved = verdict(adequacy, redundancy, routing, {"dense": "widening"})
+    assert specialise_but_starved["data_limited"] is True
+    assert specialise_but_starved["experts_redundant"] is False
+    assert "specialise" in specialise_but_starved["interpretation"]
+
+    data_ok_redundant = verdict({"unique_tokens_per_param_dense": 20.0},
+                                [{"mean_off_diagonal_cosine": 0.99}], routing, {"dense": "flat"})
+    assert data_ok_redundant["data_limited"] is False
+    assert data_ok_redundant["experts_redundant"] is True
+    assert "routing" in data_ok_redundant["interpretation"]
+
+
+def test_routing_summary_reports_entropy_and_counts():
+    _, moe = build_pair(d_model=32, n_heads=4, n_layers=2, vocab_size=64,
+                        seq_len=16, expert_hidden=32)
+    report = routing_summary(moe, torch.randint(0, 64, (2, 16)), n_experts=4)
+    assert len(report["per_layer"]) == 2
+    for row in report["per_layer"]:
+        assert row["max_entropy"] == pytest.approx(math.log(4), abs=1e-3)
+        assert 0.0 <= row["entropy_ratio"] <= 1.0
+        assert sum(row["expert_counts"]) <= 4 * 32

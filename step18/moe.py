@@ -107,6 +107,7 @@ class MoEStats:
     dropped: int = 0
     capacity: int = 0
     aux_loss: float = 0.0
+    entropy: float = 0.0
 
     @property
     def balance_ratio(self) -> float:
@@ -132,6 +133,7 @@ class MoEStats:
             "drop_rate": round(self.drop_rate, 4),
             "balance_ratio": round(self.balance_ratio, 4) if math.isfinite(self.balance_ratio) else self.balance_ratio,
             "aux_loss": round(self.aux_loss, 6),
+            "entropy": round(self.entropy, 4),
         }
 
 
@@ -171,6 +173,7 @@ class MoEFFN(nn.Module):
         )
         self.last_stats = MoEStats(expert_counts=[0] * n_experts)
         self.last_aux = torch.zeros(())
+        self.last_probs: torch.Tensor | None = None
 
     # -- helpers -----------------------------------------------------------
     def capacity(self, n_tokens: int) -> int:
@@ -194,6 +197,7 @@ class MoEFFN(nn.Module):
 
         weights, top_idx, probs = self.router(flat)
         aux = load_balance_loss(top_idx, probs, self.n_experts)
+        entropy = float((-(probs * probs.clamp_min(1e-9).log()).sum(dim=-1).mean()).detach())
 
         capacity = self.capacity(n_tokens)
         out = flat.new_zeros(flat.shape)
@@ -212,6 +216,7 @@ class MoEFFN(nn.Module):
             out.index_add_(0, rows, expert_out * weights[rows, slots].unsqueeze(-1))
 
         self.last_aux = aux
+        self.last_probs = probs.detach()
         self.last_stats = MoEStats(
             n_tokens=n_tokens,
             n_slots=n_tokens * self.top_k,
@@ -219,6 +224,7 @@ class MoEFFN(nn.Module):
             dropped=dropped,
             capacity=capacity,
             aux_loss=float(aux.detach()),
+            entropy=entropy,
         )
         return out.view(batch, seq, dim)
 

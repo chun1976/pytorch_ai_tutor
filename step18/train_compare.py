@@ -87,13 +87,30 @@ def forward_loss(model, input_ids: torch.Tensor) -> dict:
     return model(input_ids, input_ids)
 
 
+def evaluate_loss(model, dataset: PackedDataset, batches: int, batch_size: int, seed: int) -> float:
+    """Cheap loss-only eval used for the train/val gap trace."""
+    was_training = model.training
+    model.eval()
+    generator = torch.Generator().manual_seed(seed)
+    total = 0.0
+    with torch.no_grad():
+        for _ in range(batches):
+            input_ids = dataset.batch(batch_size, generator)
+            total += float(forward_loss(model, input_ids)["loss"].detach())
+    model.train(was_training)
+    return total / max(1, batches)
+
+
 def train(model, dataset: PackedDataset, steps: int, batch_size: int, lr: float,
-          seed: int, balance_bias: float = 0.0, log_every: int = 50) -> dict:
+          seed: int, balance_bias: float = 0.0, log_every: int = 50,
+          val_dataset: Optional[PackedDataset] = None, trace_every: int = 0,
+          trace_batches: int = 4) -> dict:
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, betas=(0.9, 0.95), weight_decay=0.01)
     warmup = max(1, min(30, steps // 10))
     stream = batch_stream(dataset, batch_size, seed)
     model.train()
     history = []
+    trace = []
     module = torch.nn.utils.clip_grad_norm_
 
     for step in range(1, steps + 1):
@@ -116,6 +133,11 @@ def train(model, dataset: PackedDataset, steps: int, batch_size: int, lr: float,
             model.update_balance(balance_bias)
 
         history.append(float(loss.detach()))
+        if val_dataset is not None and trace_every and step % trace_every == 0:
+            val_loss = evaluate_loss(model, val_dataset, trace_batches, batch_size, seed + 1)
+            recent = history[-20:]
+            trace.append({"step": step, "train_loss": round(sum(recent) / len(recent), 4),
+                          "val_loss": round(val_loss, 4)})
         if log_every and step % log_every == 0:
             recent = sum(history[-log_every:]) / log_every
             print(f"  step {step:>4}/{steps}  loss={recent:.4f}  lr={lr * scale:.2e}")
@@ -125,6 +147,7 @@ def train(model, dataset: PackedDataset, steps: int, batch_size: int, lr: float,
         "first_loss": history[0] if history else None,
         "last_loss": history[-1] if history else None,
         "mean_last_20": sum(history[-20:]) / len(history[-20:]) if history else None,
+        "trace": trace,
     }
 
 

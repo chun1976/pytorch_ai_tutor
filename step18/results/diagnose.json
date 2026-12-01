@@ -1,0 +1,291 @@
+{
+  "config": {
+    "device": "cpu",
+    "steps": 400,
+    "batch_size": 8,
+    "seq_len": 128,
+    "eval_batches": 20,
+    "trace_every": 50,
+    "lr": 0.002,
+    "d_model": 128,
+    "n_heads": 4,
+    "n_layers": 2,
+    "n_experts": 4,
+    "top_k": 2,
+    "expert_hidden": 128,
+    "aux_weight": 0.03,
+    "balance_bias": 0.02,
+    "seed": 0
+  },
+  "params": {
+    "dense": {
+      "total": 438144,
+      "activated": 438144,
+      "expert_stored": 0,
+      "router": 0,
+      "activated_ffn_per_token": 196608
+    },
+    "moe": {
+      "total": 635776,
+      "activated": 439168,
+      "expert_stored": 393216,
+      "router": 1024,
+      "activated_ffn_per_token": 196608
+    }
+  },
+  "final": {
+    "dense": {
+      "val_loss": 3.4671,
+      "ppl": 32.042
+    },
+    "moe": {
+      "val_loss": 3.4207,
+      "ppl": 30.591
+    },
+    "delta_moe_minus_dense": -0.0463
+  },
+  "adequacy": {
+    "unique_source_chars": 24846,
+    "train_repeat_rounds": 5,
+    "packed_train_tokens": 393984,
+    "tokens_seen": 409600,
+    "epochs_over_packed": 1.04,
+    "epochs_over_unique": 16.5,
+    "unique_tokens_per_param_dense": 0.0567,
+    "unique_tokens_per_param_moe": 0.0391,
+    "chinchilla_tokens_20_per_param_dense": 8762880,
+    "shortfall_vs_chinchilla": 352.7
+  },
+  "gap_curves": {
+    "dense": {
+      "points": [
+        {
+          "step": 50,
+          "train_loss": 4.8621,
+          "val_loss": 4.5365,
+          "gap": -0.3256
+        },
+        {
+          "step": 100,
+          "train_loss": 3.959,
+          "val_loss": 4.0294,
+          "gap": 0.0704
+        },
+        {
+          "step": 150,
+          "train_loss": 3.3903,
+          "val_loss": 3.803,
+          "gap": 0.4127
+        },
+        {
+          "step": 200,
+          "train_loss": 3.0235,
+          "val_loss": 3.7033,
+          "gap": 0.6798
+        },
+        {
+          "step": 250,
+          "train_loss": 2.6473,
+          "val_loss": 3.6233,
+          "gap": 0.976
+        },
+        {
+          "step": 300,
+          "train_loss": 2.3833,
+          "val_loss": 3.5706,
+          "gap": 1.1873
+        },
+        {
+          "step": 350,
+          "train_loss": 2.2682,
+          "val_loss": 3.5974,
+          "gap": 1.3292
+        },
+        {
+          "step": 400,
+          "train_loss": 2.2385,
+          "val_loss": 3.5974,
+          "gap": 1.3589
+        }
+      ],
+      "trend": "widening",
+      "first_gap": -0.3256,
+      "last_gap": 1.3589
+    },
+    "moe": {
+      "points": [
+        {
+          "step": 50,
+          "train_loss": 5.036,
+          "val_loss": 4.6898,
+          "gap": -0.3462
+        },
+        {
+          "step": 100,
+          "train_loss": 4.1376,
+          "val_loss": 4.1356,
+          "gap": -0.002
+        },
+        {
+          "step": 150,
+          "train_loss": 3.5141,
+          "val_loss": 3.7892,
+          "gap": 0.2751
+        },
+        {
+          "step": 200,
+          "train_loss": 3.1115,
+          "val_loss": 3.6458,
+          "gap": 0.5343
+        },
+        {
+          "step": 250,
+          "train_loss": 2.7086,
+          "val_loss": 3.5789,
+          "gap": 0.8703
+        },
+        {
+          "step": 300,
+          "train_loss": 2.4321,
+          "val_loss": 3.5394,
+          "gap": 1.1073
+        },
+        {
+          "step": 350,
+          "train_loss": 2.3037,
+          "val_loss": 3.5396,
+          "gap": 1.2359
+        },
+        {
+          "step": 400,
+          "train_loss": 2.2496,
+          "val_loss": 3.5362,
+          "gap": 1.2866
+        }
+      ],
+      "trend": "widening",
+      "first_gap": -0.3462,
+      "last_gap": 1.2866
+    }
+  },
+  "routing": {
+    "per_layer": [
+      {
+        "layer": 0,
+        "expert_counts": [
+          589,
+          580,
+          454,
+          425
+        ],
+        "balance_ratio": 1.3859,
+        "entropy": 0.9346,
+        "max_entropy": 1.3863,
+        "entropy_ratio": 0.6741,
+        "capacity": 640,
+        "dropped": 0
+      },
+      {
+        "layer": 1,
+        "expert_counts": [
+          525,
+          528,
+          640,
+          343
+        ],
+        "balance_ratio": 1.8659,
+        "entropy": 0.9608,
+        "max_entropy": 1.3863,
+        "entropy_ratio": 0.693,
+        "capacity": 640,
+        "dropped": 12
+      }
+    ]
+  },
+  "expert_redundancy": [
+    {
+      "layer": 0,
+      "n_experts": 4,
+      "output_norms": [
+        246.64,
+        227.44,
+        291.21,
+        251.3
+      ],
+      "cosine_matrix": [
+        [
+          1.0,
+          0.1966,
+          0.16,
+          0.1528
+        ],
+        [
+          0.1966,
+          1.0,
+          0.2055,
+          0.1643
+        ],
+        [
+          0.16,
+          0.2055,
+          1.0,
+          0.1807
+        ],
+        [
+          0.1528,
+          0.1643,
+          0.1807,
+          1.0
+        ]
+      ],
+      "mean_off_diagonal_cosine": 0.1767
+    },
+    {
+      "layer": 1,
+      "n_experts": 4,
+      "output_norms": [
+        283.51,
+        310.69,
+        328.62,
+        225.11
+      ],
+      "cosine_matrix": [
+        [
+          1.0,
+          0.0731,
+          0.1771,
+          0.0879
+        ],
+        [
+          0.0731,
+          1.0,
+          0.1747,
+          0.0435
+        ],
+        [
+          0.1771,
+          0.1747,
+          1.0,
+          0.0635
+        ],
+        [
+          0.0879,
+          0.0435,
+          0.0635,
+          1.0
+        ]
+      ],
+      "mean_off_diagonal_cosine": 0.1033
+    }
+  ],
+  "verdict": {
+    "data_limited": true,
+    "experts_redundant": false,
+    "routing_flat": false,
+    "overfitting_gap_widening": true,
+    "mean_expert_cosine": 0.14,
+    "mean_entropy_ratio": 0.6835,
+    "interpretation": "experts did specialise, but unique data is far below the 20 tokens/param regime and the train-val gap widens: the extra capacity is absorbed by memorisation, so the MoE cannot convert it into validation quality"
+  },
+  "elapsed_s": 42.2
+}
