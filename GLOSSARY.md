@@ -63,3 +63,35 @@ _Avoid_: 动态 batch、流式 batch
 draft 模型先连续猜 k 个 token，target 模型一次前向并行验证，按最长匹配前缀接受；
 接受率为接受 token 数 / 提出 token 数。
 _Avoid_: 草稿解码、预测解码
+
+---
+
+## Step 18 MoE
+
+**专家（expert）**：
+MoE 层里并列的 FFN 之一；每个 token 只走其中 top-k 个，未被选中的专家不参与该 token 的计算。
+_Avoid_: 分支、子网络
+
+**路由（router / gate）**：
+把 token 隐状态映射成 E 个专家分数的线性层；分数决定 top-k 选择，也进入负载均衡损失。
+_Avoid_: 门控网络、调度器
+
+**capacity factor**：
+每个专家可接纳 token 数的上界系数：`capacity = ceil(factor · tokens · k / E)`；超出部分被丢弃。
+_Avoid_: 容量上限、buffer
+
+**token dropping**：
+因超出 capacity 而得不到任何专家贡献的 token；它仍保留残差连接，但 MoE 分支输出为零。
+_Avoid_: 丢包、溢出
+
+**负载均衡损失（aux loss）**：
+`E · Σ f_i · P_i`，均匀路由时等于 1、坍缩到单一专家时趋近 E；用梯度把路由推回均匀。
+_Avoid_: 均衡正则、惩罚项
+
+**激活参数（activated params）**：
+单个 token 实际参与计算的参数量。MoE 对比 dense 必须对齐这个数，而不是总参数量。
+_Avoid_: 有效参数、稀疏参数
+
+**专家偏置（expert bias）**：
+只加到路由"选择分数"上的可学习/统计偏置，按各专家负载增减，用来在不污染主损失的前提下保持均衡。
+_Avoid_: 路由偏置、负载偏置

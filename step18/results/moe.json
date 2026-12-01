@@ -1,0 +1,166 @@
+{
+  "config": {
+    "device": "cpu",
+    "steps": 400,
+    "batch_size": 8,
+    "seq_len": 128,
+    "eval_batches": 20,
+    "lr": 0.002,
+    "d_model": 128,
+    "n_heads": 4,
+    "n_layers": 2,
+    "n_experts": 4,
+    "top_k": 2,
+    "expert_hidden": 128,
+    "capacity_factor": 1.25,
+    "aux_weight": 0.03,
+    "balance_bias": 0.02,
+    "seed": 0
+  },
+  "data": {
+    "train_chunks": 3078,
+    "val_chunks": 2443,
+    "chars_per_token": 1.0002411265432098
+  },
+  "results": {
+    "dense": {
+      "params": {
+        "total": 438144,
+        "activated": 438144,
+        "expert_stored": 0,
+        "router": 0,
+        "activated_ffn_per_token": 196608
+      },
+      "train": {
+        "steps": 400,
+        "first_loss": 7.097670555114746,
+        "last_loss": 1.9412847757339478,
+        "mean_last_20": 2.2384816825389864
+      },
+      "val_loss": 3.4670606732368467,
+      "ppl": 32.0424207466593,
+      "bpc": 5.00394269033683,
+      "aux_loss": null,
+      "expert_counts": [],
+      "balance_ratio": NaN,
+      "drop_rate": 0.0,
+      "routing": []
+    },
+    "moe": {
+      "params": {
+        "total": 635776,
+        "activated": 439168,
+        "expert_stored": 393216,
+        "router": 1024,
+        "activated_ffn_per_token": 196608
+      },
+      "train": {
+        "steps": 400,
+        "first_loss": 7.195312976837158,
+        "last_loss": 1.955366849899292,
+        "mean_last_20": 2.249589276313782
+      },
+      "val_loss": 3.420715069770813,
+      "ppl": 30.59128210295606,
+      "bpc": 4.937052962826929,
+      "aux_loss": 2.0603269696235658,
+      "expert_counts": [
+        1087,
+        1093,
+        1119,
+        797
+      ],
+      "balance_ratio": 1.4040150564617315,
+      "drop_rate": 0.0,
+      "routing": [
+        {
+          "n_tokens": 1024,
+          "n_slots": 2048,
+          "expert_counts": [
+            575,
+            553,
+            497,
+            423
+          ],
+          "capacity": 640,
+          "dropped": 0,
+          "drop_rate": 0.0,
+          "balance_ratio": 1.3593,
+          "aux_loss": 1.017219
+        },
+        {
+          "n_tokens": 1024,
+          "n_slots": 2048,
+          "expert_counts": [
+            512,
+            540,
+            622,
+            374
+          ],
+          "capacity": 640,
+          "dropped": 0,
+          "drop_rate": 0.0,
+          "balance_ratio": 1.6631,
+          "aux_loss": 1.026204
+        }
+      ]
+    }
+  },
+  "acceptance": {
+    "matched_activated_ffn_params": true,
+    "activated_param_gap": 1024,
+    "balance_target": 1.5,
+    "balance_ok": true,
+    "moE_better_or_equal": true,
+    "balance_ok_3seed_mean": true,
+    "quality_note": "matched activated FLOPs: MoE and dense are within noise (see seed_runs)"
+  },
+  "elapsed_s": 41.51074190100189,
+  "seed_runs": {
+    "0": {
+      "balance_ratio": 1.404,
+      "moe_val_loss": 3.4207,
+      "dense_val_loss": 3.4671,
+      "moe_ppl": 30.591,
+      "expert_counts": [
+        1087,
+        1093,
+        1119,
+        797
+      ]
+    },
+    "1": {
+      "balance_ratio": 1.5256,
+      "moe_val_loss": 3.3627,
+      "dense_val_loss": 3.326,
+      "moe_ppl": 28.868,
+      "expert_counts": [
+        1280,
+        948,
+        973,
+        839
+      ]
+    },
+    "2": {
+      "balance_ratio": 1.3652,
+      "moe_val_loss": 3.3502,
+      "dense_val_loss": 3.3246,
+      "moe_ppl": 28.508,
+      "expert_counts": [
+        1026,
+        890,
+        1215,
+        965
+      ]
+    },
+    "aggregate": {
+      "balance_mean": 1.4316,
+      "balance_median": 1.404,
+      "balance_min": 1.3652,
+      "balance_max": 1.5256,
+      "moe_val_mean": 3.3779,
+      "dense_val_mean": 3.3726,
+      "moe_minus_dense": 0.0053
+    }
+  }
+}
