@@ -32,3 +32,7 @@ step16/results/judge_cache.jsonl
 step16/results/judge_raw.jsonl
 
 /data/
+
+# Root-level runtime artifacts (local sandbox mounts, training logs)
+/mnt/
+/logs/
