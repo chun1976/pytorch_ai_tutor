@@ -87,6 +87,17 @@ def forward_loss(model, input_ids: torch.Tensor) -> dict:
     return model(input_ids, input_ids)
 
 
+def metric_loss(out: dict) -> torch.Tensor:
+    """Loss used for *reporting*: CE only.
+
+    MoE's ``loss`` also contains ``aux_weight · aux``, which is an optimisation
+    signal, not model quality. Comparing it against a dense model that has no
+    aux term silently penalises the MoE by ~0.06 nats.
+    """
+    ce = out.get("ce_loss")
+    return ce if ce is not None else out["loss"]
+
+
 def evaluate_loss(model, dataset: PackedDataset, batches: int, batch_size: int, seed: int) -> float:
     """Cheap loss-only eval used for the train/val gap trace."""
     was_training = model.training
@@ -96,7 +107,7 @@ def evaluate_loss(model, dataset: PackedDataset, batches: int, batch_size: int, 
     with torch.no_grad():
         for _ in range(batches):
             input_ids = dataset.batch(batch_size, generator)
-            total += float(forward_loss(model, input_ids)["loss"].detach())
+            total += float(metric_loss(forward_loss(model, input_ids)).detach())
     model.train(was_training)
     return total / max(1, batches)
 
@@ -110,6 +121,7 @@ def train(model, dataset: PackedDataset, steps: int, batch_size: int, lr: float,
     stream = batch_stream(dataset, batch_size, seed)
     model.train()
     history = []
+    history_ce = []
     trace = []
     module = torch.nn.utils.clip_grad_norm_
 
@@ -133,10 +145,14 @@ def train(model, dataset: PackedDataset, steps: int, batch_size: int, lr: float,
             model.update_balance(balance_bias)
 
         history.append(float(loss.detach()))
+        history_ce.append(float(metric_loss(out).detach()))
         if val_dataset is not None and trace_every and step % trace_every == 0:
             val_loss = evaluate_loss(model, val_dataset, trace_batches, batch_size, seed + 1)
             recent = history[-20:]
-            trace.append({"step": step, "train_loss": round(sum(recent) / len(recent), 4),
+            recent_ce = history_ce[-20:]
+            trace.append({"step": step,
+                          "train_loss": round(sum(recent) / len(recent), 4),
+                          "train_ce": round(sum(recent_ce) / len(recent_ce), 4),
                           "val_loss": round(val_loss, 4)})
         if log_every and step % log_every == 0:
             recent = sum(history[-log_every:]) / log_every
@@ -159,7 +175,7 @@ def evaluate(model, dataset: PackedDataset, batches: int, batch_size: int, seed:
     for _ in range(batches):
         input_ids = dataset.batch(batch_size, generator)
         out = forward_loss(model, input_ids)
-        losses.append(float(out["loss"].detach()))
+        losses.append(float(metric_loss(out).detach()))
         if "aux_loss" in out:
             aux.append(float(out["aux_loss"].detach()))
     mean_loss = sum(losses) / len(losses)
@@ -172,7 +188,8 @@ def evaluate(model, dataset: PackedDataset, batches: int, batch_size: int, seed:
     slots = sum(layer["n_slots"] for layer in stats)
 
     return {
-        "val_loss": mean_loss,
+        "val_loss": mean_loss,          # CE only — comparable across dense/MoE
+        "aux_loss_weighted": (sum(aux) / len(aux) * model.aux_weight) if aux else None,
         "ppl": math.exp(min(mean_loss, 50)),
         "bpc": bpc,
         "aux_loss": (sum(aux) / len(aux)) if aux else None,
@@ -189,6 +206,10 @@ def evaluate(model, dataset: PackedDataset, batches: int, batch_size: int, seed:
 def main() -> None:
     parser = argparse.ArgumentParser(description="dense vs 4-expert MoE, matched activated params")
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--data-dir", default=str(STEP12 / "data"),
+                        help="directory with train.txt / val.txt / tokenizer.json")
+    parser.add_argument("--tokenizer", default=None,
+                        help="tokenizer path (default: <data-dir>/tokenizer.json)")
     parser.add_argument("--steps", type=int, default=250)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--seq-len", type=int, default=128)
@@ -212,12 +233,14 @@ def main() -> None:
     torch.set_num_threads(1)
     device = torch.device(args.device)
 
-    tokenizer = load_tokenizer()
-    train_text = (STEP12 / "data" / "train.txt").read_text(encoding="utf-8", errors="ignore")
-    val_text = (STEP12 / "data" / "val.txt").read_text(encoding="utf-8", errors="ignore")
+    data_dir = Path(args.data_dir)
+    tokenizer = load_tokenizer(Path(args.tokenizer) if args.tokenizer
+                               else data_dir / "tokenizer.json")
+    train_text = (data_dir / "train.txt").read_text(encoding="utf-8", errors="ignore")
+    val_text = (data_dir / "val.txt").read_text(encoding="utf-8", errors="ignore")
     train_ds = PackedDataset(train_text, tokenizer, args.seq_len)
     val_ds = PackedDataset(val_text, tokenizer, args.seq_len)
-    print(f"data: {len(train_ds)} train chunks, {len(val_ds)} val chunks, "
+    print(f"data: {data_dir} → {len(train_ds)} train chunks, {len(val_ds)} val chunks, "
           f"vocab={len(tokenizer)}")
 
     dense, moe = build_pair(

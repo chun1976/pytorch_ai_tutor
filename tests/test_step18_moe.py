@@ -26,7 +26,7 @@ from model_moe import (  # noqa: E402
     param_report,
     step12_model_module,
 )
-from train_compare import PackedDataset, batch_stream, evaluate, train  # noqa: E402
+from train_compare import PackedDataset, batch_stream, evaluate, metric_loss, train  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -322,3 +322,16 @@ def test_routing_summary_reports_entropy_and_counts():
         assert row["max_entropy"] == pytest.approx(math.log(4), abs=1e-3)
         assert 0.0 <= row["entropy_ratio"] <= 1.0
         assert sum(row["expert_counts"]) <= 4 * 32
+
+
+def test_metric_loss_excludes_aux_for_moe():
+    """Reporting must compare CE, not CE + aux: aux would penalise MoE by ~0.06 nats."""
+    dense, moe = build_pair(d_model=32, n_heads=4, n_layers=2, vocab_size=64,
+                            seq_len=16, expert_hidden=32, aux_weight=0.5)
+    ids = torch.randint(0, 64, (2, 16))
+    moe_out = moe(ids, ids)
+    dense_out = dense(ids, ids)
+
+    assert metric_loss(moe_out).item() == pytest.approx(moe_out["ce_loss"].item(), rel=1e-6)
+    assert metric_loss(moe_out).item() != pytest.approx(moe_out["loss"].item(), rel=1e-6)
+    assert metric_loss(dense_out).item() == pytest.approx(dense_out["loss"].item(), rel=1e-6)

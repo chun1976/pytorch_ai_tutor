@@ -120,7 +120,8 @@ def routing_summary(model: MoEGPT, input_ids: torch.Tensor, n_experts: int) -> d
 def gap_curve(trace: list[dict]) -> dict:
     if not trace:
         return {"points": [], "trend": None}
-    points = [{**row, "gap": round(row["val_loss"] - row["train_loss"], 4)} for row in trace]
+    points = [{**row, "gap": round(row["val_loss"] - row.get("train_ce", row["train_loss"]), 4)}
+              for row in trace]
     first, last = points[0]["gap"], points[-1]["gap"]
     return {
         "points": points,
@@ -151,8 +152,10 @@ def verdict(adequacy: dict, redundancy: list[dict], routing: dict,
     if data_limited and not redundant:
         interpretation = (
             "experts did specialise, but unique data is far below the 20 tokens/param "
-            "regime and the train-val gap widens: the extra capacity is absorbed by "
-            "memorisation, so the MoE cannot convert it into validation quality"
+            "regime and the train-val gap widens: most extra capacity is spent on "
+            "memorisation. At this data size a 3-seed endpoint test cannot resolve the "
+            "gain; the corpus-scale run (run_corpus_experiment.py) shows it becomes "
+            "detectable once tokens/param reaches ~14-19"
         )
     elif data_limited and redundant:
         interpretation = (

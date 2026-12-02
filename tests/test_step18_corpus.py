@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Tests for Step 18 corpus tooling: builder filters + paired curve comparison.
+
+运行：
+    cd /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor
+    CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step18_corpus.py -q
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+_PROJECT_ROOT = Path(__file__).parent.parent
+_STEP18 = _PROJECT_ROOT / "step18"
+if str(_STEP18) not in sys.path:
+    sys.path.insert(0, str(_STEP18))
+
+from build_corpus import clean_lines, dedupe, take_until  # noqa: E402
+from run_corpus_experiment import paired_stats, _t_crit  # noqa: E402
+
+
+# ---------------------------------------------------------------------------
+# Corpus filters
+# ---------------------------------------------------------------------------
+def test_clean_lines_drops_short_and_symbolic():
+    raw = [
+        "Short.",                                    # too short
+        "A perfectly ordinary prose sentence that should survive the filter.",
+        "| cell | cell | cell | 123 | 456 |",        # low alpha ratio
+        "混合中英文的一段正常文本，长度也足够通过过滤器的要求。",
+        "",                                          # empty
+    ]
+    kept = clean_lines(raw)
+    assert len(kept) == 2
+    assert all(len(line) >= 20 for line in kept)
+
+
+def test_clean_lines_caps_line_length():
+    long_line = "word " * 400
+    assert clean_lines([long_line], max_chars=500) == []
+
+
+def test_dedupe_is_order_preserving():
+    lines = ["alpha beta gamma delta epsilon", "alpha beta gamma delta epsilon", "zeta eta theta iota kappa"]
+    unique = dedupe(lines)
+    assert unique == ["alpha beta gamma delta epsilon", "zeta eta theta iota kappa"]
+
+
+def test_take_until_respects_budget():
+    lines = ["x" * 100 for _ in range(10)]        # 101 chars each with newline
+    chosen = take_until(lines, 350)
+    assert len(chosen) == 3                         # 303 ≤ 350 < 404
+    assert sum(len(l) + 1 for l in chosen) <= 350
+
+
+def test_take_until_can_return_empty():
+    assert take_until(["x" * 100], 10) == []
+
+
+# ---------------------------------------------------------------------------
+# Paired curve statistics
+# ---------------------------------------------------------------------------
+def _curve(values, every=100):
+    return [{"step": (i + 1) * every, "val_loss": v} for i, v in enumerate(values)]
+
+
+def test_paired_stats_detects_moe_better():
+    dense = _curve([4.0, 3.8, 3.6, 3.5, 3.4])
+    moe = _curve([3.9, 3.7, 3.5, 3.4, 3.3])
+    report = paired_stats(dense, moe)
+    assert report["n"] == 5
+    assert report["mean_delta"] == pytest.approx(-0.1)
+    assert report["verdict"] == "moe_better"
+
+
+def test_paired_stats_detects_moe_worse():
+    dense = _curve([4.0, 3.8, 3.6, 3.5, 3.4])
+    moe = _curve([4.1, 3.9, 3.7, 3.6, 3.5])
+    assert paired_stats(dense, moe)["verdict"] == "moe_worse"
+
+
+def test_paired_stats_flat_curves_are_noise():
+    dense = _curve([4.0, 3.80, 3.600, 3.50, 3.40])
+    moe = _curve([4.001, 3.799, 3.601, 3.499, 3.402])
+    report = paired_stats(dense, moe)
+    assert report["verdict"] == "no_detectable_difference"
+    assert report["ci95"][0] <= 0 <= report["ci95"][1]
+
+
+def test_paired_stats_needs_overlapping_points():
+    dense = _curve([4.0])
+    moe = _curve([3.9])
+    report = paired_stats(dense, moe)
+    assert report["n"] == 1
+    assert report["mean_delta"] is None
+
+
+def test_t_critical_table():
+    assert _t_crit(1) == pytest.approx(12.706)
+    assert _t_crit(10) == pytest.approx(2.228)
+    assert _t_crit(100) == pytest.approx(1.96)
+    assert _t_crit(0) != _t_crit(0)     # NaN for degenerate df

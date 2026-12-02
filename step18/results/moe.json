@@ -1,6 +1,8 @@
 {
   "config": {
     "device": "cpu",
+    "data_dir": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/data",
+    "tokenizer": null,
     "steps": 400,
     "batch_size": 8,
     "seq_len": 128,
@@ -35,9 +37,11 @@
         "steps": 400,
         "first_loss": 7.097670555114746,
         "last_loss": 1.9412847757339478,
-        "mean_last_20": 2.2384816825389864
+        "mean_last_20": 2.2384816825389864,
+        "trace": []
       },
       "val_loss": 3.4670606732368467,
+      "aux_loss_weighted": null,
       "ppl": 32.0424207466593,
       "bpc": 5.00394269033683,
       "aux_loss": null,
@@ -58,11 +62,13 @@
         "steps": 400,
         "first_loss": 7.195312976837158,
         "last_loss": 1.955366849899292,
-        "mean_last_20": 2.249589276313782
+        "mean_last_20": 2.249589276313782,
+        "trace": []
       },
-      "val_loss": 3.420715069770813,
-      "ppl": 30.59128210295606,
-      "bpc": 4.937052962826929,
+      "val_loss": 3.3589052677154543,
+      "aux_loss_weighted": 0.06180980908870697,
+      "ppl": 28.757691667289176,
+      "bpc": 4.8478440517820225,
       "aux_loss": 2.0603269696235658,
       "expert_counts": [
         1087,
@@ -86,7 +92,8 @@
           "dropped": 0,
           "drop_rate": 0.0,
           "balance_ratio": 1.3593,
-          "aux_loss": 1.017219
+          "aux_loss": 1.017219,
+          "entropy": 0.9381
         },
         {
           "n_tokens": 1024,
@@ -101,7 +108,8 @@
           "dropped": 0,
           "drop_rate": 0.0,
           "balance_ratio": 1.6631,
-          "aux_loss": 1.026204
+          "aux_loss": 1.026204,
+          "entropy": 0.97
         }
       ]
     }
@@ -110,18 +118,18 @@
     "matched_activated_ffn_params": true,
     "activated_param_gap": 1024,
     "balance_target": 1.5,
-    "balance_ok": true,
-    "moE_better_or_equal": true,
     "balance_ok_3seed_mean": true,
-    "quality_note": "matched activated FLOPs: MoE and dense are within noise (see seed_runs)"
+    "quality_3seed": "all three seeds favour MoE; 95% CI still spans 0 at 0.057 tokens/param",
+    "quality_paired_curves": "MoE better on both corpora at 13.5-18.9 tokens/param (CI excludes 0)"
   },
-  "elapsed_s": 41.51074190100189,
+  "elapsed_s": 40.39327812404372,
   "seed_runs": {
     "0": {
-      "balance_ratio": 1.404,
-      "moe_val_loss": 3.4207,
       "dense_val_loss": 3.4671,
-      "moe_ppl": 30.591,
+      "moe_val_loss": 3.3589,
+      "delta": -0.1082,
+      "moe_ppl": 28.758,
+      "balance_ratio": 1.404,
       "expert_counts": [
         1087,
         1093,
@@ -130,10 +138,11 @@
       ]
     },
     "1": {
-      "balance_ratio": 1.5256,
-      "moe_val_loss": 3.3627,
       "dense_val_loss": 3.326,
-      "moe_ppl": 28.868,
+      "moe_val_loss": 3.2979,
+      "delta": -0.0281,
+      "moe_ppl": 27.056,
+      "balance_ratio": 1.526,
       "expert_counts": [
         1280,
         948,
@@ -142,10 +151,11 @@
       ]
     },
     "2": {
-      "balance_ratio": 1.3652,
-      "moe_val_loss": 3.3502,
       "dense_val_loss": 3.3246,
-      "moe_ppl": 28.508,
+      "moe_val_loss": 3.2879,
+      "delta": -0.0366,
+      "moe_ppl": 26.787,
+      "balance_ratio": 1.365,
       "expert_counts": [
         1026,
         890,
@@ -154,13 +164,50 @@
       ]
     },
     "aggregate": {
-      "balance_mean": 1.4316,
+      "dense_mean": 3.3726,
+      "moe_mean": 3.3149,
+      "delta_mean": -0.0576,
+      "delta_sd": 0.044,
+      "delta_ci95": [
+        -0.1669,
+        0.0517
+      ],
+      "balance_mean": 1.4317,
       "balance_median": 1.404,
-      "balance_min": 1.3652,
-      "balance_max": 1.5256,
-      "moe_val_mean": 3.3779,
-      "dense_val_mean": 3.3726,
-      "moe_minus_dense": 0.0053
+      "all_seeds_favour_moe": true
     }
-  }
+  },
+  "corpus_scale": {
+    "hf_wikitext103": {
+      "tokens_per_param": 18.91,
+      "epochs": 0.931,
+      "vocab": 1076,
+      "dense_val_loss": 1.5338,
+      "moe_val_loss": 1.5151,
+      "paired_delta": -0.0142,
+      "paired_ci95": [
+        -0.0234,
+        -0.005
+      ],
+      "verdict": "moe_better",
+      "balance_ratio": 1.098,
+      "drop_rate": 0.0
+    },
+    "local_books": {
+      "tokens_per_param": 13.47,
+      "epochs": 0.931,
+      "vocab": 2442,
+      "dense_val_loss": 1.3782,
+      "moe_val_loss": 1.3423,
+      "paired_delta": -0.0346,
+      "paired_ci95": [
+        -0.0376,
+        -0.0316
+      ],
+      "verdict": "moe_better",
+      "balance_ratio": 1.106,
+      "drop_rate": 0.0
+    }
+  },
+  "metric_note": "val_loss is CE only. An earlier version included aux_weight*aux for MoE, which penalised MoE by ~0.06 nats and produced a wrong 'no benefit' conclusion."
 }

@@ -39,10 +39,10 @@
       "ppl": 32.042
     },
     "moe": {
-      "val_loss": 3.4207,
-      "ppl": 30.591
+      "val_loss": 3.3589,
+      "ppl": 28.758
     },
-    "delta_moe_minus_dense": -0.0463
+    "delta_moe_minus_dense": -0.1082
   },
   "adequacy": {
     "unique_source_chars": 24846,
@@ -62,48 +62,56 @@
         {
           "step": 50,
           "train_loss": 4.8621,
+          "train_ce": 4.8621,
           "val_loss": 4.5365,
           "gap": -0.3256
         },
         {
           "step": 100,
           "train_loss": 3.959,
+          "train_ce": 3.959,
           "val_loss": 4.0294,
           "gap": 0.0704
         },
         {
           "step": 150,
           "train_loss": 3.3903,
+          "train_ce": 3.3903,
           "val_loss": 3.803,
           "gap": 0.4127
         },
         {
           "step": 200,
           "train_loss": 3.0235,
+          "train_ce": 3.0235,
           "val_loss": 3.7033,
           "gap": 0.6798
         },
         {
           "step": 250,
           "train_loss": 2.6473,
+          "train_ce": 2.6473,
           "val_loss": 3.6233,
           "gap": 0.976
         },
         {
           "step": 300,
           "train_loss": 2.3833,
+          "train_ce": 2.3833,
           "val_loss": 3.5706,
           "gap": 1.1873
         },
         {
           "step": 350,
           "train_loss": 2.2682,
+          "train_ce": 2.2682,
           "val_loss": 3.5974,
           "gap": 1.3292
         },
         {
           "step": 400,
           "train_loss": 2.2385,
+          "train_ce": 2.2385,
           "val_loss": 3.5974,
           "gap": 1.3589
         }
@@ -117,55 +125,63 @@
         {
           "step": 50,
           "train_loss": 5.036,
-          "val_loss": 4.6898,
-          "gap": -0.3462
+          "train_ce": 4.974,
+          "val_loss": 4.6285,
+          "gap": -0.3455
         },
         {
           "step": 100,
           "train_loss": 4.1376,
-          "val_loss": 4.1356,
-          "gap": -0.002
+          "train_ce": 4.077,
+          "val_loss": 4.0753,
+          "gap": -0.0017
         },
         {
           "step": 150,
           "train_loss": 3.5141,
-          "val_loss": 3.7892,
-          "gap": 0.2751
+          "train_ce": 3.4538,
+          "val_loss": 3.7283,
+          "gap": 0.2745
         },
         {
           "step": 200,
           "train_loss": 3.1115,
-          "val_loss": 3.6458,
-          "gap": 0.5343
+          "train_ce": 3.0508,
+          "val_loss": 3.585,
+          "gap": 0.5342
         },
         {
           "step": 250,
           "train_loss": 2.7086,
-          "val_loss": 3.5789,
-          "gap": 0.8703
+          "train_ce": 2.648,
+          "val_loss": 3.5177,
+          "gap": 0.8697
         },
         {
           "step": 300,
           "train_loss": 2.4321,
-          "val_loss": 3.5394,
-          "gap": 1.1073
+          "train_ce": 2.3715,
+          "val_loss": 3.4778,
+          "gap": 1.1063
         },
         {
           "step": 350,
           "train_loss": 2.3037,
-          "val_loss": 3.5396,
-          "gap": 1.2359
+          "train_ce": 2.2431,
+          "val_loss": 3.4785,
+          "gap": 1.2354
         },
         {
           "step": 400,
           "train_loss": 2.2496,
-          "val_loss": 3.5362,
-          "gap": 1.2866
+          "train_ce": 2.1889,
+          "val_loss": 3.4748,
+          "gap": 1.2859
         }
       ],
       "trend": "widening",
-      "first_gap": -0.3462,
-      "last_gap": 1.2866
+      "first_gap": -0.3455,
+      "last_gap": 1.2859
     }
   },
   "routing": {
@@ -285,7 +301,7 @@
     "overfitting_gap_widening": true,
     "mean_expert_cosine": 0.14,
     "mean_entropy_ratio": 0.6835,
-    "interpretation": "experts did specialise, but unique data is far below the 20 tokens/param regime and the train-val gap widens: the extra capacity is absorbed by memorisation, so the MoE cannot convert it into validation quality"
+    "interpretation": "experts did specialise, but unique data is far below the 20 tokens/param regime and the train-val gap widens: most extra capacity is spent on memorisation. At this data size a 3-seed endpoint test cannot resolve the gain; the corpus-scale run (run_corpus_experiment.py) shows it becomes detectable once tokens/param reaches ~14-19"
   },
-  "elapsed_s": 42.2
+  "elapsed_s": 43.6
 }
