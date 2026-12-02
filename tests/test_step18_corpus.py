@@ -18,6 +18,7 @@ if str(_STEP18) not in sys.path:
     sys.path.insert(0, str(_STEP18))
 
 from build_corpus import clean_lines, dedupe, take_until  # noqa: E402
+from build_scaling_points import take_lines  # noqa: E402
 from run_corpus_experiment import paired_stats, _t_crit  # noqa: E402
 
 
@@ -102,3 +103,21 @@ def test_t_critical_table():
     assert _t_crit(10) == pytest.approx(2.228)
     assert _t_crit(100) == pytest.approx(1.96)
     assert _t_crit(0) != _t_crit(0)     # NaN for degenerate df
+
+
+def test_scaling_points_are_nested():
+    """The sweep relies on small ⊂ large; otherwise scale and distribution move together."""
+    pool = [f"line {i} " + "x" * 80 for i in range(200)]
+    small = take_lines(pool, 2_000)
+    large = take_lines(pool, 8_000)
+    assert large[:len(small)] == small
+    assert sum(len(l) + 1 for l in small) <= 2_000
+    assert sum(len(l) + 1 for l in large) <= 8_000
+
+
+def test_scaling_points_grow_monotonically():
+    pool = [f"line {i} " + "y" * 80 for i in range(200)]
+    sizes = [1_000, 2_000, 4_000, 8_000]
+    counts = [len(take_lines(pool, size)) for size in sizes]
+    assert counts == sorted(counts)
+    assert len(set(counts)) > 1

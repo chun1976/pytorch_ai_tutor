@@ -140,8 +140,10 @@ torch-ai-tutor/
 │   ├── diagnose_moe.py        # data adequacy / gap / routing entropy / expert redundancy
 │   ├── build_corpus.py        # non-repeated HF or local corpus builder
 │   ├── run_corpus_experiment.py  # dense vs MoE paired learning curves
+│   ├── build_scaling_points.py   # nested 1.1M/2.2M/4.4M/8.8M points for the crossover fit
 │   ├── results/               # moe.json, diagnose.json, corpus_hf.json, corpus_books.json
 │   ├── docs/corpus-scale-experiment.md  # 2M/8.8M 语料实验的理论与结果
+│   ├── docs/scaling-points.md   # 数据缩放点协议与待跑清单
 │   └── step-18-moe.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
