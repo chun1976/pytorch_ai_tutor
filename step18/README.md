@@ -123,6 +123,25 @@ aux 越大路由越均衡，但质量没有单调变差：四个设置都在 3.3
 > 为什么配对曲线能分辨、3 seed 端点不能：前者是同一模型在 16 个训练阶段上的成对差值，
 > 后者把每个种子压成一个数字，种子方差（σ≈0.044）直接盖住了 0.02 量级的效应。
 
+### 4.3 交叉点：四个规模点（`docs/scaling-points.md`）
+
+固定语料池/分词器/验证集，只改训练数据量（嵌套子集，每点 1 epoch）：
+
+| 数据量 | tokens/param | dense CE | MoE CE | Δ（终值） | 判定 |
+|--------|--------------|----------|--------|-----------|------|
+| 1.1M | 2.54 | 1.8342 | 1.8436 | +0.0094 | 未分辨 |
+| 2.2M | 5.08 | 1.6889 | 1.6969 | +0.0080 | MoE 略差 |
+| 4.4M | 10.16 | 1.6065 | 1.5781 | **−0.0284** | MoE 更好 |
+| 8.8M | 20.31 | 1.5333 | 1.5123 | **−0.0210** | MoE 更好 |
+
+拟合 `L(D)=L∞+a·D^(−α)`：dense (α=0.56, L∞=1.401, R²=0.998)、MoE (α=0.51, L∞=1.332, R²=0.999)。
+两曲线交点 **≈1.98M token（≈4.6 tokens/param）**，但 4 点只有 1 个自由度，可信表述是
+"交叉点在 2–4.5M token（5–10 t/p）之间"。
+
+两个反直觉的细节：
+- 不是单调的：MoE 在 5 t/p 略差（容量成本先到），到 10 t/p 才转正；
+- 交叉点几乎正好落在最初想做的 "2M 方案" 上——那正是最难分辨的位置，也解释了为什么 2M 版本注定模糊。
+
 ---
 
 ## 5. 运行方式
@@ -148,6 +167,14 @@ python build_corpus.py --source hf --chars 8800000 --out-dir data/hf10m
 python build_corpus.py --source local --root <books-dir> --chars 8800000 --out-dir data/books8m
 python run_corpus_experiment.py --data-dir data/hf10m --steps 8000 --out results/corpus_hf.json
 python run_corpus_experiment.py --data-dir data/books8m --steps 8000 --out results/corpus_books.json
+
+# 交叉点 sweep（4 点，每点 1 epoch，合计约 60 分钟）
+python build_scaling_points.py --pool data/hf10m --chars 1100000 2200000 4400000 8800000
+python run_corpus_experiment.py --data-dir data/scaling/1.1M --steps 1075  --eval-every 250 --out results/scaling_1.1M.json
+python run_corpus_experiment.py --data-dir data/scaling/2.2M --steps 2149  --eval-every 250 --out results/scaling_2.2M.json
+python run_corpus_experiment.py --data-dir data/scaling/4.4M --steps 4297  --eval-every 250 --out results/scaling_4.4M.json
+python run_corpus_experiment.py --data-dir data/scaling/8.8M --steps 8594  --eval-every 250 --out results/scaling_8.8M.json
+python fit_scaling_moe.py --runs results/scaling_*.json --out results/scaling_fit.json
 ```
 
 产物：`results/moe.json`（含 `acceptance`、`seed_runs` 与逐层路由统计）、
@@ -159,7 +186,7 @@ python run_corpus_experiment.py --data-dir data/books8m --steps 8000 --out resul
 
 ```bash
 CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step18_moe.py -q
-# 33 passed
+# 38 passed
 ```
 
 覆盖：top-k 形状与归一、aux loss 的两个端点（均匀=1、坍缩=E）、capacity 丢弃、
@@ -180,7 +207,8 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step18_moe.py -q
 | 均衡 | 3 seed 均值 max/min < 1.5 | **1.43**（单 seed 1.37–1.53） | ✅（均值口径） |
 | 容量核算 | drop 可解释 | 0%，capacity 未触顶 | ✅ |
 | 质量（小语料） | 报告差异 + CI，不作断言 | Δ=−0.058，3 seed CI 跨 0 → 未分辨 | ✅ |
-| 质量（够数据） | 配对曲线 CI 不含 0 | 两个语料 Δ=−0.014 / −0.035，均 `moe_better` | ✅ |
+| 质量（够数据） | 配对曲线 CI 不含 0 | 两个语料 Δ=−0.014 / −0.035；缩放 sweep 4.4M/8.8M 同向 | ✅ |
+| 交叉点 | 4 个规模点拟合 | ≈1.98M token（4.6 t/p）；实证区间 2–4.5M | ✅（点估计） |
 | CPU smoke | < 5 分钟 | 41s（诊断 42s） | ✅ |
 
 把"MoE 更好"写成验收门槛是错的：它随数据 regime 变化，会把"实验没做出想要的结果"判成"实现有 bug"。

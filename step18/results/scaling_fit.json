@@ -1,0 +1,101 @@
+{
+  "points": [
+    {
+      "run": "results/scaling_1.1M.json",
+      "name": "1.1M",
+      "tokens": 1099904,
+      "tokens_per_param": 2.54,
+      "dense": 1.8342,
+      "moe": 1.8436,
+      "paired_delta": 0.0279,
+      "paired_ci95": [
+        -0.0067,
+        0.0625
+      ],
+      "paired_verdict": "no_detectable_difference"
+    },
+    {
+      "run": "results/scaling_2.2M.json",
+      "name": "2.2M",
+      "tokens": 2199936,
+      "tokens_per_param": 5.08,
+      "dense": 1.6889,
+      "moe": 1.6969,
+      "paired_delta": 0.0231,
+      "paired_ci95": [
+        0.0002,
+        0.046
+      ],
+      "paired_verdict": "moe_worse"
+    },
+    {
+      "run": "results/scaling_4.4M.json",
+      "name": "4.4M",
+      "tokens": 4399616,
+      "tokens_per_param": 10.16,
+      "dense": 1.6065,
+      "moe": 1.5781,
+      "paired_delta": -0.0168,
+      "paired_ci95": [
+        -0.0273,
+        -0.0063
+      ],
+      "paired_verdict": "moe_better"
+    },
+    {
+      "run": "results/scaling_8.8M.json",
+      "name": "8.8M",
+      "tokens": 8799744,
+      "tokens_per_param": 20.31,
+      "dense": 1.5333,
+      "moe": 1.5123,
+      "paired_delta": -0.0172,
+      "paired_ci95": [
+        -0.0236,
+        -0.0108
+      ],
+      "paired_verdict": "moe_better"
+    }
+  ],
+  "fit": {
+    "dense": {
+      "alpha": 0.56,
+      "a": 1042.57,
+      "linf": 1.4014,
+      "r2": 0.998413,
+      "rmse": 0.004452
+    },
+    "moe": {
+      "alpha": 0.51,
+      "a": 618.3545,
+      "linf": 1.3317,
+      "r2": 0.998776,
+      "rmse": 0.004411
+    }
+  },
+  "crossover_tokens": 1979892.4,
+  "crossover_note": "solved by bisection",
+  "gaps": [
+    {
+      "tokens": 1099904,
+      "tokens_per_param": 2.54,
+      "delta_moe_minus_dense": 0.0094
+    },
+    {
+      "tokens": 2199936,
+      "tokens_per_param": 5.08,
+      "delta_moe_minus_dense": 0.008
+    },
+    {
+      "tokens": 4399616,
+      "tokens_per_param": 10.16,
+      "delta_moe_minus_dense": -0.0284
+    },
+    {
+      "tokens": 8799744,
+      "tokens_per_param": 20.31,
+      "delta_moe_minus_dense": -0.021
+    }
+  ],
+  "caveat": "2-4 points cannot support a confidence interval; treat as a point estimate"
+}

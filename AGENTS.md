@@ -141,6 +141,7 @@ torch-ai-tutor/
 │   ├── build_corpus.py        # non-repeated HF or local corpus builder
 │   ├── run_corpus_experiment.py  # dense vs MoE paired learning curves
 │   ├── build_scaling_points.py   # nested 1.1M/2.2M/4.4M/8.8M points for the crossover fit
+│   ├── fit_scaling_moe.py        # L(D)=Linf+a·D^-alpha fit + crossover solve
 │   ├── results/               # moe.json, diagnose.json, corpus_hf.json, corpus_books.json
 │   ├── docs/corpus-scale-experiment.md  # 2M/8.8M 语料实验的理论与结果
 │   ├── docs/scaling-points.md   # 数据缩放点协议与待跑清单
@@ -286,5 +287,5 @@ For each step, verify:
 | 15 | 7 .py files | step-15-quantization.md | Reuses step11 data | PTQ int8 (3.9x, +0.03 PPL), GPTQ-lite (+0.004), QAT, NF4 QLoRA (7x, 0.69% trainable). |
 | 16 | 9 .py + configs | step-16-evaluation.md, README.md | PPL holdout + 50 tasks | Unified harness: completion-only PPL, BPC, bootstrap CI, mock/OpenAI judge, 13-gram contamination. 59 tests. |
 | 17 | 7 .py files | step-17-inference.md, README.md | Step 12 `sft.pt` | KV cache 2.4e-06 equiv, 4.1x @64 / 9.3x @256 (`ctx320` measurement-only ckpt); GQA 1:0.25:0.125; paged KV 25% saved; continuous batching 1.32x (100% vs 62.5% slots); speculative 1.11x (rollout-distilled draft); FastAPI + bench. 30 tests. |
-| 18 | 5 .py files | step-18-moe.md, README.md, docs/corpus-scale-experiment.md | Step 12 corpus + wikitext-103 + local books | 4 experts / top-2, matched activated FFN. 8.8M-token paired curves: MoE better by 0.014 (HF) / 0.035 (books) nats, CI excludes 0; small corpus 3-seed −0.058 but CI spans 0. Fixed an aux-in-eval bug worth 0.06 nats. balance 1.43. 33 tests. |
+| 18 | 7 .py files | step-18-moe.md, README.md, docs/corpus-scale-experiment.md, docs/scaling-points.md | Step 12 corpus + wikitext-103 + local books | 4 experts / top-2, matched activated FFN. Paired curves: MoE better by 0.014 (HF) / 0.035 (books) nats. Scaling sweep 1.1–8.8M tokens: crossover ≈1.98M tokens (4.6 t/p), empirical 2–4.5M; MoE worse at 5 t/p. Fixed an aux-in-eval bug worth 0.06 nats. 38 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

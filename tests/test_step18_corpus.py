@@ -121,3 +121,45 @@ def test_scaling_points_grow_monotonically():
     counts = [len(take_lines(pool, size)) for size in sizes]
     assert counts == sorted(counts)
     assert len(set(counts)) > 1
+
+
+# ---------------------------------------------------------------------------
+# Scaling-law fit
+# ---------------------------------------------------------------------------
+from fit_scaling_moe import find_crossover, fit_power_law  # noqa: E402
+
+
+def test_power_law_fit_recovers_known_curve():
+    tokens = [10 ** (3 + i * 0.5) for i in range(4)]
+    losses = [2.0 + 10.0 * d ** -0.3 for d in tokens]
+    fit = fit_power_law(tokens, losses)
+    assert fit["alpha"] == pytest.approx(0.3, abs=0.02)
+    assert fit["a"] == pytest.approx(10.0, rel=0.15)
+    assert fit["linf"] == pytest.approx(2.0, abs=0.1)
+    assert fit["r2"] > 0.999
+
+
+def test_crossover_found_between_crossing_curves():
+    # Crossing at D ≈ 1e4: 40·D^-0.6 = 1·D^-0.2 → D = (1/40)^(-2.5)
+    tokens = [10 ** (3 + i * 1.0) for i in range(4)]
+    dense = [2.0 + 40.0 * d ** -0.6 for d in tokens]
+    moe = [2.0 + 1.0 * d ** -0.2 for d in tokens]
+    dense_fit = fit_power_law(tokens, dense)
+    moe_fit = fit_power_law(tokens, moe)
+    crossover = find_crossover(dense_fit, moe_fit, min(tokens) / 10, max(tokens) * 10)
+    assert crossover is not None
+    assert 3e3 < crossover < 5e4
+    from fit_scaling_moe import curve
+    # The order must flip across the crossover.
+    before = curve(dense_fit, crossover / 2) - curve(moe_fit, crossover / 2)
+    after = curve(dense_fit, crossover * 2) - curve(moe_fit, crossover * 2)
+    assert before * after < 0
+
+
+def test_crossover_absent_when_curves_never_meet():
+    tokens = [10 ** (3 + i * 0.5) for i in range(4)]
+    dense = [2.0 + 12.0 * d ** -0.3 for d in tokens]
+    moe = [2.0 + 10.0 * d ** -0.3 for d in tokens]      # always below dense
+    dense_fit = fit_power_law(tokens, dense)
+    moe_fit = fit_power_law(tokens, moe)
+    assert find_crossover(dense_fit, moe_fit, min(tokens) / 10, max(tokens) * 10) is None
