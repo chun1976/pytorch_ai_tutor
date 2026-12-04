@@ -143,6 +143,24 @@ BERT 级 cross-encoder；从零训练的小模型即使拿到 809 条人工标�
 复现：`python scifact_rerank.py --data-dir <scifact>`（数据下载地址见脚本 docstring，
 脚本不自动联网）。
 
+#### 5.2.1 API 版本（硅基流动，已准备、待 Key 实测）
+
+本机无 GPU，从零训练的模型又不够，所以把"预训练重排"做成托管 API 这条路：
+
+- `step21/siliconflow.py`：`bge-reranker-v2-m3`（免费、8k 上下文）客户端，批 64、429/5xx 退避重试；
+- `scifact_rerank.py --backend sf`：同一评测口径，只把打分器换成 API；
+- 无 Key 时 `--backend mock` 可跑通全链路（确定性词面打分，**不作为实验证据**）。
+
+```bash
+export SILICONFLOW_API_KEY=sk-...
+python siliconflow.py --check
+python scifact_rerank.py --backend sf --data-dir ./scifact --out results/scifact_sf.json
+```
+
+SciFact 的量级约 90 万 token：免费模型成本 0，Pro 通道约 ¥0.06。
+设置 Key 后的结果会补进 §5.2 的表；在此之前，"预训练重排是否有效"仍标记为**待实测**。
+配置、限流、常见错误见 [docs/siliconflow-rerank.md](docs/siliconflow-rerank.md)。
+
 ---
 
 ## 6. 引用、拒答与增量
@@ -210,7 +228,7 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step21_rag.py -q
 | 切分覆盖 | 100% | 0 失败 | ✅ |
 | recall@5 | ≥ 0.7 | **1.000** | ✅ |
 | hybrid 优于单路 | 是 | recall 1.00 vs 0.95/0.95；MRR 0.749 vs 0.724/0.667 | ✅ |
-| 重排优化 | 证明有效 | 自建语料三种重排均未超过基线；SciFact 有真实 qrels 也仅 +0.3pp | ❌ 未证明 |
+| 重排优化 | 证明有效 | 自建语料三种重排均未超过基线；SciFact 本地重排 +0.3pp；预训练 API 路径待实测 | ❌ 未证明（待 API） |
 | 引用一致 | 编号合法 | 1.000（n=18） | ✅ |
 | 拒答 | 能拒答 | 0.800，且 0 误拒 | ⚠️ 1/5 漏拒 |
 | 增量 | 版本递增、旧块删除 | 版本 +1，604→592，命中 0 | ✅ |

@@ -174,6 +174,8 @@ torch-ai-tutor/
 │   ├── rerank_ce.py           # cross-encoder reranker (documented negative)
 │   ├── probe_rerank.py        # controlled promotion probe (rank 6..20 → top-5)
 │   ├── scifact_rerank.py      # public-qrels control experiment (BEIR/SciFact)
+│   ├── siliconflow.py         # SiliconFlow rerank client (bge-reranker-v2-m3) + mock
+│   ├── docs/siliconflow-rerank.md  # API setup, pricing, limits, runbook
 │   ├── qa/qa.jsonl            # 20 answerable + 5 unanswerable
 │   └── step-21-rag.md
 └── action/                    # Practical project: Motion Detection

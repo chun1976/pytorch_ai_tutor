@@ -76,6 +76,9 @@ def main() -> None:
     parser.add_argument("--pool", type=int, default=50)
     parser.add_argument("--epochs", type=int, default=400)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--backend", choices=["local", "sf", "mock"], default="local",
+                        help="local = from-scratch logistic; sf = SiliconFlow rerank API; mock = offline lexical")
+    parser.add_argument("--model", default="BAAI/bge-reranker-v2-m3")
     parser.add_argument("--out", default=str(HERE / "results" / "scifact_rerank.json"))
     args = parser.parse_args()
 
@@ -111,33 +114,43 @@ def main() -> None:
                 labels.append(0.0)
         return np.array(rows, dtype=np.float32), np.array(labels, dtype=np.float32)
 
-    qids = sorted(train_qrels)
-    random.Random(args.seed).shuffle(qids)
-    val_ids = set(qids[:max(1, len(qids) // 10)])
-    train_ids = [qid for qid in qids if qid not in val_ids]
+    train_rows = train_labels = None
+    mean = std = weights = bias = None
+    if args.backend == "local":
+        qids = sorted(train_qrels)
+        random.Random(args.seed).shuffle(qids)
+        val_ids = set(qids[:max(1, len(qids) // 10)])
+        train_ids = [qid for qid in qids if qid not in val_ids]
 
-    train_rows, train_labels = build_pairs(train_ids, random.Random(args.seed))
-    mean, std = train_rows.mean(axis=0), train_rows.std(axis=0) + 1e-6
-    x = (train_rows - mean) / std
-    y = train_labels
-    weights = np.zeros(x.shape[1], dtype=np.float32)
-    bias = 0.0
-    # Plain logistic regression (full-batch gradient descent, deterministic).
-    for _ in range(args.epochs):
-        logits = x @ weights + bias
-        probs = 1 / (1 + np.exp(-logits))
-        gradient = x.T @ (probs - y) / len(y)
-        weights -= 0.05 * gradient
-        bias -= 0.05 * float(np.mean(probs - y))
+        train_rows, train_labels = build_pairs(train_ids, random.Random(args.seed))
+        mean, std = train_rows.mean(axis=0), train_rows.std(axis=0) + 1e-6
+        x = (train_rows - mean) / std
+        y = train_labels
+        weights = np.zeros(x.shape[1], dtype=np.float32)
+        bias = 0.0
+        # Plain logistic regression (full-batch gradient descent, deterministic).
+        for _ in range(args.epochs):
+            logits = x @ weights + bias
+            probs = 1 / (1 + np.exp(-logits))
+            gradient = x.T @ (probs - y) / len(y)
+            weights -= 0.05 * gradient
+            bias -= 0.05 * float(np.mean(probs - y))
+        scorer = None
+    else:
+        from siliconflow import MockReranker, SiliconFlowReranker
+        scorer = MockReranker() if args.backend == "mock" else SiliconFlowReranker(model=args.model)
 
     def rank(query: str, pool: int) -> list[str]:
         candidates = [i for i, _ in index.search(query, top_k=pool)]
-        scored = []
-        for i in candidates:
-            row = np.array(features(query, doc_tokens[i], titles[i], len(texts[i]),
-                                    index.score(tokenize(query), i), index.idf),
-                           dtype=np.float32)
-            scored.append(((row - mean) / std) @ weights + bias)
+        if args.backend == "local":
+            scored = []
+            for i in candidates:
+                row = np.array(features(query, doc_tokens[i], titles[i], len(texts[i]),
+                                        index.score(tokenize(query), i), index.idf),
+                               dtype=np.float32)
+                scored.append(((row - mean) / std) @ weights + bias)
+        else:
+            scored = scorer.rerank(query, [texts[i] for i in candidates])
         order = np.argsort(-np.array(scored))
         return [doc_ids[candidates[p]] for p in order]
 
@@ -151,8 +164,11 @@ def main() -> None:
         "test_queries": len(test_qrels), "pool": args.pool,
         "baseline": rank_metrics(baseline, test_qrels),
         "rerank": rank_metrics(reranked, test_qrels),
-        "train_pairs": int(len(train_rows)),
+        "backend": args.backend,
+        "train_pairs": int(len(train_rows)) if train_rows is not None else 0,
+        "stats": getattr(scorer, "stats", None) if args.backend != "local" else None,
         "note": "labels are the dataset's human qrels; nothing was annotated here",
+        "model": args.model if args.backend == "sf" else None,
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
