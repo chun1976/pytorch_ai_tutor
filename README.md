@@ -45,6 +45,7 @@ torch-ai-tutor/
 ├── step16/                 评估体系（统一 PPL/BPC、judge、污染检测、报告）
 ├── step17/                 推理与服务（KV cache / GQA / paged KV / 连续批处理 / 投机解码 + FastAPI）
 ├── step18/                 MoE（top-k 路由 / capacity / 负载均衡 / dense 对照）
+├── step19/                 长上下文（RoPE PI / NTK / YaRN + needle 测试）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
 ├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–24）
@@ -123,6 +124,9 @@ cd step17 && python bench.py --concurrency 1 2 4
 
 # Step 18: MoE vs dense（同激活参数对比）
 cd step18 && python train_compare.py
+
+# Step 19: RoPE 长上下文扩展（课程微调 + 四种 RoPE 对比）
+cd step19 && python compare_rope.py --target-len 2048
 ```
 
 ### 运行测试

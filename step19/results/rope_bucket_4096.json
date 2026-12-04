@@ -1,0 +1,199 @@
+{
+  "checkpoint": "checkpoints/bucket_cur512.pt",
+  "trained_len": 512,
+  "target_len": 4096,
+  "factor": 8.0,
+  "n_per_depth": 10,
+  "results": {
+    "raw": {
+      "short": {
+        "length": 512,
+        "task": "bucket",
+        "n_buckets": 8,
+        "per_bucket": {
+          "0": 1.0,
+          "1": 0.9,
+          "2": 0.9,
+          "3": 1.0,
+          "4": 1.0,
+          "5": 1.0,
+          "6": 0.9,
+          "7": 1.0
+        },
+        "macro": 0.9625,
+        "n_per_bucket": 10
+      },
+      "long": {
+        "length": 4096,
+        "task": "bucket",
+        "n_buckets": 8,
+        "per_bucket": {
+          "0": 0.8,
+          "1": 0.5,
+          "2": 0.3,
+          "3": 0.3,
+          "4": 0.2,
+          "5": 0.3,
+          "6": 0.2,
+          "7": 0.4
+        },
+        "macro": 0.375,
+        "n_per_bucket": 10
+      },
+      "ropes": {
+        "patched_layers": 4,
+        "method": "raw",
+        "factor": 8.0,
+        "max_positions": 4096,
+        "trained_len": 512
+      }
+    },
+    "pi": {
+      "short": {
+        "length": 512,
+        "task": "bucket",
+        "n_buckets": 8,
+        "per_bucket": {
+          "0": 0.9,
+          "1": 0.7,
+          "2": 0.7,
+          "3": 0.7,
+          "4": 0.8,
+          "5": 0.7,
+          "6": 0.5,
+          "7": 0.7
+        },
+        "macro": 0.7125,
+        "n_per_bucket": 10
+      },
+      "long": {
+        "length": 4096,
+        "task": "bucket",
+        "n_buckets": 8,
+        "per_bucket": {
+          "0": 0.6,
+          "1": 0.4,
+          "2": 0.7,
+          "3": 0.8,
+          "4": 0.8,
+          "5": 0.5,
+          "6": 0.6,
+          "7": 0.8
+        },
+        "macro": 0.65,
+        "n_per_bucket": 10
+      },
+      "ropes": {
+        "patched_layers": 4,
+        "method": "pi",
+        "factor": 8.0,
+        "max_positions": 4096,
+        "trained_len": 512
+      }
+    },
+    "ntk": {
+      "short": {
+        "length": 512,
+        "task": "bucket",
+        "n_buckets": 8,
+        "per_bucket": {
+          "0": 1.0,
+          "1": 0.8,
+          "2": 0.9,
+          "3": 1.0,
+          "4": 0.9,
+          "5": 1.0,
+          "6": 0.9,
+          "7": 1.0
+        },
+        "macro": 0.9375,
+        "n_per_bucket": 10
+      },
+      "long": {
+        "length": 4096,
+        "task": "bucket",
+        "n_buckets": 8,
+        "per_bucket": {
+          "0": 0.8,
+          "1": 0.6,
+          "2": 0.6,
+          "3": 0.7,
+          "4": 0.8,
+          "5": 0.8,
+          "6": 0.7,
+          "7": 0.7
+        },
+        "macro": 0.7125,
+        "n_per_bucket": 10
+      },
+      "ropes": {
+        "patched_layers": 4,
+        "method": "ntk",
+        "factor": 8.0,
+        "max_positions": 4096,
+        "trained_len": 512
+      }
+    },
+    "yarn": {
+      "short": {
+        "length": 512,
+        "task": "bucket",
+        "n_buckets": 8,
+        "per_bucket": {
+          "0": 1.0,
+          "1": 0.9,
+          "2": 0.9,
+          "3": 1.0,
+          "4": 1.0,
+          "5": 1.0,
+          "6": 0.9,
+          "7": 1.0
+        },
+        "macro": 0.9625,
+        "n_per_bucket": 10
+      },
+      "long": {
+        "length": 4096,
+        "task": "bucket",
+        "n_buckets": 8,
+        "per_bucket": {
+          "0": 1.0,
+          "1": 0.8,
+          "2": 0.6,
+          "3": 0.9,
+          "4": 0.6,
+          "5": 0.4,
+          "6": 0.4,
+          "7": 0.4
+        },
+        "macro": 0.6375,
+        "n_per_bucket": 10
+      },
+      "ropes": {
+        "patched_layers": 4,
+        "method": "yarn",
+        "factor": 8.0,
+        "max_positions": 4096,
+        "trained_len": 512
+      }
+    }
+  },
+  "baseline_raw_2048": 0.375,
+  "delta_vs_raw": {
+    "raw": 0.0,
+    "pi": 0.275,
+    "ntk": 0.3375,
+    "yarn": 0.2625
+  },
+  "best_method": "ntk",
+  "best_gain_pp": 33.75,
+  "passes_15pp": true,
+  "short_context_drop": {
+    "raw": 0.0,
+    "pi": -0.25,
+    "ntk": -0.025,
+    "yarn": 0.0
+  },
+  "elapsed_s": 511.2,
+  "note": "training-free extrapolation: weights are frozen, only RoPE tables change"
+}

@@ -146,6 +146,13 @@ torch-ai-tutor/
 │   ├── docs/corpus-scale-experiment.md  # 2M/8.8M 语料实验的理论与结果
 │   ├── docs/scaling-points.md   # 数据缩放点协议与待跑清单
 │   └── step-18-moe.md
+├── step19/                    # Step 19: Long context (RoPE extension)
+│   ├── rope_ext.py            # raw / PI / NTK / YaRN tables + buffer rebuild
+│   ├── needle.py              # content-needle + position-bucket tasks
+│   ├── train_needle.py        # curriculum fine-tune inside the window
+│   ├── compare_rope.py        # frozen weights, 4 RoPE variants at 512/2048/4096
+│   ├── results/               # rope*.json
+│   └── step-19-long-context.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -288,4 +295,5 @@ For each step, verify:
 | 16 | 9 .py + configs | step-16-evaluation.md, README.md | PPL holdout + 50 tasks | Unified harness: completion-only PPL, BPC, bootstrap CI, mock/OpenAI judge, 13-gram contamination. 59 tests. |
 | 17 | 7 .py files | step-17-inference.md, README.md | Step 12 `sft.pt` | KV cache 2.4e-06 equiv, 4.1x @64 / 9.3x @256 (`ctx320` measurement-only ckpt); GQA 1:0.25:0.125; paged KV 25% saved; continuous batching 1.32x (100% vs 62.5% slots); speculative 1.11x (rollout-distilled draft); FastAPI + bench. 30 tests. |
 | 18 | 7 .py files | step-18-moe.md, README.md, docs/corpus-scale-experiment.md, docs/scaling-points.md | Step 12 corpus + wikitext-103 + local books | 4 experts / top-2, matched activated FFN. Paired curves: MoE better by 0.014 (HF) / 0.035 (books) nats. Scaling sweep 1.1–8.8M tokens: crossover ≈1.98M tokens (4.6 t/p), empirical 2–4.5M; MoE worse at 5 t/p. Fixed an aux-in-eval bug worth 0.06 nats. 38 tests. |
+| 19 | 4 .py files | step-19-long-context.md, README.md | Step 12 `best.pt` + synthetic needle | PI/NTK/YaRN + needle tasks. 2k (+8–9.4pp) and 4k (+26–36pp) training-free; PI costs up to −25pp in-window; 15pp gate met at 8× not 4×. 16 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

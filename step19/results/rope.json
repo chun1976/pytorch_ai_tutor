@@ -1,0 +1,159 @@
+{
+  "checkpoint": "checkpoints/needle_cur512.pt",
+  "trained_len": 512,
+  "target_len": 2048,
+  "factor": 4.0,
+  "n_per_depth": 20,
+  "results": {
+    "raw": {
+      "short": {
+        "length": 512,
+        "per_depth": {
+          "0.1": 1.0,
+          "0.3": 1.0,
+          "0.5": 1.0,
+          "0.7": 1.0,
+          "0.9": 1.0
+        },
+        "macro": 1.0,
+        "n_per_depth": 20
+      },
+      "long": {
+        "length": 2048,
+        "per_depth": {
+          "0.1": 0.85,
+          "0.3": 0.75,
+          "0.5": 0.65,
+          "0.7": 0.9,
+          "0.9": 0.95
+        },
+        "macro": 0.82,
+        "n_per_depth": 20
+      },
+      "ropes": {
+        "patched_layers": 4,
+        "method": "raw",
+        "factor": 4.0,
+        "max_positions": 2048,
+        "trained_len": 512
+      }
+    },
+    "pi": {
+      "short": {
+        "length": 512,
+        "per_depth": {
+          "0.1": 1.0,
+          "0.3": 0.95,
+          "0.5": 0.9,
+          "0.7": 0.95,
+          "0.9": 0.95
+        },
+        "macro": 0.95,
+        "n_per_depth": 20
+      },
+      "long": {
+        "length": 2048,
+        "per_depth": {
+          "0.1": 1.0,
+          "0.3": 0.85,
+          "0.5": 1.0,
+          "0.7": 0.85,
+          "0.9": 0.9
+        },
+        "macro": 0.92,
+        "n_per_depth": 20
+      },
+      "ropes": {
+        "patched_layers": 4,
+        "method": "pi",
+        "factor": 4.0,
+        "max_positions": 2048,
+        "trained_len": 512
+      }
+    },
+    "ntk": {
+      "short": {
+        "length": 512,
+        "per_depth": {
+          "0.1": 1.0,
+          "0.3": 1.0,
+          "0.5": 1.0,
+          "0.7": 1.0,
+          "0.9": 1.0
+        },
+        "macro": 1.0,
+        "n_per_depth": 20
+      },
+      "long": {
+        "length": 2048,
+        "per_depth": {
+          "0.1": 0.95,
+          "0.3": 0.95,
+          "0.5": 0.95,
+          "0.7": 1.0,
+          "0.9": 0.9
+        },
+        "macro": 0.95,
+        "n_per_depth": 20
+      },
+      "ropes": {
+        "patched_layers": 4,
+        "method": "ntk",
+        "factor": 4.0,
+        "max_positions": 2048,
+        "trained_len": 512
+      }
+    },
+    "yarn": {
+      "short": {
+        "length": 512,
+        "per_depth": {
+          "0.1": 1.0,
+          "0.3": 1.0,
+          "0.5": 1.0,
+          "0.7": 1.0,
+          "0.9": 1.0
+        },
+        "macro": 1.0,
+        "n_per_depth": 20
+      },
+      "long": {
+        "length": 2048,
+        "per_depth": {
+          "0.1": 0.85,
+          "0.3": 0.85,
+          "0.5": 0.9,
+          "0.7": 0.85,
+          "0.9": 0.8
+        },
+        "macro": 0.85,
+        "n_per_depth": 20
+      },
+      "ropes": {
+        "patched_layers": 4,
+        "method": "yarn",
+        "factor": 4.0,
+        "max_positions": 2048,
+        "trained_len": 512
+      }
+    }
+  },
+  "baseline_raw_2048": 0.82,
+  "delta_vs_raw": {
+    "raw": 0.0,
+    "pi": 0.1,
+    "ntk": 0.13,
+    "yarn": 0.03
+  },
+  "best_method": "ntk",
+  "best_gain_pp": 13.0,
+  "passes_15pp": false,
+  "short_context_drop": {
+    "raw": 0.0,
+    "pi": -0.05,
+    "ntk": 0.0,
+    "yarn": 0.0
+  },
+  "elapsed_s": 140.0,
+  "note": "training-free extrapolation: weights are frozen, only RoPE tables change"
+}
