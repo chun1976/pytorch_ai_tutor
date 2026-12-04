@@ -46,6 +46,7 @@ torch-ai-tutor/
 ├── step17/                 推理与服务（KV cache / GQA / paged KV / 连续批处理 / 投机解码 + FastAPI）
 ├── step18/                 MoE（top-k 路由 / capacity / 负载均衡 / dense 对照）
 ├── step19/                 长上下文（RoPE PI / NTK / YaRN + needle 测试）
+├── step20/                 多模态（tiny CLIP + 投影层 + 图像描述）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
 ├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–24）
@@ -127,6 +128,9 @@ cd step18 && python train_compare.py
 
 # Step 19: RoPE 长上下文扩展（课程微调 + 四种 RoPE 对比）
 cd step19 && python compare_rope.py --target-len 2048
+
+# Step 20: 多模态（CLIP 检索 + 图像描述）
+cd step20 && python train_clip.py && python train_caption.py
 ```
 
 ### 运行测试

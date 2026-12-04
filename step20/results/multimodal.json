@@ -1,0 +1,79 @@
+{
+  "clip": {
+    "task": "clip",
+    "config": {
+      "device": "cpu",
+      "steps": 600,
+      "batch_size": 128,
+      "lr": 0.001,
+      "max_train": 20000,
+      "max_val": 2000,
+      "seed": 0
+    },
+    "data": {
+      "train": 20000,
+      "val": 2000,
+      "gallery": 30,
+      "vocab": 1114
+    },
+    "loss": {
+      "first_20": 4.9085,
+      "last_20": 2.755
+    },
+    "metrics": {
+      "n": 2000,
+      "digit_accuracy": 0.96,
+      "caption_r1": 0.321,
+      "chance_digit": 0.1,
+      "chance_caption": 0.0333
+    },
+    "elapsed_s": 102.8,
+    "saved": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step20/checkpoints/clip.pt"
+  },
+  "caption": {
+    "task": "caption",
+    "config": {
+      "device": "cpu",
+      "clip": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step20/checkpoints/clip.pt",
+      "steps": 600,
+      "batch_size": 128,
+      "lr": 0.001,
+      "max_train": 20000,
+      "max_val": 500,
+      "seed": 0
+    },
+    "data": {
+      "train": 20000,
+      "val": 500
+    },
+    "loss": {
+      "first_20": 2.0421,
+      "last_20": 0.005
+    },
+    "metrics": {
+      "n": 200,
+      "exact_match": 0.95,
+      "token_accuracy": 0.9978,
+      "samples": [
+        {
+          "image": 7,
+          "reference": "a photo of the digit 7",
+          "generated": "a photo of the digit 7"
+        },
+        {
+          "image": 2,
+          "reference": "a photo of the digit 2",
+          "generated": "a photo of the digit 2"
+        },
+        {
+          "image": 1,
+          "reference": "a photo of the digit 1",
+          "generated": "a photo of the digit 1"
+        }
+      ]
+    },
+    "elapsed_s": 109.5,
+    "saved": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step20/checkpoints/caption.pt",
+    "frozen_image_encoder": true
+  }
+}
