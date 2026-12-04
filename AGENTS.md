@@ -173,6 +173,7 @@ torch-ai-tutor/
 │   ├── eval_rerank.py         # hybrid vs heuristic vs learned (pool vs reorder-only)
 │   ├── rerank_ce.py           # cross-encoder reranker (documented negative)
 │   ├── probe_rerank.py        # controlled promotion probe (rank 6..20 → top-5)
+│   ├── scifact_rerank.py      # public-qrels control experiment (BEIR/SciFact)
 │   ├── qa/qa.jsonl            # 20 answerable + 5 unanswerable
 │   └── step-21-rag.md
 └── action/                    # Practical project: Motion Detection

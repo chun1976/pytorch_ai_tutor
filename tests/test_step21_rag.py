@@ -272,3 +272,25 @@ def test_probe_baseline_promotion_is_zero_by_construction():
     # top_k=1: the injected chunk sits at rank 2, so the baseline cannot hit.
     baseline = probe_evaluate(retriever, None, items, top_k=1)
     assert baseline["promotion_rate"] == 0.0
+
+
+# ---------------------------------------------------------------------------
+# SciFact experiment helpers
+# ---------------------------------------------------------------------------
+from scifact_rerank import features, rank_metrics  # noqa: E402
+
+
+def test_scifact_features_shape_and_coverage():
+    row = features("alpha beta", {"alpha", "beta"}, {"alpha", "beta"}, 100, 3.0,
+                   {"alpha": 1.0, "beta": 1.0})
+    assert len(row) == 8
+    assert row[1] == 1.0 and row[3] == 1.0
+
+
+def test_rank_metrics_basic():
+    qrels = {"q1": {"d1"}, "q2": {"d9"}}
+    rankings = {"q1": ["d0", "d1"], "q2": ["d8", "d7", "d6", "d5", "d4", "d9"]}
+    metrics = rank_metrics(rankings, qrels)
+    assert metrics["recall@5"] == 0.5
+    # MRR uses the full ranking (q2's relevant doc sits at rank 6).
+    assert metrics["mrr"] == pytest.approx((1 / 2 + 1 / 6) / 2, abs=1e-4)

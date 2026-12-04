@@ -1,0 +1,19 @@
+{
+  "dataset": "scifact (BEIR)",
+  "corpus": 5183,
+  "train_queries": 809,
+  "test_queries": 300,
+  "pool": 50,
+  "baseline": {
+    "n": 300,
+    "recall@5": 0.74,
+    "mrr": 0.6381
+  },
+  "rerank": {
+    "n": 300,
+    "recall@5": 0.7433,
+    "mrr": 0.6388
+  },
+  "train_pairs": 5172,
+  "note": "labels are the dataset's human qrels; nothing was annotated here"
+}

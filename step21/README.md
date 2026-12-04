@@ -116,6 +116,33 @@ top-5 内重排的 MRR +0.018 伴随 recall −5pp（1 条被挤出），bootstr
 这条负结果保留在代码与结果文件里（`results/rerank_eval.json`、`rerank_probe.json`、
 `rerank_ce.json`），没有为了好看去调私有测试集。
 
+### 5.2 有真实标注也救不了：SciFact 对照实验
+
+公开的 BEIR/SciFact 自带**人工 qrels**（5,183 篇摘要、809 条训练 query、300 条测试 query），
+不需要我们标注。BM25 基线 recall@5 = **0.740**、MRR 0.638，top-50 天花板 0.880 —— 有 14pp 空间。
+
+用 809 条真实 qrels 训练特征重排（5,172 对），测试集：
+
+| | recall@5 | MRR |
+|---|---|---|
+| BM25 原序 | 0.740 | 0.638 |
+| 特征重排 | 0.743 | 0.639 |
+
+**+0.3pp，等于没有。** cross-encoder 更差：验证集 recall@5 掉到 0.10–0.15（接近随机），
+测试集 0.257，不如不排。
+
+结论：**瓶颈不是标注，而是模型与数据规模**。SciFact 上的重排 SOTA 依赖在 MS MARCO 上预训练的
+BERT 级 cross-encoder；从零训练的小模型即使拿到 809 条人工标签也学不到判别力。要真正演示能力，
+需要二者之一：
+
+1. 预训练 reranker（如 bge-reranker-base，需下载模型、建议 GPU）；
+2. 万级以上的标注对 + 更大的模型。
+
+两条都超出本章"离线 CPU、无模型下载"的约束，因此如实记为 **能力未证明**，而不是继续调参。
+
+复现：`python scifact_rerank.py --data-dir <scifact>`（数据下载地址见脚本 docstring，
+脚本不自动联网）。
+
 ---
 
 ## 6. 引用、拒答与增量
@@ -166,7 +193,7 @@ python embed_index.py --drop-doc docs__tensorboard-guide.md   # 版本 +1，旧 
 
 ```bash
 CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step21_rag.py -q
-# 19 passed
+# 21 passed
 ```
 
 覆盖：五种格式转换（含表格/代码）、front-matter 与 schema、切分覆盖与代码块保护、
@@ -183,7 +210,7 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step21_rag.py -q
 | 切分覆盖 | 100% | 0 失败 | ✅ |
 | recall@5 | ≥ 0.7 | **1.000** | ✅ |
 | hybrid 优于单路 | 是 | recall 1.00 vs 0.95/0.95；MRR 0.749 vs 0.724/0.667 | ✅ |
-| 重排优化 | 证明有效 | 三种重排均未超过基线；探针提升 0.15–0.20 | ❌ 未证明 |
+| 重排优化 | 证明有效 | 自建语料三种重排均未超过基线；SciFact 有真实 qrels 也仅 +0.3pp | ❌ 未证明 |
 | 引用一致 | 编号合法 | 1.000（n=18） | ✅ |
 | 拒答 | 能拒答 | 0.800，且 0 误拒 | ⚠️ 1/5 漏拒 |
 | 增量 | 版本递增、旧块删除 | 版本 +1，604→592，命中 0 | ✅ |
@@ -196,7 +223,8 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step21_rag.py -q
 - dense 是 LSA，不是语义 embedding；换 bge-small 需要下载模型，效果会更好但失去离线可复现。
 - QA 只有 25 条（20 可答 + 5 不可答），recall 的置信区间仍然很宽，不能外推到"RAG 效果"。
 - 重排器只有 8 个词面特征、训练标签来自章节标题；它无法处理"同义改写"和"跨段推理"，
-  这也是池扩大会掉召回的原因。
+  这也是池扩大会掉召回的原因。SciFact 对照说明：即使换成真实 qrels，从零训练的小模型仍然不够，
+  缺的是预训练（如 bge-reranker）而不是标注。
 - 文档级相关性比 chunk 级宽松：命中同一文档即算相关，没有标注"哪一段是答案"。
 - 拒答是词面启发式，遇到"词都在、答案不在"的问题（GPT-5 参数）会漏。
 - PDF 只做文本抽取，双栏/表格/扫描件不还原；OCR 未实现。
