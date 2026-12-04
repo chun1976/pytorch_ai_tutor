@@ -242,3 +242,33 @@ def test_train_reranker_separates_synthetic_pairs():
     model = train_reranker(rows, labels, epochs=200)
     accuracy = float(((model.score(rows) > 0) == (labels > 0)).mean())
     assert accuracy > 0.95
+
+
+# ---------------------------------------------------------------------------
+# Controlled promotion probe
+# ---------------------------------------------------------------------------
+from probe_rerank import build_probe, evaluate as probe_evaluate  # noqa: E402
+
+
+def test_probe_injects_relevant_chunk_at_requested_rank():
+    import random
+    retriever = _stub_retriever()
+    rng = random.Random(0)
+    candidates = build_probe(retriever, "alpha", ["b"], position=1, rng=rng, pool=3)
+    # The stub has 3 chunks; removing the relevant one leaves 2 fillers.
+    assert candidates[1] is not None
+    assert retriever.chunks[candidates[1]]["doc_id"] == "b"
+    assert len(candidates) == 2
+
+
+def test_probe_baseline_promotion_is_zero_by_construction():
+    import random
+    retriever = _stub_retriever()
+    items = []
+    for position in (1, 2):
+        rng = random.Random(position)
+        items.append({"qid": str(position), "question": "alpha", "expected_docs": ["b"],
+                      "candidates": build_probe(retriever, "alpha", ["b"], position, rng, pool=3)})
+    # top_k=1: the injected chunk sits at rank 2, so the baseline cannot hit.
+    baseline = probe_evaluate(retriever, None, items, top_k=1)
+    assert baseline["promotion_rate"] == 0.0

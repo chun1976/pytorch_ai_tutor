@@ -171,6 +171,8 @@ torch-ai-tutor/
 │   ├── eval_rag.py            # recall@5 / MRR / nDCG / citation / incremental
 │   ├── rerank.py              # learned feature reranker (synthetic section labels)
 │   ├── eval_rerank.py         # hybrid vs heuristic vs learned (pool vs reorder-only)
+│   ├── rerank_ce.py           # cross-encoder reranker (documented negative)
+│   ├── probe_rerank.py        # controlled promotion probe (rank 6..20 → top-5)
 │   ├── qa/qa.jsonl            # 20 answerable + 5 unanswerable
 │   └── step-21-rag.md
 └── action/                    # Practical project: Motion Detection
@@ -317,5 +319,5 @@ For each step, verify:
 | 18 | 7 .py files | step-18-moe.md, README.md, docs/corpus-scale-experiment.md, docs/scaling-points.md | Step 12 corpus + wikitext-103 + local books | 4 experts / top-2, matched activated FFN. Paired curves: MoE better by 0.014 (HF) / 0.035 (books) nats. Scaling sweep 1.1–8.8M tokens: crossover ≈1.98M tokens (4.6 t/p), empirical 2–4.5M; MoE worse at 5 t/p. Fixed an aux-in-eval bug worth 0.06 nats. 38 tests. |
 | 19 | 4 .py files | step-19-long-context.md, README.md | Step 12 `best.pt` + synthetic needle | PI/NTK/YaRN + needle tasks. 2k (+8–9.4pp) and 4k (+26–36pp) training-free; PI costs up to −25pp in-window; 15pp gate met at 8× not 4×. 16 tests. |
 | 20 | 4 .py files | step-20-multimodal.md, README.md | MNIST + template captions | Tiny CLIP: digit acc 0.960 (chance 0.10), caption R@1 0.321 (chance 0.033, ceiling ~1/3); frozen-vision caption: loss 2.04→0.005, exact-match 0.950. 11 tests. |
-| 21 | 9 .py files | step-21-rag.md, README.md, qa/qa.jsonl | 39 repo docs + 5 format fixtures | 5 formats, 604 chunks, coverage 0 failures; recall@5 0.85 (hybrid), MRR 0.662; learned rerank helps only as top-5 reorder (MRR 0.692, CI touches 0), pool expansion hurts; citation 1.0; abstention 0.8/0 false; incremental 604→592. 17 tests. |
+| 21 | 11 .py files | step-21-rag.md, README.md, qa/qa.jsonl | 39 repo docs + 5 format fixtures | 5 formats, 625 chunks, coverage 0; recall@5 1.00, MRR 0.749; **rerank capability not demonstrated**: probe promotion 0.15 (features) / 0.20 (cross-encoder), pool expansion loses recall, reorder +0.018 MRR with CI crossing 0; citation 1.0; abstention 0.8/0.1; incremental. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

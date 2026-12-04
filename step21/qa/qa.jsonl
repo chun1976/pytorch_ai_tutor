@@ -1,7 +1,7 @@
 {"qid": "q01", "question": "DPO 的 beta 温度系数如何影响训练？", "expected_docs": ["step13__"], "answerable": true}
-{"qid": "q02", "question": "RRF 融合的公式是什么？", "expected_docs": ["samples__sample"], "answerable": true}
+{"qid": "q02", "question": "What is the RRF fusion formula?", "expected_docs": ["samples__sample"], "answerable": true}
 {"qid": "q03", "question": "BM25 里的 k1 和 b 分别控制什么？", "expected_docs": ["samples__sample"], "answerable": true}
-{"qid": "q04", "question": "MMR 如何平衡相关性与多样性？", "expected_docs": ["samples__sample"], "answerable": true}
+{"qid": "q04", "question": "How does MMR balance relevance and diversity?", "expected_docs": ["samples__sample"], "answerable": true}
 {"qid": "q05", "question": "KV cache 的显存怎么按 token 计算？", "expected_docs": ["step17__"], "answerable": true}
 {"qid": "q06", "question": "continuous batching 为什么能提高吞吐？", "expected_docs": ["step17__"], "answerable": true}
 {"qid": "q07", "question": "投机解码的接受率由什么决定？", "expected_docs": ["step17__"], "answerable": true}
@@ -22,4 +22,4 @@
 {"qid": "q22", "question": "aux loss 在均匀路由时的取值是多少？", "expected_docs": ["step18__"], "answerable": true}
 {"qid": "q23", "question": "YaRN 的注意力温度怎么随缩放因子变化？", "expected_docs": ["step19__"], "answerable": true}
 {"qid": "q24", "question": "CLIP 的对称 InfoNCE 损失怎么定义？", "expected_docs": ["step20__"], "answerable": true}
-{"qid": "q25", "question": "span 级切分怎么保证字符覆盖？", "expected_docs": ["step21__"], "answerable": true}
+{"qid": "q25", "question": "NTK-aware 缩放如何修改 RoPE 的底数？", "expected_docs": ["step19__"], "answerable": true}

@@ -1,13 +1,13 @@
 {
   "index": {
-    "version": 4,
-    "created_at": "2026-12-04T16:29:10",
+    "version": 7,
+    "created_at": "2026-12-04T17:51:44",
     "chunks": 604,
     "documents": 39,
     "dim": 256,
     "hash_dim": 4096,
     "dropped_doc": null,
-    "cache_hits": 320,
+    "cache_hits": 604,
     "action": "build"
   },
   "qa": {
@@ -19,47 +19,47 @@
       "mode": "bm25",
       "rerank": false,
       "n": 20,
-      "recall_at_k": 0.8,
-      "mrr": 0.63,
-      "ndcg_at_k": 0.6711,
-      "latency_ms_mean": 8.0
+      "recall_at_k": 0.95,
+      "mrr": 0.7242,
+      "ndcg_at_k": 0.7799,
+      "latency_ms_mean": 3.13
     },
     {
       "mode": "dense",
       "rerank": false,
       "n": 20,
-      "recall_at_k": 0.85,
-      "mrr": 0.6167,
-      "ndcg_at_k": 0.6758,
-      "latency_ms_mean": 6.85
+      "recall_at_k": 0.95,
+      "mrr": 0.6667,
+      "ndcg_at_k": 0.7389,
+      "latency_ms_mean": 3.37
     },
     {
       "mode": "hybrid",
       "rerank": false,
       "n": 20,
-      "recall_at_k": 0.85,
-      "mrr": 0.6617,
-      "ndcg_at_k": 0.7083,
-      "latency_ms_mean": 8.23
+      "recall_at_k": 1.0,
+      "mrr": 0.7492,
+      "ndcg_at_k": 0.8114,
+      "latency_ms_mean": 4.34
     },
     {
       "mode": "hybrid",
       "rerank": true,
       "n": 20,
-      "recall_at_k": 0.7,
-      "mrr": 0.66,
-      "ndcg_at_k": 0.6693,
-      "latency_ms_mean": 8.87
+      "recall_at_k": 0.85,
+      "mrr": 0.7392,
+      "ndcg_at_k": 0.7659,
+      "latency_ms_mean": 3.15
     }
   ],
   "abstention": {
     "n_unanswerable": 5,
     "refusal_rate": 0.8,
     "n_answerable": 20,
-    "false_refusal_rate": 0.0
+    "false_refusal_rate": 0.1
   },
   "citations": {
-    "n": 20,
+    "n": 18,
     "citation_valid_rate": 1.0
   },
   "incremental": {

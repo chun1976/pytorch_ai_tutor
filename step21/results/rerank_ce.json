@@ -1,0 +1,7 @@
+{
+  "promotion_at_5": 0.2,
+  "reorder_mrr": 0.725,
+  "pairs": 2855,
+  "epochs": 1,
+  "note": "cross-encoder trained on synthetic body-sentence queries"
+}

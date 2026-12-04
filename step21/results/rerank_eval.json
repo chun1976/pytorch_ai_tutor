@@ -5,15 +5,15 @@
   "configs": [
     {
       "name": "hybrid",
-      "recall_at_5": 0.85,
-      "mrr": 0.6617,
-      "ndcg_at_5": 0.7083,
-      "latency_ms_mean": 5.52,
+      "recall_at_5": 1.0,
+      "mrr": 0.7492,
+      "ndcg_at_5": 0.8114,
+      "latency_ms_mean": 2.88,
       "ranks": {
         "q01": 5,
-        "q02": null,
+        "q02": 2,
         "q03": 3,
-        "q04": null,
+        "q04": 1,
         "q05": 1,
         "q06": 1,
         "q07": 1,
@@ -29,20 +29,20 @@
         "q22": 1,
         "q23": 1,
         "q24": 1,
-        "q25": null
+        "q25": 4
       }
     },
     {
       "name": "heuristic",
-      "recall_at_5": 0.7,
-      "mrr": 0.66,
-      "ndcg_at_5": 0.6693,
-      "latency_ms_mean": 7.31,
+      "recall_at_5": 0.85,
+      "mrr": 0.7392,
+      "ndcg_at_5": 0.7659,
+      "latency_ms_mean": 3.17,
       "ranks": {
         "q01": null,
-        "q02": null,
+        "q02": 3,
         "q03": null,
-        "q04": null,
+        "q04": 1,
         "q05": 1,
         "q06": 1,
         "q07": 1,
@@ -58,20 +58,20 @@
         "q22": 1,
         "q23": 1,
         "q24": 1,
-        "q25": null
+        "q25": 4
       }
     },
     {
       "name": "learned_pool20",
-      "recall_at_5": 0.75,
-      "mrr": 0.6125,
-      "ndcg_at_5": 0.6477,
-      "latency_ms_mean": 20.68,
+      "recall_at_5": 0.9,
+      "mrr": 0.6975,
+      "ndcg_at_5": 0.7486,
+      "latency_ms_mean": 6.56,
       "ranks": {
         "q01": 4,
-        "q02": null,
+        "q02": 2,
         "q03": null,
-        "q04": null,
+        "q04": 1,
         "q05": 1,
         "q06": 1,
         "q07": 1,
@@ -87,20 +87,20 @@
         "q22": 1,
         "q23": 1,
         "q24": 1,
-        "q25": null
+        "q25": 5
       }
     },
     {
       "name": "learned_pool10",
-      "recall_at_5": 0.8,
-      "mrr": 0.5975,
-      "ndcg_at_5": 0.6486,
-      "latency_ms_mean": 37.02,
+      "recall_at_5": 0.95,
+      "mrr": 0.685,
+      "ndcg_at_5": 0.7517,
+      "latency_ms_mean": 5.74,
       "ranks": {
         "q01": 4,
-        "q02": null,
+        "q02": 2,
         "q03": 5,
-        "q04": null,
+        "q04": 1,
         "q05": 1,
         "q06": 2,
         "q07": 1,
@@ -116,20 +116,20 @@
         "q22": 1,
         "q23": 1,
         "q24": 1,
-        "q25": null
+        "q25": 4
       }
     },
     {
       "name": "learned_reorder5",
-      "recall_at_5": 0.85,
-      "mrr": 0.6917,
-      "ndcg_at_5": 0.7312,
-      "latency_ms_mean": 22.05,
+      "recall_at_5": 0.95,
+      "mrr": 0.7667,
+      "ndcg_at_5": 0.8127,
+      "latency_ms_mean": 5.58,
       "ranks": {
         "q01": 4,
-        "q02": null,
+        "q02": 2,
         "q03": 3,
-        "q04": null,
+        "q04": 1,
         "q05": 1,
         "q06": 1,
         "q07": 1,
@@ -158,6 +158,15 @@
       "learned_pool20": 4,
       "learned_pool10": 4,
       "learned_reorder5": 4
+    },
+    {
+      "qid": "q02",
+      "question": "What is the RRF fusion formula?",
+      "hybrid": 2,
+      "heuristic": 3,
+      "learned_pool20": 2,
+      "learned_pool10": 2,
+      "learned_reorder5": 2
     },
     {
       "qid": "q03",
@@ -212,16 +221,25 @@
       "learned_pool20": 2,
       "learned_pool10": 2,
       "learned_reorder5": 1
+    },
+    {
+      "qid": "q25",
+      "question": "NTK-aware 缩放如何修改 RoPE 的底数？",
+      "hybrid": 4,
+      "heuristic": 4,
+      "learned_pool20": 5,
+      "learned_pool10": 4,
+      "learned_reorder5": null
     }
   ],
   "reorder_vs_hybrid": {
-    "mrr_delta_mean": 0.03,
+    "mrr_delta_mean": 0.0175,
     "better": 3,
-    "worse": 0,
-    "same": 17,
+    "worse": 1,
+    "same": 16,
     "bootstrap_95ci": [
-      0.0,
-      0.0825
+      -0.03,
+      0.08
     ]
   },
   "qa": {
