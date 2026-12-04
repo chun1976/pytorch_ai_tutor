@@ -172,3 +172,73 @@ def test_incremental_drop_and_version(tmp_path):
     assert second["chunks"] == 1
     retriever = Retriever(index)
     assert all(result["doc_id"] != "a" for result in retriever.search("alpha", "bm25", 5))
+
+
+# ---------------------------------------------------------------------------
+# Learned reranker
+# ---------------------------------------------------------------------------
+from bm25 import tokenize as _tokenize  # noqa: E402
+from rerank import (  # noqa: E402
+    FEATURES,
+    RerankModel,
+    candidate_pool,
+    features_for,
+    rerank,
+    train_reranker,
+)
+
+
+def _stub_retriever():
+    retriever = Retriever.__new__(Retriever)
+    retriever.chunks = [
+        {"chunk_id": "a::1", "doc_id": "a", "title": "Alpha", "section": "Alpha",
+         "chars": 40, "text": "alpha beta gamma"},
+        {"chunk_id": "b::1", "doc_id": "b", "title": "Beta", "section": "Beta",
+         "chars": 40, "text": "delta epsilon zeta"},
+        {"chunk_id": "c::1", "doc_id": "c", "title": "Gamma", "section": "Gamma",
+         "chars": 40, "text": "alpha delta"},
+    ]
+    retriever.tokens = [_tokenize(c["text"]) for c in retriever.chunks]
+    retriever.bm25 = BM25().fit(retriever.tokens)
+    retriever.bm25_scores = lambda q: __import__("numpy").array(
+        [retriever.bm25.score(_tokenize(q), i) for i in range(len(retriever.chunks))])
+    retriever.dense_scores = lambda q: __import__("numpy").array([0.5, 0.2, 0.4])
+    return retriever
+
+
+def test_features_have_expected_shape_and_ranges():
+    retriever = _stub_retriever()
+    bm25 = retriever.bm25_scores("alpha")
+    dense = retriever.dense_scores("alpha")
+    row = features_for(retriever, "alpha", 0, bm25, dense, retriever.bm25.idf)
+    assert len(row) == len(FEATURES)
+    assert 0.0 <= row[2] <= 1.0 and 0.0 <= row[3] <= 1.0 and 0.0 <= row[4] <= 1.0
+
+
+def test_candidate_pool_is_unique_and_bounded():
+    retriever = _stub_retriever()
+    pool = candidate_pool(retriever, "alpha", size=2)
+    assert len(pool) == len(set(pool)) == 2
+
+
+def test_reorder_only_preserves_membership():
+    retriever = _stub_retriever()
+    candidates = candidate_pool(retriever, "alpha", size=3)
+    model = RerankModel(__import__("numpy").zeros(len(FEATURES)),
+                        __import__("numpy").ones(len(FEATURES)),
+                        __import__("numpy").ones(len(FEATURES)), 0.0)
+    results = rerank(retriever, "alpha", model, pool=3, top_k=3)
+    assert {item["chunk_id"] for item in results} == {
+        retriever.chunks[i]["chunk_id"] for i in candidates}
+
+
+def test_train_reranker_separates_synthetic_pairs():
+    import numpy as np
+    rng = np.random.default_rng(0)
+    positives = rng.normal(1.0, 0.2, size=(30, len(FEATURES)))
+    negatives = rng.normal(-1.0, 0.2, size=(30, len(FEATURES)))
+    rows = np.vstack([positives, negatives]).astype("float32")
+    labels = np.array([1.0] * 30 + [0.0] * 30, dtype="float32")
+    model = train_reranker(rows, labels, epochs=200)
+    accuracy = float(((model.score(rows) > 0) == (labels > 0)).mean())
+    assert accuracy > 0.95

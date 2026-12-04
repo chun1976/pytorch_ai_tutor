@@ -11,55 +11,55 @@
     "action": "build"
   },
   "qa": {
-    "total": 15,
-    "answerable": 10
+    "total": 25,
+    "answerable": 20
   },
   "retrieval": [
     {
       "mode": "bm25",
       "rerank": false,
-      "n": 10,
-      "recall_at_k": 0.7,
-      "mrr": 0.49,
-      "ndcg_at_k": 0.5405,
-      "latency_ms_mean": 8.67
+      "n": 20,
+      "recall_at_k": 0.8,
+      "mrr": 0.63,
+      "ndcg_at_k": 0.6711,
+      "latency_ms_mean": 8.0
     },
     {
       "mode": "dense",
       "rerank": false,
-      "n": 10,
-      "recall_at_k": 0.8,
-      "mrr": 0.4833,
-      "ndcg_at_k": 0.5623,
-      "latency_ms_mean": 16.69
+      "n": 20,
+      "recall_at_k": 0.85,
+      "mrr": 0.6167,
+      "ndcg_at_k": 0.6758,
+      "latency_ms_mean": 6.85
     },
     {
       "mode": "hybrid",
       "rerank": false,
-      "n": 10,
-      "recall_at_k": 0.8,
-      "mrr": 0.5733,
-      "ndcg_at_k": 0.6274,
-      "latency_ms_mean": 11.98
+      "n": 20,
+      "recall_at_k": 0.85,
+      "mrr": 0.6617,
+      "ndcg_at_k": 0.7083,
+      "latency_ms_mean": 8.23
     },
     {
       "mode": "hybrid",
       "rerank": true,
-      "n": 10,
-      "recall_at_k": 0.5,
-      "mrr": 0.5,
-      "ndcg_at_k": 0.5,
-      "latency_ms_mean": 18.34
+      "n": 20,
+      "recall_at_k": 0.7,
+      "mrr": 0.66,
+      "ndcg_at_k": 0.6693,
+      "latency_ms_mean": 8.87
     }
   ],
   "abstention": {
     "n_unanswerable": 5,
     "refusal_rate": 0.8,
-    "n_answerable": 10,
+    "n_answerable": 20,
     "false_refusal_rate": 0.0
   },
   "citations": {
-    "n": 10,
+    "n": 20,
     "citation_valid_rate": 1.0
   },
   "incremental": {

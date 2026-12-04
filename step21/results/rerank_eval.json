@@ -1,0 +1,230 @@
+{
+  "training": {
+    "note": "synthetic section-heading pairs; see data/rerank_model.json"
+  },
+  "configs": [
+    {
+      "name": "hybrid",
+      "recall_at_5": 0.85,
+      "mrr": 0.6617,
+      "ndcg_at_5": 0.7083,
+      "latency_ms_mean": 5.52,
+      "ranks": {
+        "q01": 5,
+        "q02": null,
+        "q03": 3,
+        "q04": null,
+        "q05": 1,
+        "q06": 1,
+        "q07": 1,
+        "q08": 5,
+        "q09": 1,
+        "q10": 1,
+        "q16": 1,
+        "q17": 2,
+        "q18": 2,
+        "q19": 1,
+        "q20": 2,
+        "q21": 1,
+        "q22": 1,
+        "q23": 1,
+        "q24": 1,
+        "q25": null
+      }
+    },
+    {
+      "name": "heuristic",
+      "recall_at_5": 0.7,
+      "mrr": 0.66,
+      "ndcg_at_5": 0.6693,
+      "latency_ms_mean": 7.31,
+      "ranks": {
+        "q01": null,
+        "q02": null,
+        "q03": null,
+        "q04": null,
+        "q05": 1,
+        "q06": 1,
+        "q07": 1,
+        "q08": null,
+        "q09": 1,
+        "q10": 1,
+        "q16": 1,
+        "q17": 1,
+        "q18": 1,
+        "q19": 1,
+        "q20": 5,
+        "q21": 1,
+        "q22": 1,
+        "q23": 1,
+        "q24": 1,
+        "q25": null
+      }
+    },
+    {
+      "name": "learned_pool20",
+      "recall_at_5": 0.75,
+      "mrr": 0.6125,
+      "ndcg_at_5": 0.6477,
+      "latency_ms_mean": 20.68,
+      "ranks": {
+        "q01": 4,
+        "q02": null,
+        "q03": null,
+        "q04": null,
+        "q05": 1,
+        "q06": 1,
+        "q07": 1,
+        "q08": null,
+        "q09": 1,
+        "q10": 2,
+        "q16": 1,
+        "q17": 2,
+        "q18": 2,
+        "q19": 1,
+        "q20": 2,
+        "q21": 1,
+        "q22": 1,
+        "q23": 1,
+        "q24": 1,
+        "q25": null
+      }
+    },
+    {
+      "name": "learned_pool10",
+      "recall_at_5": 0.8,
+      "mrr": 0.5975,
+      "ndcg_at_5": 0.6486,
+      "latency_ms_mean": 37.02,
+      "ranks": {
+        "q01": 4,
+        "q02": null,
+        "q03": 5,
+        "q04": null,
+        "q05": 1,
+        "q06": 2,
+        "q07": 1,
+        "q08": null,
+        "q09": 1,
+        "q10": 2,
+        "q16": 1,
+        "q17": 2,
+        "q18": 2,
+        "q19": 1,
+        "q20": 2,
+        "q21": 1,
+        "q22": 1,
+        "q23": 1,
+        "q24": 1,
+        "q25": null
+      }
+    },
+    {
+      "name": "learned_reorder5",
+      "recall_at_5": 0.85,
+      "mrr": 0.6917,
+      "ndcg_at_5": 0.7312,
+      "latency_ms_mean": 22.05,
+      "ranks": {
+        "q01": 4,
+        "q02": null,
+        "q03": 3,
+        "q04": null,
+        "q05": 1,
+        "q06": 1,
+        "q07": 1,
+        "q08": 4,
+        "q09": 1,
+        "q10": 1,
+        "q16": 1,
+        "q17": 2,
+        "q18": 2,
+        "q19": 1,
+        "q20": 1,
+        "q21": 1,
+        "q22": 1,
+        "q23": 1,
+        "q24": 1,
+        "q25": null
+      }
+    }
+  ],
+  "rank_changes": [
+    {
+      "qid": "q01",
+      "question": "DPO 的 beta 温度系数如何影响训练？",
+      "hybrid": 5,
+      "heuristic": null,
+      "learned_pool20": 4,
+      "learned_pool10": 4,
+      "learned_reorder5": 4
+    },
+    {
+      "qid": "q03",
+      "question": "BM25 里的 k1 和 b 分别控制什么？",
+      "hybrid": 3,
+      "heuristic": null,
+      "learned_pool20": null,
+      "learned_pool10": 5,
+      "learned_reorder5": 3
+    },
+    {
+      "qid": "q08",
+      "question": "PTQ 和 QAT 的区别是什么？",
+      "hybrid": 5,
+      "heuristic": null,
+      "learned_pool20": null,
+      "learned_pool10": null,
+      "learned_reorder5": 4
+    },
+    {
+      "qid": "q10",
+      "question": "MoE 的 capacity factor 控制什么？",
+      "hybrid": 1,
+      "heuristic": 1,
+      "learned_pool20": 2,
+      "learned_pool10": 2,
+      "learned_reorder5": 1
+    },
+    {
+      "qid": "q17",
+      "question": "Bradley-Terry 奖励模型的损失怎么写？",
+      "hybrid": 2,
+      "heuristic": 1,
+      "learned_pool20": 2,
+      "learned_pool10": 2,
+      "learned_reorder5": 2
+    },
+    {
+      "qid": "q18",
+      "question": "GAE 是怎么平衡偏差和方差的？",
+      "hybrid": 2,
+      "heuristic": 1,
+      "learned_pool20": 2,
+      "learned_pool10": 2,
+      "learned_reorder5": 2
+    },
+    {
+      "qid": "q20",
+      "question": "bootstrap 置信区间在评估里怎么用？",
+      "hybrid": 2,
+      "heuristic": 5,
+      "learned_pool20": 2,
+      "learned_pool10": 2,
+      "learned_reorder5": 1
+    }
+  ],
+  "reorder_vs_hybrid": {
+    "mrr_delta_mean": 0.03,
+    "better": 3,
+    "worse": 0,
+    "same": 17,
+    "bootstrap_95ci": [
+      0.0,
+      0.0825
+    ]
+  },
+  "qa": {
+    "n": 20
+  }
+}

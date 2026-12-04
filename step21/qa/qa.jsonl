@@ -13,3 +13,13 @@
 {"qid": "q13", "question": "如何用 Rust 从零写一个操作系统内核？", "expected_docs": [], "answerable": false}
 {"qid": "q14", "question": "GPT-5 的参数数量是多少？", "expected_docs": [], "answerable": false}
 {"qid": "q15", "question": "2027 年诺贝尔文学奖得主是谁？", "expected_docs": [], "answerable": false}
+{"qid": "q16", "question": "RMSNorm 相比 LayerNorm 省掉了什么？", "expected_docs": ["step12__"], "answerable": true}
+{"qid": "q17", "question": "Bradley-Terry 奖励模型的损失怎么写？", "expected_docs": ["step13__"], "answerable": true}
+{"qid": "q18", "question": "GAE 是怎么平衡偏差和方差的？", "expected_docs": ["step14__"], "answerable": true}
+{"qid": "q19", "question": "NF4 的量化分位点怎么构造？", "expected_docs": ["step15__"], "answerable": true}
+{"qid": "q20", "question": "bootstrap 置信区间在评估里怎么用？", "expected_docs": ["step16__"], "answerable": true}
+{"qid": "q21", "question": "paged KV 的 block table 怎么映射逻辑位置？", "expected_docs": ["step17__"], "answerable": true}
+{"qid": "q22", "question": "aux loss 在均匀路由时的取值是多少？", "expected_docs": ["step18__"], "answerable": true}
+{"qid": "q23", "question": "YaRN 的注意力温度怎么随缩放因子变化？", "expected_docs": ["step19__"], "answerable": true}
+{"qid": "q24", "question": "CLIP 的对称 InfoNCE 损失怎么定义？", "expected_docs": ["step20__"], "answerable": true}
+{"qid": "q25", "question": "span 级切分怎么保证字符覆盖？", "expected_docs": ["step21__"], "answerable": true}
