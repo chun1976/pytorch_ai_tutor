@@ -144,6 +144,7 @@ _SKIP_PARTS = {"node_modules", ".git", "__pycache__", ".env"}
 
 def collect_inputs(inputs: list[Path], exclude: Path | None = None) -> list[tuple[Path, Path]]:
     """Return (file, root) pairs; ``root`` is used to derive stable doc ids."""
+    exclude_resolved = exclude.resolve() if exclude else None
     pairs: list[tuple[Path, Path]] = []
     for item in inputs:
         if item.is_file():
@@ -155,7 +156,8 @@ def collect_inputs(inputs: list[Path], exclude: Path | None = None) -> list[tupl
                 continue
             if any(part in _SKIP_PARTS for part in path.parts):
                 continue
-            if exclude is not None and exclude in path.parents:
+            if exclude_resolved is not None and exclude_resolved in [
+                    parent.resolve() for parent in path.parents]:
                 continue
             pairs.append((path, item))
     return pairs
