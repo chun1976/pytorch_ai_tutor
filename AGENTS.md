@@ -160,6 +160,17 @@ torch-ai-tutor/
 │   ├── train_caption.py       # frozen vision encoder + caption decoder
 │   ├── results/multimodal.json
 │   └── step-20-multimodal.md
+├── step21/                    # Step 21: RAG engineering
+│   ├── prepare_docs.py        # md/html/docx/pptx/pdf → Markdown
+│   ├── tag_docs.py            # front-matter + tag rules + schema
+│   ├── chunk_docs.py          # span chunking + code protection + coverage
+│   ├── bm25.py                # BM25 with CJK bigrams
+│   ├── embed_index.py         # hashed TF-IDF → SVD, cache, versioned index
+│   ├── retriever.py           # bm25 / dense / hybrid(RRF) / MMR
+│   ├── rag_pipeline.py        # numbered evidence, citations, abstention
+│   ├── eval_rag.py            # recall@5 / MRR / nDCG / citation / incremental
+│   ├── qa/qa.jsonl            # 10 answerable + 5 unanswerable
+│   └── step-21-rag.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -304,4 +315,5 @@ For each step, verify:
 | 18 | 7 .py files | step-18-moe.md, README.md, docs/corpus-scale-experiment.md, docs/scaling-points.md | Step 12 corpus + wikitext-103 + local books | 4 experts / top-2, matched activated FFN. Paired curves: MoE better by 0.014 (HF) / 0.035 (books) nats. Scaling sweep 1.1–8.8M tokens: crossover ≈1.98M tokens (4.6 t/p), empirical 2–4.5M; MoE worse at 5 t/p. Fixed an aux-in-eval bug worth 0.06 nats. 38 tests. |
 | 19 | 4 .py files | step-19-long-context.md, README.md | Step 12 `best.pt` + synthetic needle | PI/NTK/YaRN + needle tasks. 2k (+8–9.4pp) and 4k (+26–36pp) training-free; PI costs up to −25pp in-window; 15pp gate met at 8× not 4×. 16 tests. |
 | 20 | 4 .py files | step-20-multimodal.md, README.md | MNIST + template captions | Tiny CLIP: digit acc 0.960 (chance 0.10), caption R@1 0.321 (chance 0.033, ceiling ~1/3); frozen-vision caption: loss 2.04→0.005, exact-match 0.950. 11 tests. |
+| 21 | 8 .py files | step-21-rag.md, README.md, qa/qa.jsonl | 39 repo docs + 5 format fixtures | 5 formats, 604 chunks, coverage 0 failures; recall@5 0.80 (hybrid), MRR 0.573 vs 0.483 dense; citation 1.0; abstention 0.8 with 0 false refusals; heuristic rerank is a negative result; incremental 604→592 with version bump. 13 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

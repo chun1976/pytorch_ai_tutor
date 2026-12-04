@@ -1,0 +1,40 @@
+# Step 21 RAG pipeline — all paths are relative to step21/
+paths:
+  corpus_dirs:            # markdown sources taken from the repo
+    - ../docs
+    - ../step10
+    - ../step13
+    - ../step16
+    - ../step17
+  samples: data/samples   # html/docx/pptx/pdf conversion fixtures
+  docs_md: data/docs_md
+  tagged: data/docs_tagged.jsonl
+  chunks: data/chunks.jsonl
+  index: data/index
+  qa: data/qa.jsonl
+  results: results
+
+chunk:
+  max_chars: 480
+  overlap_chars: 64
+  protect_code: true
+  protect_tables: true
+
+embed:
+  dim: 256
+  hash_dim: 4096
+  min_df: 2
+  cache: data/cache/embed_cache.json
+
+retrieve:
+  top_k: 5
+  bm25_k: 20
+  dense_k: 20
+  rrf_k: 60
+  mmr_lambda: 0.7
+  rerank: true
+  abstain_threshold: 0.15
+
+answer:
+  max_evidence_chars: 4000
+  max_citations: 5

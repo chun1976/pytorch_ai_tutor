@@ -47,6 +47,7 @@ torch-ai-tutor/
 ├── step18/                 MoE（top-k 路由 / capacity / 负载均衡 / dense 对照）
 ├── step19/                 长上下文（RoPE PI / NTK / YaRN + needle 测试）
 ├── step20/                 多模态（tiny CLIP + 投影层 + 图像描述）
+├── step21/                 RAG（转换 / 切分 / BM25+dense / 引用 / 拒答 / 评测）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
 ├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–24）
@@ -131,6 +132,9 @@ cd step19 && python compare_rope.py --target-len 2048
 
 # Step 20: 多模态（CLIP 检索 + 图像描述）
 cd step20 && python train_clip.py && python train_caption.py
+
+# Step 21: RAG 全链路（转换→切分→索引→检索→回答→评测）
+cd step21 && python prepare_docs.py --input ../docs ../step17 --out data/docs_md
 ```
 
 ### 运行测试

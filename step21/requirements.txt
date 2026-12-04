@@ -1,0 +1,13 @@
+# Step 21 dependencies
+numpy
+pyyaml
+
+# Document conversion
+pypdf
+python-docx
+python-pptx
+markdownify
+beautifulsoup4
+
+# Sample fixtures (PDF generation only)
+fpdf2
