@@ -1,38 +1,84 @@
+# ===========================================================================
+# Python
+# ===========================================================================
 .env/
-.marscode/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# ===========================================================================
+# Node (used by some agent tooling)
+# ===========================================================================
+node_modules/
+
+# ===========================================================================
+# Editors / OS metadata
+# ===========================================================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# ===========================================================================
+# Agent / tool workspaces (OpenCode, Orca, etc.)
+# ===========================================================================
 .opencode/
+.marscode/
 .nanobot/
 .sisyphus/
-.pytest_cache/
-.check*/
 .locks/
-node_moudles/
-tmp/
-__pycache__/
-raw/
+.check*/
 
-blobs/
-events.*
-refs/
-snapshots/
-thoughts/
+# Orca-style git state, kept at the repo root
+/blobs/
+/refs/
+/snapshots/
+/events.*
+/thoughts/
+/raw/
 
-*/data/
+# ===========================================================================
+# Datasets
+# Each step downloads or generates its own data; only small fixtures are
+# tracked (see negations below).
+# ===========================================================================
+data/
 !step11/data/
 !step11/data/alpaca_style.jsonl
-*/*.pt
-*/*.pth
-*/*.ckpt
-*/checkpoints/
 
-/checkpoints/
+# ===========================================================================
+# Model checkpoints & weights
+# Never commit large binaries; regenerate them by running the step.
+# ===========================================================================
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
 
-# Step16 runtime caches
-step16/results/judge_cache.jsonl
-step16/results/judge_raw.jsonl
-
-/data/
-
-# Root-level runtime artifacts (local sandbox mounts, training logs)
+# ===========================================================================
+# Training / evaluation outputs
+# ===========================================================================
+runs/
+logs/
+*.log
+tmp/
 /mnt/
-/logs/
+
+# Step 16 judge caches (regenerable API responses)
+step16/results/judge_*.jsonl
+
+# Generated doc exports at the repo root
+/*.pdf
