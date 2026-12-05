@@ -12,6 +12,7 @@ dist/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+.cache/
 .coverage
 .coverage.*
 htmlcov/
@@ -54,6 +55,8 @@ Thumbs.db
 # tracked (see negations below).
 # ===========================================================================
 data/
+datasets/
+corpus/
 !step11/data/
 !step11/data/alpaca_style.jsonl
 
@@ -72,6 +75,7 @@ checkpoints/
 # Training / evaluation outputs
 # ===========================================================================
 runs/
+outputs/
 logs/
 *.log
 tmp/
