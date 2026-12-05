@@ -205,3 +205,36 @@ _Avoid_: 兜底、unknown
 **增量索引**：
 按 doc_id 删除旧块后重建，版本号递增并保留版本日志；用于文档更新后的可回滚索引。
 _Avoid_: 重建索引、全量刷新
+
+---
+
+## Step 22 Agent
+
+**ReAct 循环**：
+策略输出 `thought + tool/args` 或 `final`，循环执行工具并把 observation 写回历史；
+停止条件是 `final`、步数上限、连续错误三者之一。
+_Avoid_: Agent 框架、工具调用链
+
+**工具 schema**：
+工具名、参数名与必填项的唯一声明；循环据此做参数校验，不信任模型输出。
+_Avoid_: 函数签名、tool 描述
+
+**MemorySession**：
+记忆操作的归属 + 生命周期作用域（tenant/agent/status），**不包含**对话内容。
+_Avoid_: 会话、记忆会话
+
+**usage_hint**：
+记忆上下文返回的固定说明串，不参与排序、不按 section 变化。
+_Avoid_: 提示词、usage
+
+**support（证据计数）**：
+同一条记忆被写入的次数；去重只保留一行，但 support 递增，用于知识晋升的门槛。
+_Avoid_: 频次、重复数
+
+**supersede margin**：
+新事实取代旧事实所需的最小置信度差（默认 0.1）；不够就记为冲突拒绝，保留旧事实。
+_Avoid_: 覆盖阈值、冲突阈值
+
+**同意门（consent gate）**：
+伴生 Agent 可以主动建议，但改变用户状态前必须得到显式同意。
+_Avoid_: 权限、确认

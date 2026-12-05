@@ -1,0 +1,116 @@
+{
+  "scripted": {
+    "suite": "scripted",
+    "tasks": [
+      {
+        "name": "calc_one_step",
+        "success": true,
+        "steps": 2,
+        "final": "60"
+      },
+      {
+        "name": "weather_one_step",
+        "success": true,
+        "steps": 2,
+        "final": "北京晴，18°C"
+      },
+      {
+        "name": "calc_then_answer",
+        "success": true,
+        "steps": 2,
+        "final": "42"
+      },
+      {
+        "name": "error_recovery",
+        "success": true,
+        "steps": 3,
+        "final": "10"
+      }
+    ],
+    "success_rate": 1.0
+  },
+  "memory_ablation": {
+    "with_memory": {
+      "success": true,
+      "final": "简洁回答：已记住",
+      "budget": {
+        "requested": 800,
+        "used": 24,
+        "by_section": {
+          "directive": 11,
+          "fact": 13,
+          "episode": 0
+        }
+      }
+    },
+    "without_memory": {
+      "success": false,
+      "final": "普通回答"
+    }
+  },
+  "knowledge": {
+    "promotion": {
+      "candidates": 2,
+      "distinct": 2,
+      "promoted": 1,
+      "merged": 0,
+      "conflicts": 1,
+      "skipped": 0,
+      "actions": [
+        {
+          "action": "added",
+          "id": "961f6b5f-1479-4bea-ab2e-7fcfac2068ee",
+          "subject": "DPO 的 beta",
+          "predicate": "is",
+          "object": "0.1",
+          "support": 2
+        },
+        {
+          "action": "conflict_rejected",
+          "id": "a1adc4e4-60eb-4a57-9109-516fc2386f10",
+          "kept": "961f6b5f-1479-4bea-ab2e-7fcfac2068ee",
+          "subject": "DPO 的 beta",
+          "predicate": "is",
+          "object": "0.5",
+          "support": 2
+        }
+      ]
+    },
+    "active_facts": [
+      {
+        "subject": "DPO 的 beta",
+        "predicate": "is",
+        "object": "0.1",
+        "confidence": 0.7
+      }
+    ]
+  },
+  "llm": {
+    "suite": "llm",
+    "model": "Qwen/Qwen3-8B",
+    "tasks": [
+      {
+        "name": "calc_one_step",
+        "success": true,
+        "final": "60",
+        "steps": 2,
+        "trajectory": "task: 计算 (12+8)*3\n[1] thought=需要计算算术表达式(12+8)*3，应使用计算器工具。\n    call calculator({\"expression\": \"(12+8)*3\"})\n    obs 60\n[2] thought=计算结果为60，无需进一步操作。\nfinal: 60"
+      },
+      {
+        "name": "weather_one_step",
+        "success": true,
+        "final": "北京今天天气晴，温度18°C。",
+        "steps": 2,
+        "trajectory": "task: 北京天气如何\n[1] thought=用户询问北京的天气情况，我需要调用天气查询工具来获取相关信息。\n    call weather({\"city\": \"北京\"})\n    obs 晴，18°C\n[2] thought=北京今天的天气是晴天，温度为18°C。已经获取到足够信息，可以给出明确回答。\nfinal: 北京今天天气晴，温度18°C。"
+      }
+    ],
+    "success_rate": 1.0,
+    "stats": {
+      "calls": 4,
+      "retries": 0,
+      "prompt_tokens": 1003,
+      "completion_tokens": 885,
+      "latency_s": 29.6054483539192
+    }
+  }
+}

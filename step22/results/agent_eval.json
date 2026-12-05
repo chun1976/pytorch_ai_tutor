@@ -1,0 +1,88 @@
+{
+  "scripted": {
+    "suite": "scripted",
+    "tasks": [
+      {
+        "name": "calc_one_step",
+        "success": true,
+        "steps": 2,
+        "final": "60"
+      },
+      {
+        "name": "weather_one_step",
+        "success": true,
+        "steps": 2,
+        "final": "北京晴，18°C"
+      },
+      {
+        "name": "calc_then_answer",
+        "success": true,
+        "steps": 2,
+        "final": "42"
+      },
+      {
+        "name": "error_recovery",
+        "success": true,
+        "steps": 3,
+        "final": "10"
+      }
+    ],
+    "success_rate": 1.0
+  },
+  "memory_ablation": {
+    "with_memory": {
+      "success": true,
+      "final": "简洁回答：已记住",
+      "budget": {
+        "requested": 800,
+        "used": 24,
+        "by_section": {
+          "directive": 11,
+          "fact": 13,
+          "episode": 0
+        }
+      }
+    },
+    "without_memory": {
+      "success": false,
+      "final": "普通回答"
+    }
+  },
+  "knowledge": {
+    "promotion": {
+      "candidates": 2,
+      "distinct": 2,
+      "promoted": 1,
+      "merged": 0,
+      "conflicts": 1,
+      "skipped": 0,
+      "actions": [
+        {
+          "action": "added",
+          "id": "d7304ea3-9545-4af0-bf3b-079f0dcf5d95",
+          "subject": "DPO 的 beta",
+          "predicate": "is",
+          "object": "0.1",
+          "support": 2
+        },
+        {
+          "action": "conflict_rejected",
+          "id": "253e6974-f03f-4d94-a609-956dbcc2581e",
+          "kept": "d7304ea3-9545-4af0-bf3b-079f0dcf5d95",
+          "subject": "DPO 的 beta",
+          "predicate": "is",
+          "object": "0.5",
+          "support": 2
+        }
+      ]
+    },
+    "active_facts": [
+      {
+        "subject": "DPO 的 beta",
+        "predicate": "is",
+        "object": "0.1",
+        "confidence": 0.7
+      }
+    ]
+  }
+}

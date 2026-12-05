@@ -178,6 +178,19 @@ torch-ai-tutor/
 │   ├── docs/siliconflow-rerank.md  # API setup, pricing, limits, runbook
 │   ├── qa/qa.jsonl            # 20 answerable + 5 unanswerable
 │   └── step-21-rag.md
+├── step22/                    # Step 22: Agent engineering
+│   ├── agent_core.py          # ReAct loop, tool registry, scripted policy
+│   ├── tools.py               # safe calculator / KB search / mock weather / memory tools
+│   ├── memory.py              # SQLite 3-tier memory (char budget, support, decay)
+│   ├── knowledge.py           # facts with confidence, supersede chain
+│   ├── memory_to_knowledge.py # support-based promotion + conflict rejection
+│   ├── cot.py                 # majority vote / agreement
+│   ├── policy_llm.py          # SiliconFlow chat policy with JSON retry
+│   ├── agent_compose.py       # Agent-as-Tool / planner-executor
+│   ├── continuous_dev.py      # version registry + eval gate + rollback
+│   ├── companion.py           # profile + proactive suggestion + consent gate
+│   ├── agent_eval.py          # scripted suite, memory ablation, LLM run
+│   └── step-22-agent.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -323,4 +336,5 @@ For each step, verify:
 | 19 | 4 .py files | step-19-long-context.md, README.md | Step 12 `best.pt` + synthetic needle | PI/NTK/YaRN + needle tasks. 2k (+8–9.4pp) and 4k (+26–36pp) training-free; PI costs up to −25pp in-window; 15pp gate met at 8× not 4×. 16 tests. |
 | 20 | 4 .py files | step-20-multimodal.md, README.md | MNIST + template captions | Tiny CLIP: digit acc 0.960 (chance 0.10), caption R@1 0.321 (chance 0.033, ceiling ~1/3); frozen-vision caption: loss 2.04→0.005, exact-match 0.950. 11 tests. |
 | 21 | 12 .py files | step-21-rag.md, README.md, qa/qa.jsonl, docs/siliconflow-rerank.md | 39 repo docs + 5 format fixtures + SciFact | 5 formats, 625 chunks, coverage 0; recall@5 1.00; **rerank proven only with a pretrained model**: local +0.3pp, API bge-reranker-v2-m3 +4.33pp recall@5 (CI [1.0, 8.0]) and +6.41pp MRR; citation 1.0; abstention 0.8. |
+| 22 | 11 .py files | step-22-agent.md, README.md | SiliconFlow chat + local SQLite | ReAct loop + 5 tools; 3-tier memory with char budget / usage_hint / support counting / decay; knowledge promotion with supersede margin and conflict rejection; CoT self-consistency; Agent-as-Tool; version gate; companion consent gate. Scripted 4/4, Qwen3-8B 2/2. 20 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

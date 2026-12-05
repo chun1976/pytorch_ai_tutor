@@ -1,0 +1,2 @@
+# Step 22 dependencies (core is stdlib + sqlite3)
+httpx>=0.27          # LLM policy (OpenAI-compatible endpoint)
