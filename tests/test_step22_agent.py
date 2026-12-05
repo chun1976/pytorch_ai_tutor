@@ -267,3 +267,43 @@ def test_companion_requires_consent_and_cites_basis(tmp_path):
     assert any("verbosity=concise" in item for item in suggestion["basis"])
     assert companion.act(suggestion, consent=False)["applied"] is False
     assert companion.act(suggestion, consent=True)["applied"] is True
+
+
+# ---------------------------------------------------------------------------
+# Policy parsing hardening (absorbed from the policy_agent draft)
+# ---------------------------------------------------------------------------
+from policy_llm import ReferencePolicy, load_lenient, parse_action  # noqa: E402
+
+
+def test_parse_action_accepts_single_quotes():
+    registry = build_registry()
+    action = parse_action("{'thought': 't', 'final': 'ok'}", registry)
+    assert action["final"] == "ok"
+
+
+def test_parse_action_accepts_function_calling_aliases():
+    registry = build_registry()
+    a = parse_action('{"action": {"name": "calculator", "arguments": {"expression": "1+1"}}}',
+                     registry)
+    assert a["tool"] == "calculator" and a["args"] == {"expression": "1+1"}
+    b = parse_action('{"tool_call": {"tool": "weather", "args": {"city": "北京"}}}', registry)
+    assert b["tool"] == "weather"
+
+
+def test_parse_action_rejects_final_plus_tool():
+    registry = build_registry()
+    with pytest.raises(ValueError):
+        parse_action('{"final": "x", "tool": "calculator", "args": {}}', registry)
+
+
+def test_reference_policy_runs_offline():
+    registry = build_registry()
+    state = ReActLoop(ReferencePolicy(), registry).run("计算 7*6")
+    assert state.final == "42" and state.steps[0].tool == "calculator"
+    weather = ReActLoop(ReferencePolicy(), registry).run("北京天气如何")
+    assert "晴" in weather.final
+
+
+def test_load_lenient_rejects_array_root():
+    with pytest.raises(ValueError):
+        load_lenient("[1, 2]")

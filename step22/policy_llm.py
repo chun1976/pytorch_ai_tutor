@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 
 import httpx
@@ -23,8 +24,8 @@ DEFAULT_BASE = "https://api.siliconflow.cn/v1"
 DEFAULT_MODEL = "Qwen/Qwen3-8B"
 
 
-def extract_json(text: str) -> dict:
-    """Find the first balanced JSON object; string-aware brace matching."""
+def find_json_block(text: str) -> str:
+    """Return the first balanced ``{...}`` block (string-aware brace matching)."""
     start = text.find("{")
     if start == -1:
         raise ValueError("no JSON object found")
@@ -48,21 +49,97 @@ def extract_json(text: str) -> dict:
         elif char == "}":
             depth -= 1
             if depth == 0:
-                return json.loads(text[start:index + 1])
+                return text[start:index + 1]
     raise ValueError("unbalanced JSON object")
 
 
+def extract_json(text: str) -> dict:
+    return json.loads(find_json_block(text))
+
+
+def load_lenient(blob: str) -> dict:
+    """json.loads, with a single-quote fallback for model output like {'final': 'x'}."""
+    try:
+        payload = json.loads(blob)
+    except json.JSONDecodeError:
+        if "'" in blob and '"' not in blob:
+            payload = json.loads(blob.replace("'", '"'))
+        else:
+            raise
+    if not isinstance(payload, dict):
+        raise ValueError("JSON root must be an object")
+    return payload
+
+
 def validate_action(action: dict, registry: ToolRegistry) -> dict:
+    """Accept the common function-calling shapes:
+
+    {"final": "..."} / {"thought": ..., "tool": ..., "args": ...}
+    {"action": {"tool"|"name": ..., "args"|"arguments": ...}}
+    {"tool_call": {...}}
+    """
+    thought = str(action.get("thought", ""))
+    has_tool = any(key in action for key in ("tool", "action", "tool_call"))
+    if "final" in action and has_tool:
+        raise ValueError("decision cannot contain both final and a tool call")
     if "final" in action:
-        return {"final": str(action["final"]),
-                "thought": str(action.get("thought", ""))}
-    tool = action.get("tool")
+        return {"final": str(action["final"]), "thought": thought}
+
+    payload = action.get("action") or action.get("tool_call") or action
+    if not isinstance(payload, dict):
+        raise ValueError("action must be an object")
+    tool = payload.get("tool") or payload.get("name")
+    args = payload.get("args", payload.get("arguments", {}))
     if not isinstance(tool, str) or tool not in registry.names():
         raise ValueError(f"tool must be one of {registry.names()}")
-    args = action.get("args", {})
     if not isinstance(args, dict):
         raise ValueError("args must be an object")
-    return {"thought": str(action.get("thought", "")), "tool": tool, "args": args}
+    return {"thought": thought, "tool": tool, "args": args}
+
+
+def parse_action(text: str, registry: ToolRegistry) -> dict:
+    return validate_action(load_lenient(find_json_block(text)), registry)
+
+
+def render_prompt(state: AgentState, registry: ToolRegistry) -> str:
+    """Plain-text prompt used by the offline reference policy (and for debugging)."""
+    lines = ["可用工具：" + ", ".join(registry.names()),
+             f"任务：{state.task}", "历史："]
+    for step in state.steps:
+        if step.tool:
+            lines.append(f"- {step.tool} -> {step.observation or step.error}")
+    return "\n".join(lines)
+
+
+def reference_generator(prompt: str) -> str:
+    """A tiny *non-model* generator: exercises parse/validate/retry offline."""
+    task = prompt.split("任务：", 1)[-1].split("\n", 1)[0]
+    if "天气" in task and "weather" in prompt:
+        city = next((name for name in ("北京", "上海", "深圳") if name in task), "北京")
+        return json.dumps({"thought": "查天气", "action": {
+            "tool": "weather", "args": {"city": city}}}, ensure_ascii=False)
+    match = re.search(r"\d+\s*[+\-*/%]\s*\d+", task)
+    if match and "calculator" in prompt:
+        return json.dumps({"thought": "计算", "action": {
+            "tool": "calculator", "args": {"expression": match.group(0)}}},
+            ensure_ascii=False)
+    return json.dumps({"thought": "信息不足", "final": f"无法完成：{task}"},
+                      ensure_ascii=False)
+
+
+class ReferencePolicy:
+    """Offline policy: reference_generator → parse_action → validated action.
+
+    After one successful tool call it finishes with that observation, so the
+    offline path exercises the full loop (call → observation → final).
+    """
+
+    def act(self, state: AgentState, registry: ToolRegistry) -> dict:
+        observations = [step.observation for step in state.steps
+                        if step.observation is not None]
+        if observations:
+            return {"thought": "已有结果", "final": observations[-1]}
+        return parse_action(reference_generator(render_prompt(state, registry)), registry)
 
 
 class SiliconFlowPolicy:
@@ -142,3 +219,37 @@ class SiliconFlowPolicy:
         message = data["choices"][0]["message"]
         # Qwen3 exposes chain-of-thought separately; only `content` is the action.
         return message.get("content") or ""
+
+
+def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="policy layer: offline reference or SiliconFlow")
+    parser.add_argument("--offline", default=None, metavar="TASK",
+                        help="run the deterministic reference policy (no key, no network)")
+    parser.add_argument("--check", action="store_true", help="one live request with the API model")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    args = parser.parse_args()
+
+    from agent_core import ReActLoop
+    from tools import build_registry
+
+    registry = build_registry()
+    if args.offline:
+        state = ReActLoop(ReferencePolicy(), registry).run(args.offline)
+        print("\n".join(f"[{step.index}] {step.tool or 'final'} -> "
+                        f"{step.observation if step.observation is not None else step.error}"
+                        for step in state.steps))
+        print("final:", state.final)
+        return
+    if args.check:
+        policy = SiliconFlowPolicy(model=args.model)
+        state = ReActLoop(policy, registry).run("计算 1+1")
+        print(json.dumps({"final": state.final, "steps": len(state.steps),
+                          "stats": policy.stats}, ensure_ascii=False, indent=2))
+        return
+    parser.print_help()
+
+
+if __name__ == "__main__":
+    main()

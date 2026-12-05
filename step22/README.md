@@ -35,7 +35,7 @@ step22/
 ├── knowledge.py           # 事实库：置信度、冲突取代、检索
 ├── memory_to_knowledge.py # 规则抽取 + 支持度验证 + 晋升
 ├── cot.py                 # 多数投票 / 一致率 / CoT prompt
-├── policy_llm.py          # SiliconFlow 策略：JSON 约束、解析、重试
+├── policy_llm.py          # 策略层：SiliconFlow + 离线 reference；JSON 约束/别名/单引号兜底/重试
 ├── agent_compose.py       # Agent-as-Tool / Planner-Executor
 ├── continuous_dev.py      # 版本注册 / 门禁 / 回滚
 ├── companion.py           # profile / 主动建议 / 同意门
@@ -113,6 +113,7 @@ export CUDA_VISIBLE_DEVICES=""
 python agent_eval.py                       # 离线：脚本 + 记忆消融 + 知识晋升
 export SILICONFLOW_API_KEY=sk-...          # 可选：真实 policy
 python agent_eval.py --llm --llm-tasks 2
+python policy_llm.py --offline "北京天气如何"   # 离线走一遍解析/校验/循环
 ```
 
 产物：`results/agent_eval.json`、`results/agent_eval_llm.json`。
