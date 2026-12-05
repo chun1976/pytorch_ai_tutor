@@ -57,17 +57,22 @@ def features(query: str, doc_tokens: set[str], title_tokens: set[str], doc_len: 
             1.0 if unique & title_tokens else 0.0, float(len(unique & doc_tokens))]
 
 
-def rank_metrics(rankings: dict[str, list[str]], qrels: dict[str, set[str]],
-                 k: int = 5) -> dict:
-    recall = mrr = 0.0
+def first_ranks(rankings: dict[str, list[str]], qrels: dict[str, set[str]]) -> dict[str, int | None]:
+    ranks: dict[str, int | None] = {}
     for qid, ranking in rankings.items():
         relevant = qrels.get(qid, set())
-        ranks = [rank + 1 for rank, doc_id in enumerate(ranking) if doc_id in relevant]
-        recall += 1.0 if ranks and ranks[0] <= k else 0.0
-        mrr += 1.0 / ranks[0] if ranks else 0.0
-    n = max(1, len(rankings))
-    return {"n": len(rankings), f"recall@{k}": round(recall / n, 4),
-            "mrr": round(mrr / n, 4)}
+        hit = next((rank + 1 for rank, doc_id in enumerate(ranking) if doc_id in relevant), None)
+        ranks[qid] = hit
+    return ranks
+
+
+def rank_metrics(rankings: dict[str, list[str]], qrels: dict[str, set[str]],
+                 k: int = 5) -> dict:
+    ranks = first_ranks(rankings, qrels)
+    n = max(1, len(ranks))
+    recall = sum(1.0 for rank in ranks.values() if rank and rank <= k) / n
+    mrr = sum(1.0 / rank if rank else 0.0 for rank in ranks.values()) / n
+    return {"n": len(ranks), f"recall@{k}": round(recall, 4), "mrr": round(mrr, 4)}
 
 
 def main() -> None:
@@ -158,6 +163,25 @@ def main() -> None:
                 for qid in test_qrels}
     reranked = {qid: rank(queries[qid], args.pool) for qid in test_qrels}
 
+    baseline_ranks = first_ranks(baseline, test_qrels)
+    rerank_ranks = first_ranks(reranked, test_qrels)
+    deltas = {"recall@5": [], "mrr": []}
+    for qid in baseline_ranks:
+        for key, k in (("recall@5", 5), ("mrr", 0)):
+            before = (1.0 if baseline_ranks[qid] and baseline_ranks[qid] <= k else 0.0) if k else \
+                (1.0 / baseline_ranks[qid] if baseline_ranks[qid] else 0.0)
+            after = (1.0 if rerank_ranks[qid] and rerank_ranks[qid] <= k else 0.0) if k else \
+                (1.0 / rerank_ranks[qid] if rerank_ranks[qid] else 0.0)
+            deltas[key].append(after - before)
+    rng = random.Random(0)
+    bootstrap = {}
+    for key, values in deltas.items():
+        means = [sum(rng.choice(values) for _ in values) / len(values) for _ in range(2000)]
+        means.sort()
+        bootstrap[key] = {"delta": round(sum(values) / len(values), 4),
+                          "ci95": [round(means[int(0.025 * len(means))], 4),
+                                   round(means[int(0.975 * len(means))], 4)]}
+
     payload = {
         "dataset": "scifact (BEIR)",
         "corpus": len(docs), "train_queries": len(train_qrels),
@@ -167,6 +191,9 @@ def main() -> None:
         "backend": args.backend,
         "train_pairs": int(len(train_rows)) if train_rows is not None else 0,
         "stats": getattr(scorer, "stats", None) if args.backend != "local" else None,
+        "bootstrap": bootstrap,
+        "ranks": {qid: {"baseline": baseline_ranks[qid], "rerank": rerank_ranks[qid]}
+                  for qid in baseline_ranks},
         "note": "labels are the dataset's human qrels; nothing was annotated here",
         "model": args.model if args.backend == "sf" else None,
     }

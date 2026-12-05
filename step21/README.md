@@ -82,7 +82,7 @@ PDF 样例用英文（未嵌入 CJK 字体，避免把字体问题伪装成转�
 2. **规则重排是负结果**：把 recall 从 1.00 打到 0.85（详见 §5.1）。
 3. 纯 BM25 的 MRR 高于 dense，说明本语料里专有名词匹配仍然重要。
 
-### 5.1 重排优化：三次尝试，能力仍未证明
+### 5.1 自建语料：三种重排都证不出能力
 
 `rerank.py`（8 特征 logistic）与 `rerank_ce.py`（cross-encoder）都在同一批 20 条 QA 上评测；
 训练标签全合成（章节标题/正文首句 → 本段），QA 从不参与训练。
@@ -115,6 +115,7 @@ top-5 内重排的 MRR +0.018 伴随 recall −5pp（1 条被挤出），bootstr
 
 这条负结果保留在代码与结果文件里（`results/rerank_eval.json`、`rerank_probe.json`、
 `rerank_ce.json`），没有为了好看去调私有测试集。
+真正的能力证据在 §5.2：换成预训练打分器后，同一批候选上 recall@5 +4.33pp（CI 不含 0）。
 
 ### 5.2 有真实标注也救不了：SciFact 对照实验
 
@@ -131,25 +132,32 @@ top-5 内重排的 MRR +0.018 伴随 recall −5pp（1 条被挤出），bootstr
 **+0.3pp，等于没有。** cross-encoder 更差：验证集 recall@5 掉到 0.10–0.15（接近随机），
 测试集 0.257，不如不排。
 
-结论：**瓶颈不是标注，而是模型与数据规模**。SciFact 上的重排 SOTA 依赖在 MS MARCO 上预训练的
-BERT 级 cross-encoder；从零训练的小模型即使拿到 809 条人工标签也学不到判别力。要真正演示能力，
-需要二者之一：
+结论：**瓶颈不是标注，而是预训练**。为了验证这一点，把打分器换成托管 API 的预训练
+`bge-reranker-v2-m3`（硅基流动，免费），其余评测代码一行不改：
 
-1. 预训练 reranker（如 bge-reranker-base，需下载模型、建议 GPU）；
-2. 万级以上的标注对 + 更大的模型。
+| SciFact（300 query，pool=50） | recall@5 | MRR |
+|---|---|---|
+| BM25 原序 | 0.740 | 0.638 |
+| 从零训练（本地） | 0.743 | 0.639 |
+| **预训练 bge-reranker-v2-m3（API）** | **0.783** | **0.702** |
 
-两条都超出本章"离线 CPU、无模型下载"的约束，因此如实记为 **能力未证明**，而不是继续调参。
+配对 bootstrap（2000 次，按 query）：recall@5 **+4.33pp，95% CI [1.00, 8.00]**；
+MRR **+6.41pp，95% CI [3.21, 9.63]**。300 条里 65 条变好、37 条变差、198 条不变。
+
+**这才是重排能力的证据**：同样的数据、同样的候选池、同样的指标，唯一变化是打分器有没有预训练。
+从零模型 + 809 条标注不行，预训练模型 + 0 条标注行——数据不是瓶颈，预训练才是。
 
 复现：`python scifact_rerank.py --data-dir <scifact>`（数据下载地址见脚本 docstring，
 脚本不自动联网）。
 
-#### 5.2.1 API 版本（硅基流动，已准备、待 Key 实测）
-
-本机无 GPU，从零训练的模型又不够，所以把"预训练重排"做成托管 API 这条路：
+#### 5.2.1 API 版本（硅基流动，已实测）
 
 - `step21/siliconflow.py`：`bge-reranker-v2-m3`（免费、8k 上下文）客户端，批 64、429/5xx 退避重试；
 - `scifact_rerank.py --backend sf`：同一评测口径，只把打分器换成 API；
 - 无 Key 时 `--backend mock` 可跑通全链路（确定性词面打分，**不作为实验证据**）。
+
+实测消耗：470 次 HTTP 调用（300 条 query + 重试）、15,000 个文档、370s。
+免费模型成本 0；Pro 通道按 ~90 万 token 估算约 ¥0.06。
 
 ```bash
 export SILICONFLOW_API_KEY=sk-...
@@ -157,8 +165,6 @@ python siliconflow.py --check
 python scifact_rerank.py --backend sf --data-dir ./scifact --out results/scifact_sf.json
 ```
 
-SciFact 的量级约 90 万 token：免费模型成本 0，Pro 通道约 ¥0.06。
-设置 Key 后的结果会补进 §5.2 的表；在此之前，"预训练重排是否有效"仍标记为**待实测**。
 配置、限流、常见错误见 [docs/siliconflow-rerank.md](docs/siliconflow-rerank.md)。
 
 ---
@@ -228,7 +234,7 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step21_rag.py -q
 | 切分覆盖 | 100% | 0 失败 | ✅ |
 | recall@5 | ≥ 0.7 | **1.000** | ✅ |
 | hybrid 优于单路 | 是 | recall 1.00 vs 0.95/0.95；MRR 0.749 vs 0.724/0.667 | ✅ |
-| 重排优化 | 证明有效 | 自建语料三种重排均未超过基线；SciFact 本地重排 +0.3pp；预训练 API 路径待实测 | ❌ 未证明（待 API） |
+| 重排优化 | 证明有效 | 预训练 API：recall@5 0.740→0.783（+4.33pp，CI 不含 0），MRR +6.41pp | ✅ |
 | 引用一致 | 编号合法 | 1.000（n=18） | ✅ |
 | 拒答 | 能拒答 | 0.800，且 0 误拒 | ⚠️ 1/5 漏拒 |
 | 增量 | 版本递增、旧块删除 | 版本 +1，604→592，命中 0 | ✅ |
@@ -242,7 +248,7 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step21_rag.py -q
 - QA 只有 25 条（20 可答 + 5 不可答），recall 的置信区间仍然很宽，不能外推到"RAG 效果"。
 - 重排器只有 8 个词面特征、训练标签来自章节标题；它无法处理"同义改写"和"跨段推理"，
   这也是池扩大会掉召回的原因。SciFact 对照说明：即使换成真实 qrels，从零训练的小模型仍然不够，
-  缺的是预训练（如 bge-reranker）而不是标注。
+  缺的是预训练（如 bge-reranker）而不是标注——换成预训练 API 后立刻出现 +4.3pp。
 - 文档级相关性比 chunk 级宽松：命中同一文档即算相关，没有标注"哪一段是答案"。
 - 拒答是词面启发式，遇到"词都在、答案不在"的问题（GPT-5 参数）会漏。
 - PDF 只做文本抽取，双栏/表格/扫描件不还原；OCR 未实现。
