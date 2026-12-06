@@ -74,6 +74,10 @@ echo "== manifest =="
   --started "$STARTED" --exit-code "$STATUS" --gpu-csv "$GPU_CSV"
 
 echo
+echo "== history =="
+"$PYTHON" history.py --append || true
+
+echo
 echo "== gpu samples (last 5) =="
 tail -5 "$GPU_CSV" 2>/dev/null || echo "(no nvidia-smi samples)"
 echo "  full series: $GPU_CSV"

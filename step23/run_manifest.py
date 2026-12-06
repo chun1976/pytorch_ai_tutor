@@ -109,6 +109,40 @@ def _device() -> dict:
     return info
 
 
+def _checkpoint_fingerprints(max_mb: float = 200.0,
+                             root: Path | None = None) -> dict:
+    """sha256 + size (+ param count when cheap) for every checkpoint.
+
+    The zip does not carry weights; this is what lets someone else confirm the
+    numbers came from the same model.
+    """
+    root = root or (HERE / "checkpoints")
+    if not root.is_dir():
+        return {}
+    fingerprints = {}
+    for file in sorted(root.rglob("*.pt")):
+        try:
+            size_mb = round(file.stat().st_size / 1024 ** 2, 2)
+            digest = hashlib.sha256()
+            with file.open("rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            item = {"sha256": digest.hexdigest()[:16], "mb": size_mb}
+            if size_mb <= max_mb:
+                try:
+                    import torch
+                    payload = torch.load(file, map_location="cpu", weights_only=False)
+                    state = payload.get("model") or payload.get("model_state_dict") or {}
+                    item["params"] = sum(t.numel() for t in state.values()
+                                         if hasattr(t, "numel"))
+                except Exception:                      # noqa: BLE001
+                    pass
+            fingerprints[str(file.relative_to(root))] = item
+        except OSError:
+            continue
+    return fingerprints
+
+
 def _config_summary(path: Path) -> dict:
     """Small copy of the knobs, so the manifest is readable without the file."""
     try:
@@ -143,6 +177,7 @@ def build(config: str, log: str, started: str, exit_code: int,
         "config": str(config),
         "config_sha256": digest,
         "config_summary": _config_summary(config_path) if config_path.exists() else {},
+        "checkpoints": _checkpoint_fingerprints(),
         "started": started,
         "finished": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "exit_code": exit_code,

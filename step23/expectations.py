@@ -16,7 +16,8 @@ of ~8.5k tok/s on an i7-11800H.
 """
 from __future__ import annotations
 
-PARAMS = {"tiny": 3.1e6, "small": 7.4e6, "base": 15.9e6}
+# tiny measured from checkpoints/pretrain/latest.pt (3,423,488 params)
+PARAMS = {"tiny": 3.42e6, "small": 7.4e6, "base": 15.9e6}
 FLOPS_PER_PARAM_TOKEN = 6.0
 
 # (low, high) tokens/second. Lower bounds are deliberately generous: a small
@@ -32,6 +33,12 @@ TIER_THROUGHPUT = {
 
 # Four subprocess stages: python + torch import, tokenizer, checkpoint load.
 OVERHEAD_S = (30, 120)
+
+# A GPU run whose throughput is within noise of the CPU baseline did not really
+# use the GPU (build falls back to CPU, bf16 disabled, model silently on CPU). This is a
+# hard gate: it fails the run, it is not a "reference range".
+CPU_BASELINE_TPS = 8500          # measured: i7-11800H, tiny, seq128/batch8
+HARD_GATE_FACTOR = 5.0
 
 # Facts measured in earlier chapters that a capstone run should reproduce.
 QUANT_MIN_COMPRESSION = 3.0        # step15: int8 PTQ ≈ 3.9x
@@ -50,6 +57,13 @@ def tier(device: str | None) -> str:
 
 def throughput_window(device: str | None) -> tuple[float, float]:
     return TIER_THROUGHPUT[tier(device)]
+
+
+def hard_gate(device: str | None) -> float:
+    """Below this throughput a "GPU" run is a CPU run wearing a costume."""
+    if tier(device) == "cpu":
+        return 0.0
+    return CPU_BASELINE_TPS * HARD_GATE_FACTOR
 
 
 def pretrain_tokens(config: dict) -> int:
@@ -105,12 +119,16 @@ def rows(config: dict, device: str | None, measured: dict) -> list[dict]:
                 "deviation": deviation, "note": note}
 
     duration_verdict = verdict(duration, fast, slow)
-    tps_verdict = verdict(tps, low_tps, high_tps)
+    gate = hard_gate(device)
+    effective_low = max(low_tps, gate)
+    tps_verdict = verdict(tps, effective_low, high_tps)
     return [
-        {"metric": "预训练吞吐 tok/s", "expected": f"{low_tps:,.0f} – {high_tps:,.0f}",
+        {"metric": "预训练吞吐 tok/s", "expected": f"{effective_low:,.0f} – {high_tps:,.0f}",
          "actual": round(tps, 1) if tps else None,
-         "deviation": f"{tps / low_tps:.1f}x 下限" if tps else "",
-         "verdict": tps_verdict, "note": f"设备档位 {tier(device)}"},
+         "deviation": f"{tps / effective_low:.1f}x 下限" if tps else "",
+         "verdict": tps_verdict,
+         "note": f"设备档位 {tier(device)}"
+                 + (f"，硬门 {gate:,.0f} = {HARD_GATE_FACTOR:.0f}× CPU 基线" if gate else "")},
         {"metric": "总耗时 s", "expected": f"{fast:,.0f} – {slow:,.0f}",
          "actual": round(duration, 1) if duration else None,
          "deviation": f"{duration / fast:.1f}x 下限" if duration else "",

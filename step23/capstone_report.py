@@ -10,7 +10,8 @@ import json
 import time
 from pathlib import Path
 
-from expectations import rows as expected_rows
+from expectations import rows as expected_rows, tier as device_tier
+import history as measured_history
 
 
 def _read(path: Path) -> dict | None:
@@ -112,6 +113,21 @@ def _expectations(results_dir: Path, results: dict) -> list[str]:
         lines.append(f"| {row['metric']} | {row['expected']} | "
                      f"{_fmt(actual) if actual is not None else '缺失'} | "
                      f"{row['deviation'] or '-'} | {row['verdict']} | {row['note']} |")
+
+    current_tier = device_tier(manifest.get("device"))
+    lines += ["", "同档位历史（不含本次）："]
+    compared = False
+    for key, label, fmt in (("tokens_per_sec", "吞吐 tok/s", "{:,.0f}"),
+                            ("duration_s", "总耗时 s", "{:,.0f}")):
+        value, count = measured_history.median(
+            results_dir, key, tier=current_tier, exclude_ts=manifest.get("finished"))
+        if count and measured.get(key):
+            delta = (measured[key] / value - 1) * 100
+            lines.append(f"- {label}：中位 {fmt.format(value)}（n={count}），"
+                         f"本次 {fmt.format(measured[key])}（{delta:+.1f}%）")
+            compared = True
+    if not compared:
+        lines.append("- 无同档位历史（首次在该设备档位运行，或历史被清空）")
 
     bad = [row["metric"] for row in table if row["verdict"] in ("偏低", "偏高")]
     if bad:
