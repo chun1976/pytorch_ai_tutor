@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Step 23: package a run for handoff (zip + pasteable summary).
+
+Use after running ``notebook_setup.sh`` inside a GPU notebook:
+
+    python collect_results.py            # → results/handoff/step23_handoff.zip
+    python collect_results.py --summary  # only print the summary
+
+The zip contains report.md, state.json, every stage json, the pretrain curve and
+the PTQ result — enough to reproduce/verify the numbers on another machine.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+STAGES = ("prepare", "pretrain", "sft", "quant", "eval", "serve", "extension")
+
+
+def _read(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def summary(results: Path) -> str:
+    stage = {name: _read(results / f"{name}.json") for name in STAGES}
+    state = _read(results / "state.json")
+    device = next((payload.get("device") for payload in stage.values() if payload), "?")
+    platform = next((payload.get("platform") for payload in stage.values() if payload), "?")
+
+    lines = ["## Capstone 运行摘要", "",
+             f"- device: `{device}`", f"- platform: `{platform}`",
+             f"- completed: {', '.join(state.get('completed', [])) or '无'}", "",
+             "| stage | seconds |", "|---|---|"]
+    for name in STAGES:
+        payload = stage[name]
+        lines.append(f"| {name} | {payload.get('seconds', '-')} |")
+
+    quant = stage["quant"]
+    if quant:
+        lines += ["", f"- quant: PPL {quant.get('ppl_fp32')} → {quant.get('ppl_int8')} "
+                      f"(Δ {quant.get('ppl_delta')}), {quant.get('compression_ratio')}x"]
+    evaluation = stage["eval"]
+    if evaluation:
+        lines.append(f"- eval: LM PPL {evaluation.get('lm_ppl')}")
+    serve = stage["serve"]
+    if serve:
+        lines.append(f"- serve: p50 {serve.get('latency_p50_ms')}ms, "
+                     f"p95 {serve.get('latency_p95_ms')}ms")
+    rows = stage["extension"].get("rows") or []
+    if rows:
+        methods = [key for key in rows[0] if key not in ("seq_len", "factor")]
+        lines += ["", "| seq_len | " + " | ".join(methods) + " |",
+                  "|---|" + "---|" * len(methods)]
+        for row in rows:
+            lines.append(f"| {row['seq_len']} | " +
+                         " | ".join(str(row.get(method, "-")) for method in methods) + " |")
+    return "\n".join(lines)
+
+
+def package(results: Path, out: Path) -> Path:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    wanted = [results / "report.md", results / "state.json",
+              results / "pretrain" / "pretrain.json"]
+    wanted += [results / f"{name}.json" for name in STAGES]
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in wanted:
+            if path.exists():
+                archive.write(path, path.relative_to(results.parent))
+        archive.writestr("summary.md", summary(results) + "\n")
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="package capstone results for handoff")
+    parser.add_argument("--results", default=str(HERE / "results"))
+    parser.add_argument("--out", default=str(HERE / "results" / "handoff" / "step23_handoff.zip"))
+    parser.add_argument("--summary", action="store_true")
+    args = parser.parse_args()
+
+    results = Path(args.results)
+    print(summary(results))
+    if not args.summary:
+        path = package(results, Path(args.out))
+        print(f"\nhandoff → {path} ({path.stat().st_size / 1024:.1f} KB)")
+
+
+if __name__ == "__main__":
+    main()

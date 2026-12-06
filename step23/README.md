@@ -93,6 +93,7 @@ python pipeline.py --until quant             # 截断
 python pipeline.py --only extension --force  # 单阶段重跑
 python pipeline.py --config configs/cloud.yaml --device cuda   # 云端
 bash notebook_setup.sh                       # 任意单卡/Notebook：检查设备 → 补数据 → dry-run → 跑
+python collect_results.py                    # 打包 results/ 并打印可粘贴摘要（handoff zip）
 ```
 
 **T4/P100 兼容**：T4（Turing）与 P100（Pascal）都不支持 bf16，pipeline 检测到

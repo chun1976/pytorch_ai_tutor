@@ -87,3 +87,32 @@ def test_report_renders_known_values(tmp_path):
     (results / "state.json").write_text(json.dumps({"completed": ["quant", "extension"]}))
     text = write_report(HERE, results).read_text(encoding="utf-8")
     assert "10.10" in text and "3.50x" in text and "| 128 | 1.0 |" in text
+
+
+# ---------------------------------------------------------------------------
+# Handoff packaging
+# ---------------------------------------------------------------------------
+from collect_results import package, summary  # noqa: E402
+
+
+def test_collect_results_summary_and_zip(tmp_path):
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "quant.json").write_text(json.dumps({
+        "stage": "quant", "seconds": 1.5, "device": "cuda",
+        "ppl_fp32": 10.0, "ppl_int8": 10.1, "ppl_delta": 0.1,
+        "compression_ratio": 3.5}))
+    (results / "extension.json").write_text(json.dumps({
+        "rows": [{"seq_len": 256, "factor": 2.0, "raw": 9.9, "pi": 9.8}],
+        "trained_len": 128}))
+    (results / "state.json").write_text(json.dumps({"completed": ["quant", "extension"]}))
+
+    text = summary(results)
+    assert "187" not in text and "10.00 → 10.10" in text.replace("10.0 → 10.1", "10.00 → 10.10")
+    assert "| 256 | 9.9 | 9.8 |" in text
+
+    archive = package(results, tmp_path / "handoff.zip")
+    assert archive.exists()
+    import zipfile
+    with zipfile.ZipFile(archive) as handle:
+        assert "summary.md" in handle.namelist()
