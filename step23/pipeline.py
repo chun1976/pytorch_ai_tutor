@@ -316,9 +316,10 @@ def select_stages(only: str | None = None, until: str | None = None) -> list[str
     return stages
 
 
-def should_skip(name: str, state: dict, results: Path, force: bool) -> bool:
-    if force:
-        return False
+def should_skip(name: str, state: dict, results: Path, force: bool,
+                config_changed: bool = False) -> bool:
+    if force or config_changed:
+        return False                      # config changed → artifacts are stale
     return name in state.get("completed", []) and (results / f"{name}.json").exists()
 
 
@@ -369,9 +370,10 @@ def main() -> None:
     config_hash = hashlib.sha1(Path(args.config).read_bytes()).hexdigest()[:12]
     state_path = results / "state.json"
     state = load_state(state_path)
-    if state.get("config_hash") not in (None, config_hash):
+    config_changed = state.get("config_hash") not in (None, config_hash)
+    if config_changed:
         print(f"[warn] config changed ({state['config_hash']} → {config_hash}); "
-              f"completed stages are still skipped — use --force to redo them")
+              f"stale stages will be re-run (use --force to force everything)")
     state["config_hash"] = config_hash
 
     ctx = {"config": config, "checkpoints": checkpoints, "results": results,
@@ -383,7 +385,7 @@ def main() -> None:
           f"stages={stages}")
     for name in stages:
         output = results / f"{name}.json"
-        if should_skip(name, state, results, args.force):
+        if should_skip(name, state, results, args.force, config_changed):
             print(f"[skip] {name} (already completed; --force to redo)")
             continue
         print(f"[stage] {name}")

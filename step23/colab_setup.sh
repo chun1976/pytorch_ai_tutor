@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Step 23 on Google Colab (or any single-GPU box).
 # Usage:
-#   bash colab_setup.sh            # full cloud profile
-#   STEPS=500 bash colab_setup.sh  # shorter pretrain (edit config copy)
+#   bash colab_setup.sh                              # full cloud profile
+#   CONFIG=configs/cloud_smoke.yaml bash colab_setup.sh   # first run (<=10 min)
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -29,11 +29,14 @@ if [ ! -f "$ROOT/step12/data/tokenizer.json" ]; then
          --out data/tokenizer.json )
 fi
 
+CONFIG="${CONFIG:-configs/cloud.yaml}"
+echo "== config: $CONFIG =="
+
 echo "== dry-run =="
-python pipeline.py --config configs/cloud.yaml --device cuda --dry-run
+python pipeline.py --config "$CONFIG" --device cuda --dry-run
 
 echo "== run =="
-python pipeline.py --config configs/cloud.yaml --device cuda
+python pipeline.py --config "$CONFIG" --device cuda
 
 echo "== report =="
 sed -n '1,80p' results/report.md

@@ -195,7 +195,7 @@ torch-ai-tutor/
 │   ├── pipeline.py            # stage orchestration + state/resume + dry-run
 │   ├── quant_gpt.py           # int8 PTQ for the Step 12 GPT (reuses step15 utils)
 │   ├── capstone_report.py     # results/*.json → report.md (missing-tolerant)
-│   ├── configs/               # tiny (CPU smoke) / cloud (single GPU)
+│   ├── configs/               # tiny (CPU) / cloud_smoke (10 min GPU) / cloud (full)
 │   ├── colab_setup.sh         # Colab/单卡：GPU 检查 → 数据 → dry-run → cloud profile
 │   └── step-23-capstone.md
 └── action/                    # Practical project: Motion Detection

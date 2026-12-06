@@ -1,0 +1,37 @@
+# Step 23 capstone — first run on a rented/notebook GPU (<=10 min on T4/P100)
+seed: 42
+device: cuda
+bf16: true          # pipeline disables it automatically on pre-Ampere GPUs
+
+paths:
+  checkpoints: checkpoints
+  results: results
+
+pretrain:
+  preset: tiny
+  steps: 400
+  batch_size: 16
+  grad_accum: 2
+  seq_len: 256
+
+sft:
+  steps: 100
+  batch_size: 8
+  max_seq_len: 256
+
+quant:
+  eval_samples: 50
+  seq_len: 256
+
+eval:
+  batches: 10
+  batch_size: 8
+  seq_len: 256
+
+serve:
+  requests: 5
+  max_new_tokens: 16
+
+extension:
+  seq_lens: [256, 512, 1024]
+  methods: [raw, pi, ntk]

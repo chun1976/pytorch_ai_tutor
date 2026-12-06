@@ -43,6 +43,8 @@ def test_should_skip_requires_state_and_file(tmp_path):
     assert should_skip("eval", state, tmp_path, force=False) is True
     assert should_skip("eval", state, tmp_path, force=True) is False
     assert should_skip("serve", state, tmp_path, force=False) is False
+    # A different config invalidates the skip decision.
+    assert should_skip("eval", state, tmp_path, force=False, config_changed=True) is False
 
 
 def test_state_roundtrip(tmp_path):

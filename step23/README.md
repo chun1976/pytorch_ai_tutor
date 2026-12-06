@@ -95,8 +95,21 @@ python pipeline.py --config configs/cloud.yaml --device cuda   # 云端
 bash colab_setup.sh                          # Colab / 任意单卡：检查 GPU → 补数据 → dry-run → 跑
 ```
 
-**T4 兼容**：T4（Turing）不支持 bf16，pipeline 检测到 compute capability < 8 会自动关闭 `bf16`
-并打印警告，而不是让 step12 的 autocast 报错。
+**T4/P100 兼容**：T4（Turing）与 P100（Pascal）都不支持 bf16，pipeline 检测到
+compute capability < 8 会自动关闭 `bf16` 并打印警告，而不是让 step12 的 autocast 报错。
+
+**Colab / Kaggle（备份环境）**：
+
+| 项 | Colab | Kaggle |
+|---|---|---|
+| 免费 GPU | T4 16GB | P100 16GB 或 2×T4（30 小时/周） |
+| bf16 | 不支持 | 不支持（自动降级） |
+| 联网 | 默认开 | **需手动打开 Internet**（装依赖） |
+| 持久化 | 临时盘 | `/kaggle/working` + Save Version |
+| 首次跑 | `CONFIG=configs/cloud_smoke.yaml bash colab_setup.sh` | 同上（先开 Internet） |
+
+`cloud_smoke.yaml` 是 400 步预训练 + 100 步 SFT（seq 256），T4/P100 上 10 分钟内出报告；
+跑通后再换 `cloud.yaml`。
 
 ---
 
