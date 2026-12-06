@@ -116,6 +116,7 @@ PLATFORM=modelscope RUN_ID=ms_a10 bash run_and_record.sh     # 手工标记平�
 | `logs/<platform>_<config>_<run_id>.log` | 完整 stdout+stderr，含 dry-run 与每个 stage |
 | `run_manifest.json` | 平台、GPU 型号、显存、算力等级、驱动、torch/cuda、git commit、config hash、**checkpoint 的 sha256 与参数量**、起止时间、退出码 |
 | `measured_history.jsonl` | 每次运行的实测值序列（同档位可比），与预期窗口分开存放 |
+| `environment.txt` | `pip freeze` 快照，解释"同一份代码、不同依赖、不同数字" |
 | `handoff/step23_handoff.zip` | report.md + 全部 stage json + 预测曲线 + **日志 + manifest** |
 
 `run_and_record.sh` 用 `tee` 记录整段输出，因此 **GPU 检查失败也会留下日志与 manifest**（`exit_code` 非 0），
