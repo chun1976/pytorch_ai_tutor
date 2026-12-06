@@ -109,6 +109,20 @@ def _device() -> dict:
     return info
 
 
+def _config_summary(path: Path) -> dict:
+    """Small copy of the knobs, so the manifest is readable without the file."""
+    try:
+        import yaml
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception:                                  # noqa: BLE001
+        return {}
+    keep = ("pretrain", "sft", "quant", "eval", "serve", "extension")
+    summary = {"seed": data.get("seed"), "device": data.get("device"),
+               "bf16": data.get("bf16")}
+    summary.update({key: data.get(key, {}) for key in keep})
+    return summary
+
+
 def build(config: str, log: str, started: str, exit_code: int,
           gpu_csv: str = "") -> dict:
     config_path = Path(config)
@@ -128,6 +142,7 @@ def build(config: str, log: str, started: str, exit_code: int,
         "git_dirty": bool(_git("status", "--porcelain")),
         "config": str(config),
         "config_sha256": digest,
+        "config_summary": _config_summary(config_path) if config_path.exists() else {},
         "started": started,
         "finished": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "exit_code": exit_code,

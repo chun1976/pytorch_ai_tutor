@@ -10,6 +10,8 @@ import json
 import time
 from pathlib import Path
 
+from expectations import rows as expected_rows
+
 
 def _read(path: Path) -> dict | None:
     if not path.exists():
@@ -53,7 +55,8 @@ def _evidence(results_dir: Path) -> list[str]:
     lines = ["| 项 | 值 |", "|---|---|",
              f"| 平台 | {manifest.get('platform', '?')} |",
              f"| 设备 | {manifest.get('device', '?')} |",
-             f"| 显存 | {_fmt(manifest.get('vram_gb'), 1)} GB |",
+             f"| 显存 | {_fmt(manifest.get('vram_gb'), 1)}"
+             f"{' GB' if manifest.get('vram_gb') else ''} |",
              f"| 算力等级 | {manifest.get('capability', '?')} |",
              f"| 驱动 | {manifest.get('driver', '?')} |",
              f"| torch / cuda | {manifest.get('torch', '?')} / {manifest.get('cuda', '?')} |",
@@ -67,6 +70,55 @@ def _evidence(results_dir: Path) -> list[str]:
         lines += [f"| GPU 采样 | {manifest['gpu_samples']} 次，"
                   f"峰值显存 {manifest.get('gpu_peak_mem_mb')} MB，"
                   f"峰值利用率 {manifest.get('gpu_peak_util')}% |"]
+    return lines + [""]
+
+
+def _measured(results_dir: Path, results: dict, manifest: dict) -> dict:
+    pretrain = _read(results_dir / "pretrain" / "pretrain.json") or {}
+    speeds = sorted(rec["tokens_per_sec"] for rec in pretrain.get("records", [])
+                    if rec.get("tokens_per_sec"))
+    total = None
+    if manifest.get("started") and manifest.get("finished"):
+        from datetime import datetime
+        try:
+            fmt = "%Y-%m-%dT%H:%M:%SZ"
+            total = (datetime.strptime(manifest["finished"], fmt) -
+                     datetime.strptime(manifest["started"], fmt)).total_seconds()
+        except ValueError:
+            total = None
+    if total is None:
+        stages = [payload for payload in results.values() if payload]
+        total = sum(payload.get("seconds", 0) or 0 for payload in stages) or None
+    return {
+        "tokens_per_sec": speeds[len(speeds) // 2] if speeds else None,
+        "duration_s": total,
+        "compression_ratio": (results.get("quant") or {}).get("compression_ratio"),
+        "latency_p95_ms": (results.get("serve") or {}).get("latency_p95_ms"),
+    }
+
+
+def _expectations(results_dir: Path, results: dict) -> list[str]:
+    manifest = _read(results_dir / "run_manifest.json") or {}
+    config = manifest.get("config_summary") or {}
+    if not config.get("pretrain"):
+        return ["（缺少 config 摘要，无法给出预期窗口：请用 run_and_record.sh 运行）", ""]
+
+    measured = _measured(results_dir, results, manifest)
+    table = expected_rows(config, manifest.get("device"), measured)
+    lines = ["| 指标 | 预期 | 实测 | 偏差 | 判定 | 依据 |",
+             "|---|---|---|---|---|---|"]
+    for row in table:
+        actual = row["actual"]
+        lines.append(f"| {row['metric']} | {row['expected']} | "
+                     f"{_fmt(actual) if actual is not None else '缺失'} | "
+                     f"{row['deviation'] or '-'} | {row['verdict']} | {row['note']} |")
+
+    bad = [row["metric"] for row in table if row["verdict"] in ("偏低", "偏高")]
+    if bad:
+        lines += ["", f"**超出预期：{'、'.join(bad)}**。先查 bf16 是否被关闭（日志里的 "
+                      "`[warn]` 行）、设备是否真的在跑 GPU、以及该阶段的日志尾部。"]
+    else:
+        lines += ["", "全部指标落在预期窗口内。"]
     return lines + [""]
 
 
@@ -93,10 +145,15 @@ def write_report(step23_dir: Path, results_dir: Path) -> Path:
     results = {name: _read(results_dir / f"{name}.json") for name in stages}
     state = _read(results_dir / "state.json") or {}
 
+    manifest = _read(results_dir / "run_manifest.json") or {}
+    platform = manifest.get("platform") or next(
+        (r.get("platform") for r in results.values() if r), "未知")
+    device = manifest.get("device") or next(
+        (r.get("device") for r in results.values() if r), "未知")
     lines = ["# Step 23 Capstone 报告", "",
              f"- 生成时间：{time.strftime('%Y-%m-%d %H:%M:%S')}",
-             f"- 平台：{next((r.get('platform') for r in results.values() if r), '未知')}",
-             f"- 设备：{next((r.get('device') for r in results.values() if r), '未知')}",
+             f"- 平台：{platform}",
+             f"- 设备：{device}",
              f"- 已完成阶段：{', '.join(state.get('completed', [])) or '无'}",
              f"- 失败阶段：{(state.get('failed') or {}).get('stage', '无')}",
              ""]
@@ -149,13 +206,15 @@ def write_report(step23_dir: Path, results_dir: Path) -> Path:
         lines.append("（缺失扩展结果）")
     lines += [""]
 
-    lines += ["## 8. 复现", "", "```bash",
+    lines += ["## 8. 实测 vs 预期", "", *_expectations(results_dir, results), ""]
+
+    lines += ["## 9. 复现", "", "```bash",
               "cd step23",
               "python pipeline.py --config configs/tiny.yaml --dry-run",
               "python pipeline.py --config configs/tiny.yaml",
               "python capstone_report.py --results results",
               "```", "",
-              "## 9. 说明", "",
+              "## 10. 说明", "",
               "- 训练与指标均在 `step23/results/` 留痕；每个阶段可单独重跑（`--only`）。",
               "- `--resume` 语义：状态文件记录已完成阶段，资产存在时跳过；`--force` 强制重跑。",
               "- tiny 档位是 CPU smoke，指标不代表模型质量；cloud 档位用同一份代码。",

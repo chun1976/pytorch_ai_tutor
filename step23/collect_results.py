@@ -57,6 +57,22 @@ def summary(results: Path) -> str:
         payload = stage[name]
         lines.append(f"| {name} | {payload.get('seconds', '-')} |")
 
+    config = manifest.get("config_summary") or {}
+    if config.get("pretrain"):
+        from expectations import rows as expected_rows
+        pretrain = _read(results / "pretrain" / "pretrain.json")
+        speeds = sorted(rec["tokens_per_sec"] for rec in pretrain.get("records", [])
+                        if rec.get("tokens_per_sec"))
+        measured = {
+            "tokens_per_sec": speeds[len(speeds) // 2] if speeds else None,
+            "duration_s": None,
+            "compression_ratio": (stage["quant"] or {}).get("compression_ratio"),
+            "latency_p95_ms": (stage["serve"] or {}).get("latency_p95_ms"),
+        }
+        parts = [f"{row['metric']} {row['verdict']}"
+                 for row in expected_rows(config, manifest.get("device"), measured)]
+        lines.append("- 预期核对: " + " | ".join(parts))
+
     pretrain = _read(results / "pretrain" / "pretrain.json")
     speeds = [rec["tokens_per_sec"] for rec in pretrain.get("records", [])
               if rec.get("tokens_per_sec")]
