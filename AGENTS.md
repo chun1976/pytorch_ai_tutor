@@ -203,6 +203,7 @@ torch-ai-tutor/
 │   ├── run_manifest.py        # 平台/设备/版本/git/config hash 记录
 │   ├── expectations.py        # 吞吐/耗时/量化/延迟的预期窗口与判定
 │   ├── history.py             # 实测值序列（与预期窗口分开）
+│   ├── kaggle/                # 无交互驱动：push.sh + kernel.py + metadata
 │   └── step-23-capstone.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)

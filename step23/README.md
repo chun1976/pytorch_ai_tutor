@@ -171,6 +171,31 @@ tokens = steps × batch × seq × grad_accum      # step12 的有效 batch
 `CPU_BASELINE_TPS`、`HARD_GATE_FACTOR`、`QUANT_MIN_COMPRESSION`。
 换机器或换模型规模时改这里，文档不用跟着改。
 
+### Kaggle：全自动（无需手动点开始）
+
+Kaggle 是三者中唯一有"启动/查询/取结果"API 的平台，因此可以完全由命令行驱动：
+
+```bash
+export KAGGLE_USERNAME=你的用户名          # 公开信息，不是密钥
+export KAGGLE_API_TOKEN=KGAT_...           # 设置 → API → Generate New Token
+bash step23/kaggle/push.sh --dry-run        # 先看计划，不消耗配额
+bash step23/kaggle/push.sh                  # 上传 → 跑 → 下载
+```
+
+`push.sh` 做的四件事：
+
+1. `git archive HEAD` 打包**已提交**的树（385 个文件 / 5.5MB，不含 `.env`、checkpoint、数据缓存）；
+2. 创建或更新私有 dataset，把代码送进 `/kaggle/input/`；
+3. 推送 kernel（`enable_gpu`、`enable_internet`、`machine_shape: NvidiaTeslaT4`）；
+4. 轮询状态直到结束，把输出下载到 `step23/results/kaggle/`。
+
+注意三点：
+
+- **`KGAT_` 开头的 token 不能写进 `kaggle.json`**，只能走 `KAGGLE_API_TOKEN` 或 `~/.kaggle/access_token`；
+- Kaggle 默认可能给 **P100（sm_60）**，现代 PyTorch wheel 不支持；`notebook_setup.sh` 现在会在
+  `compute capability < 7.0` 时直接报错退出，`push.sh` 也会尽量用 `--accelerator NvidiaTeslaT4` 固定型号；
+- 需要账号完成**手机验证**才能开 GPU 与 Internet（一次性）。
+
 ### 运行手册（按此顺序，别跳步）
 
 1. **两边都先跑 `cloud_smoke`**（0.6–3 分钟）。配置本身有问题时，不要先烧 10 分钟跑 `cloud`。

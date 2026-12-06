@@ -147,6 +147,13 @@ tokens = steps × batch × seq × grad_accum        # step12 的有效 batch
 `tokens_per_sec` 与 CPU 基线（约 8.5k）同量级，判定为"偏低"——这能抓出"悄悄退回 CPU 跑"
 或"bf16 被关闭"这类绿灯下的故障。
 
+### Kaggle 全自动
+
+`step23/kaggle/` 是一套无交互驱动：`push.sh` 用 `git archive HEAD` 打包已提交代码成私有 dataset，
+推送 kernel（T4、开联网）并轮询状态、下载产物；`kernel.py` 在容器里复制仓库到 `/kaggle/working`
+后调用 `run_and_record.sh`，因此日志、manifest、handoff zip 与手动跑完全一致。
+P100（sm_60）会被 `notebook_setup.sh` 的能力检查直接拒绝，避免"GPU 起来了但 torch 跑不动"。
+
 免费笔记本环境也能跑：ModelScope A10 支持 bf16；Colab/Kaggle 的 T4、P100 不支持，pipeline 会检测
 compute capability 并自动降级；先用 `cloud_smoke.yaml`（10 分钟）验证，再换 `cloud.yaml`。
 Kaggle 记得先在设置里打开 Internet；AI Studio 联网受限时用 `PIP_INDEX_URL` 指镜像源。
