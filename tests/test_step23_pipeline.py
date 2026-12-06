@@ -420,3 +420,36 @@ def test_summary_uses_manifest_duration(tmp_path):
         {"step": 1, "tokens_per_sec": 120_000}]}))
     text = summary(results)
     assert "总耗时 s 符合" in text      # 120s inside the A10 window
+
+
+# ---------------------------------------------------------------------------
+# Kaggle driver (metadata + kernel script must be portable)
+# ---------------------------------------------------------------------------
+KAGGLE_DIR = _STEP23 / "kaggle"
+
+
+def test_kaggle_metadata_requests_gpu_internet_and_t4():
+    meta = json.loads((KAGGLE_DIR / "kernel-metadata.json").read_text())
+    assert meta["enable_gpu"] is True
+    assert meta["enable_internet"] is True
+    assert meta["machine_shape"] == "NvidiaTeslaT4"
+    assert meta["kernel_type"] == "script"
+    assert meta["dataset_sources"] == ["__DATASET_ID__"]     # substituted by push.sh
+    assert meta["id"] == "__KERNEL_ID__"
+
+
+def test_kaggle_kernel_is_portable():
+    text = (KAGGLE_DIR / "kernel.py").read_text()
+    assert "/kaggle/input" in text and "/kaggle/working" in text
+    assert "/mnt/" not in text and "/home/" not in text      # no machine-specific paths
+
+
+def test_push_script_dry_run(tmp_path, monkeypatch):
+    import subprocess
+    env = {**__import__("os").environ, "KAGGLE_USERNAME": "demo"}
+    proc = subprocess.run(["bash", str(KAGGLE_DIR / "push.sh"), "--dry-run"],
+                          capture_output=True, text=True, env=env, timeout=120)
+    assert proc.returncode == 0, proc.stderr[-500:]
+    assert "kaggle datasets create" in proc.stdout
+    assert "kaggle kernels push" in proc.stdout
+    assert "would now poll demo/torch-ai-tutor-capstone" in proc.stdout
