@@ -120,31 +120,42 @@ PLATFORM=modelscope RUN_ID=ms_a10 bash run_and_record.sh     # 手工标记平�
 `run_and_record.sh` 用 `tee` 记录整段输出，因此 **GPU 检查失败也会留下日志与 manifest**（`exit_code` 非 0），
 不会出现"跑挂了但没证据"。
 
-### 预期耗时与自检（估算，非实测）
+### 预期窗口与判定（可复现核心）
 
-**结论先放**：capstone 的 tiny 模型只有约 3.1M 参数，GPU 上瓶颈是"进程启动 + 数据加载"，
-不是算力。所以 A10 和 A100 的差距不会很大。
+预期不是写死在文档里的数字，而是 `expectations.py` 按配置算出来的窗口，**每次运行自动比对**。
+tiny 模型只有约 3.1M 参数，GPU 上瓶颈是"进程启动 + 数据加载"，不是算力，所以窗口刻意放宽。
 
-| 档位 | pretrain tokens | A10 24G | A100 40/80G |
+| 档位 | pretrain tokens（含 grad_accum） | A10 24G | A100 40/80G | T4 16G |
+|---|---|---|---|---|
+| `cloud_smoke`（400×16×256×2） | 3.28M | 0.6–2.5 分钟 | 0.6–2.3 分钟 | 0.8–3.4 分钟 |
+| `cloud`（2000×16×512×4） | 65.5M | 2.3–12.9 分钟 | 1.6–7.5 分钟 | 6–29 分钟 |
+
+推导（可复核）：
+
+```
+每 token ≈ 6·N = 6 × 3.1e6 ≈ 1.9e7 FLOP
+tokens = steps × batch × seq × grad_accum      # step12 的有效 batch
+吞吐窗口 = 设备峰值 × MFU 2–10%（小模型 launch-bound） / 1.9e7
+总耗时窗口 = tokens / 吞吐 + 固定开销 30–120s（4 个 stage 的 python/torch 启动 + 数据加载）
+```
+
+本机 CPU 基线实测（i7-11800H，`tiny.yaml` 80 步）：**中位 8.5k tok/s**，约 1.6e11 FLOP/s。
+若 GPU 的 `tokens_per_sec` 还是 8–10k，判定会直接标 **偏低**——这是"悄悄退回 CPU"的唯一可靠信号。
+
+`report.md` 的 **## 8. 实测 vs 预期** 会给出这样的表：
+
+| 指标 | 预期 | 实测 | 判定 |
 |---|---|---|---|
-| `cloud_smoke`（400 步 × 16 × 256） | 1.64M | **1.5–3 分钟** | **1.2–2.5 分钟** |
-| `cloud`（2000 步 × 16 × 512） | 16.4M | **3–6 分钟** | **2.5–5 分钟** |
+| 预训练吞吐 tok/s | 100,000 – 600,000 | 130000 | 符合 |
+| 总耗时 s | 36 – 153 | 120.0 | 符合 |
+| int8 压缩比 | ≥ 3.0x | 3.90 | 符合 |
+| 服务 p95 ms | ≤ 500 | 30 | 符合 |
 
-推导（可复核，不是拍脑袋）：
+任一指标超出窗口，报告会直接写出名称并提示先查 bf16 警告行、设备是否真在 GPU、以及该阶段日志尾部。
+`collect_results.py` 的摘要里也有一行 `预期核对: ... 符合 | ... 偏低`，方便贴回来的人肉核对。
 
-```
-每 token 计算量 ≈ 6 × N = 6 × 3.1e6 ≈ 1.9e7 FLOP
-cloud_smoke: 1.64e6 token × 1.9e7 ≈ 3.1e13 FLOP = 31 TFLOP
-A10 bf16 峰值 125 TFLOPS，小模型实际 MFU 3–8% → 3.8–10 TFLOPS
-  → 纯计算 3–8 秒；其余全是 4 个 stage 的 python/torch 启动与数据加载（20–80 秒）
-```
-
-本机 CPU 实测（i7-11800H，`tiny.yaml` 80 步）：**中位 8.5k tok/s**，
-对应有效算力约 1.6e11 FLOP/s。GPU 正常应达到 **≥5 万 tok/s**（A10 bf16），
-若日志里的 `tokens_per_sec` 仍停在 8–10k，说明实际还在 CPU 上跑或 bf16 被关掉了。
-
-跑完后这些数字会被真实值替代：`results/report.md` 的 **## 0. 运行证据** 一节会列出
-设备型号、驱动、显存峰值、GPU 利用率、git commit、config hash 与每阶段起止时间。
+**调参入口**：`expectations.py` 顶部的 `TIER_THROUGHPUT`、`OVERHEAD_S`、`QUANT_MIN_COMPRESSION`。
+换机器或换模型规模时改这里，文档不用跟着改。
 
 ### Token 能做什么
 

@@ -125,6 +125,23 @@ python pipeline.py --config configs/cloud.yaml --device cuda
 也就是说，"这组 PPL 是在哪台机器、哪个 commit、哪份配置上跑出来的"是报告的一部分，
 不是脚注。没有 `run_manifest.json` 时该节会明确写"无法核对"，而不是留空。
 
+### 可复现：预期窗口自动比对
+
+要让别人复现，光有输出还不够——得能一眼看出"这次跑得对不对"。
+`expectations.py` 用配置本身推算窗口：
+
+```
+tokens = steps × batch × seq × grad_accum        # step12 的有效 batch
+计算量 ≈ tokens × 6 × N                          # N = 3.1M（tiny）
+吞吐窗口 = 设备峰值 × MFU 2–10% / (6N)
+总耗时窗口 = tokens / 吞吐 + 30–120s 固定开销
+```
+
+跑完之后 `report.md` 的 **## 8. 实测 vs 预期** 会逐项判定（符合 / 偏低 / 偏高 / 缺失），
+超出窗口时直接点名并提示排查方向。最有用的一条是**吞吐**：如果 GPU 上的
+`tokens_per_sec` 与 CPU 基线（约 8.5k）同量级，判定为"偏低"——这能抓出"悄悄退回 CPU 跑"
+或"bf16 被关闭"这类绿灯下的故障。
+
 免费笔记本环境也能跑：ModelScope A10 支持 bf16；Colab/Kaggle 的 T4、P100 不支持，pipeline 会检测
 compute capability 并自动降级；先用 `cloud_smoke.yaml`（10 分钟）验证，再换 `cloud.yaml`。
 Kaggle 记得先在设置里打开 Internet；AI Studio 联网受限时用 `PIP_INDEX_URL` 指镜像源。
