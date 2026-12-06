@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Kaggle script kernel: run the Step 23 capstone and print the report.
+
+Kaggle runs this file (`kernel_type: script`). The repository is mounted read-only
+under `/kaggle/input/<dataset-slug>/`, so everything is copied to `/kaggle/working`
+first, then `run_and_record.sh` produces logs + manifest + handoff zip.
+
+Nothing here is Kaggle-specific except the paths; running it locally does the same.
+"""
+from __future__ import annotations
+
+import glob
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+DATASET_GLOBS = ("/kaggle/input/*/step23", "/kaggle/input/*/*/step23")
+WORK = Path("/kaggle/working")
+REPO = WORK / "repo"
+OUT = WORK / "capstone_results"
+
+
+def find_repo() -> Path:
+    for pattern in DATASET_GLOBS:
+        for hit in sorted(glob.glob(pattern)):
+            return Path(hit).parent
+    raise SystemExit("[fail] no 'step23/' under /kaggle/input — is the dataset attached?")
+
+
+def main() -> int:
+    repo = find_repo()
+    print(f"[kernel] repo: {repo}")
+
+    if REPO.exists():
+        shutil.rmtree(REPO)
+    shutil.copytree(repo, REPO, symlinks=True)
+    step23 = REPO / "step23"
+    if not step23.is_dir():
+        raise SystemExit(f"[fail] {step23} missing after copy")
+
+    env = dict(os.environ)
+    env.setdefault("CONFIG", "configs/cloud_smoke.yaml")
+    env.setdefault("PLATFORM", "kaggle")
+    env.setdefault("RUN_ID", os.environ.get("KAGGLE_KERNEL_RUN_TYPE", "kaggle"))
+
+    print(f"[kernel] config={env['CONFIG']} platform={env['PLATFORM']}")
+    proc = subprocess.run(["bash", "run_and_record.sh"], cwd=step23, env=env)
+
+    results = step23 / "results"
+    if results.is_dir():
+        if OUT.exists():
+            shutil.rmtree(OUT)
+        shutil.copytree(results, OUT)
+        report = OUT / "report.md"
+        if report.exists():
+            print("\n===== report.md (head) =====")
+            print(report.read_text(encoding="utf-8")[:6000])
+        print(f"\n[kernel] artifacts under {OUT}")
+
+    if proc.returncode != 0:
+        print(f"[kernel] pipeline exited {proc.returncode} — see logs above", file=sys.stderr)
+    return proc.returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

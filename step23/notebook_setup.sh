@@ -40,10 +40,15 @@ except ImportError:
     pass
 
 print("torch", torch.__version__, "| cuda available:", torch.cuda.is_available())
-if torch.cuda.is_available():
-    print(torch.cuda.get_device_name(0), "| capability", torch.cuda.get_device_capability(0))
-else:
+if not torch.cuda.is_available():
     print("[fail] no CUDA device; this script is for GPU notebooks.")
+    sys.exit(1)
+
+major, minor = torch.cuda.get_device_capability(0)
+print(torch.cuda.get_device_name(0), "| capability", f"{major}.{minor}")
+if major < 7:                      # P100 is 6.0: modern PyTorch wheels dropped it
+    print(f"[fail] compute capability {major}.{minor} is too old for current PyTorch "
+          f"wheels; pick T4/L4/A10/A100 instead (Kaggle: machine_shape NvidiaTeslaT4).")
     sys.exit(1)
 PY
 
