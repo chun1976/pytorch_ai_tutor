@@ -347,6 +347,20 @@ def main() -> None:
     if args.device:
         config["device"] = args.device
 
+    # bf16 needs Ampere+ (T4/Turing has no bf16). Fall back with a warning instead
+    # of letting autocast fail inside step12.
+    if config.get("bf16") and str(config.get("device")).startswith("cuda"):
+        try:
+            import torch
+            major, _minor = torch.cuda.get_device_capability(0)
+            if major < 8:
+                print(f"[warn] GPU compute capability {major}.x has no bf16; "
+                      f"disabling bf16 (use fp32/fp16)")
+                config["bf16"] = False
+        except Exception as exc:                       # noqa: BLE001
+            print(f"[warn] cannot query GPU capability ({exc}); disabling bf16")
+            config["bf16"] = False
+
     checkpoints = HERE / config["paths"]["checkpoints"]
     results = HERE / config["paths"]["results"]
     checkpoints.mkdir(parents=True, exist_ok=True)

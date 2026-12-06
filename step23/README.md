@@ -92,7 +92,11 @@ python pipeline.py                           # tiny 全链路（~35s）
 python pipeline.py --until quant             # 截断
 python pipeline.py --only extension --force  # 单阶段重跑
 python pipeline.py --config configs/cloud.yaml --device cuda   # 云端
+bash colab_setup.sh                          # Colab / 任意单卡：检查 GPU → 补数据 → dry-run → 跑
 ```
+
+**T4 兼容**：T4（Turing）不支持 bf16，pipeline 检测到 compute capability < 8 会自动关闭 `bf16`
+并打印警告，而不是让 step12 的 autocast 报错。
 
 ---
 
@@ -122,7 +126,8 @@ dry-run 不创建任何产物、报告对缺失字段的容错、报告数值渲
 
 ## 9. 局限
 
-- 只跑了 tiny（CPU）：模型质量与云端不可比；cloud 配置**未在本机验证**（无 GPU）。
+- 只跑了 tiny（CPU）：模型质量与云端不可比；cloud 配置**未在 GPU 上实测**（本机无 GPU）。
+  `colab_setup.sh` 已准备好：Colab 免费 T4 即可跑（自动关 bf16），跑完把 `results/report.md` 贴回即可补真实数字。
 - 对齐只做 SFT；DPO 阶段未接入（step13 的 checkpoint 目录与 step12 不同，需要另一层适配）。
 - 服务探针是进程内 TestClient，不是真实端口压测；并发/尾延迟见 Step 17。
 - 扩展只做了 PPL 探针，没有 needle 微调（Step 19 的完整指标在那一章）。
