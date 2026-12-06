@@ -111,9 +111,10 @@ python pipeline.py --config configs/cloud.yaml --device cuda
 `cloud.yaml` 把步数、seq_len、batch 调大，并把 `bf16: true` 传给 step12 的预训练脚本。
 本机没有可用 GPU，这一档**未验证**——README 里如实标注。
 
-免费笔记本环境也能跑：Colab 的 T4、Kaggle 的 P100/T4 都不支持 bf16，pipeline 会检测
+免费笔记本环境也能跑：ModelScope A10 支持 bf16；Colab/Kaggle 的 T4、P100 不支持，pipeline 会检测
 compute capability 并自动降级；先用 `cloud_smoke.yaml`（10 分钟）验证，再换 `cloud.yaml`。
-Kaggle 记得先在设置里打开 Internet，否则 `pip install` 会失败。
+Kaggle 记得先在设置里打开 Internet；AI Studio 联网受限时用 `PIP_INDEX_URL` 指镜像源。
+统一入口是 `notebook_setup.sh`（可用 `WORKDIR` 与 `PIP_INDEX_URL` 覆盖默认值）。
 
 ---
 

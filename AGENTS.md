@@ -196,7 +196,7 @@ torch-ai-tutor/
 │   ├── quant_gpt.py           # int8 PTQ for the Step 12 GPT (reuses step15 utils)
 │   ├── capstone_report.py     # results/*.json → report.md (missing-tolerant)
 │   ├── configs/               # tiny (CPU) / cloud_smoke (10 min GPU) / cloud (full)
-│   ├── colab_setup.sh         # Colab/单卡：GPU 检查 → 数据 → dry-run → cloud profile
+│   ├── notebook_setup.sh      # Notebook/单卡：设备检查 → 数据 → dry-run → smoke/full
 │   └── step-23-capstone.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)

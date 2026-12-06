@@ -92,21 +92,31 @@ python pipeline.py                           # tiny 全链路（~35s）
 python pipeline.py --until quant             # 截断
 python pipeline.py --only extension --force  # 单阶段重跑
 python pipeline.py --config configs/cloud.yaml --device cuda   # 云端
-bash colab_setup.sh                          # Colab / 任意单卡：检查 GPU → 补数据 → dry-run → 跑
+bash notebook_setup.sh                       # 任意单卡/Notebook：检查设备 → 补数据 → dry-run → 跑
 ```
 
 **T4/P100 兼容**：T4（Turing）与 P100（Pascal）都不支持 bf16，pipeline 检测到
 compute capability < 8 会自动关闭 `bf16` 并打印警告，而不是让 step12 的 autocast 报错。
 
-**Colab / Kaggle（备份环境）**：
+**浏览器 Notebook 环境（按适配度排序）**：
 
-| 项 | Colab | Kaggle |
-|---|---|---|
-| 免费 GPU | T4 16GB | P100 16GB 或 2×T4（30 小时/周） |
-| bf16 | 不支持 | 不支持（自动降级） |
-| 联网 | 默认开 | **需手动打开 Internet**（装依赖） |
-| 持久化 | 临时盘 | `/kaggle/working` + Save Version |
-| 首次跑 | `CONFIG=configs/cloud_smoke.yaml bash colab_setup.sh` | 同上（先开 Internet） |
+| 平台 | GPU | bf16 | 备注 |
+|---|---|---|---|
+| 魔搭 ModelScope | A10 24G | ✅ | 最接近 Colab，首选；每月免费时长 |
+| 百度 AI Studio | V100 / A100 | V100 ❌ / A100 ✅ | 需实名；联网受限，用 `PIP_INDEX_URL` 指向镜像源 |
+| Google Colab | T4（Pro: L4/A100） | T4 ❌ | 临时盘，注意保存 |
+| Kaggle | P100 / 2×T4 | ❌ | 30 小时/周；**需手动开 Internet**；Save Version 固化 |
+| 腾讯 Cloud Studio | T4 | ❌ | VS Code 体验，按分钟计费 |
+
+```bash
+# 任意平台：先确认 GPU，再跑 smoke
+bash notebook_setup.sh
+CONFIG=configs/cloud.yaml bash notebook_setup.sh        # 跑通后换全量
+WORKDIR=/home/aistudio/work bash notebook_setup.sh      # 仓库不在当前目录
+PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple bash notebook_setup.sh
+```
+
+脚本会拒绝昇腾 NPU / ROCm（DCU）环境并说明原因——本章只支持 CUDA/CPU。
 
 `cloud_smoke.yaml` 是 400 步预训练 + 100 步 SFT（seq 256），T4/P100 上 10 分钟内出报告；
 跑通后再换 `cloud.yaml`。
@@ -140,7 +150,7 @@ dry-run 不创建任何产物、报告对缺失字段的容错、报告数值渲
 ## 9. 局限
 
 - 只跑了 tiny（CPU）：模型质量与云端不可比；cloud 配置**未在 GPU 上实测**（本机无 GPU）。
-  `colab_setup.sh` 已准备好：Colab 免费 T4 即可跑（自动关 bf16），跑完把 `results/report.md` 贴回即可补真实数字。
+  `notebook_setup.sh` 已准备好：ModelScope A10 或 Colab/Kaggle 免费卡都能跑（自动处理 bf16），跑完把 `results/report.md` 贴回即可补真实数字。
 - 对齐只做 SFT；DPO 阶段未接入（step13 的 checkpoint 目录与 step12 不同，需要另一层适配）。
 - 服务探针是进程内 TestClient，不是真实端口压测；并发/尾延迟见 Step 17。
 - 扩展只做了 PPL 探针，没有 needle 微调（Step 19 的完整指标在那一章）。
