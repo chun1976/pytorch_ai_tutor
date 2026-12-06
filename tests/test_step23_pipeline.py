@@ -170,6 +170,7 @@ def test_handoff_zip_contains_manifest_and_logs(tmp_path):
     results = tmp_path / "results"
     (results / "logs").mkdir(parents=True)
     (results / "logs" / "modelscope_cloud_smoke_1.log").write_text("hello\n")
+    (results / "environment.txt").write_text("torch==2.4.0\n")
     (results / "run_manifest.json").write_text(json.dumps({
         "platform": "modelscope", "device": "NVIDIA A10", "torch": "2.4.0",
         "cuda": "12.1", "vram_gb": 24.0, "git_commit": "abc1234",
@@ -185,6 +186,7 @@ def test_handoff_zip_contains_manifest_and_logs(tmp_path):
         names = handle.namelist()
     assert "results/run_manifest.json" in names
     assert "results/logs/modelscope_cloud_smoke_1.log" in names
+    assert "results/environment.txt" in names
 
 
 # ---------------------------------------------------------------------------
