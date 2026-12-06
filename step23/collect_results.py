@@ -40,16 +40,29 @@ def summary(results: Path) -> str:
     lines = ["## Capstone 运行摘要", "",
              f"- platform: `{platform}`", f"- device: `{device}`"]
     if manifest:
+        vram = manifest.get("vram_gb")
         lines.append(f"- torch {manifest.get('torch')} / cuda {manifest.get('cuda')} / "
-                     f"vram {manifest.get('vram_gb')}GB / commit {manifest.get('git_commit')}"
+                     f"vram {vram}GB" if vram else
+                     f"- torch {manifest.get('torch')} / cuda {manifest.get('cuda')} / vram -")
+        lines.append(f"- commit {manifest.get('git_commit')}"
                      f"{' (dirty)' if manifest.get('git_dirty') else ''}")
         lines.append(f"- config `{manifest.get('config')}` sha {manifest.get('config_sha256')}, "
                      f"exit {manifest.get('exit_code')}")
+    if manifest.get("gpu_samples"):
+        lines.append(f"- GPU: {manifest['gpu_samples']} samples, peak "
+                     f"{manifest.get('gpu_peak_mem_mb')}MB / {manifest.get('gpu_peak_util')}% util")
     lines += [f"- completed: {', '.join(state.get('completed', [])) or '无'}", "",
               "| stage | seconds |", "|---|---|"]
     for name in STAGES:
         payload = stage[name]
         lines.append(f"| {name} | {payload.get('seconds', '-')} |")
+
+    pretrain = _read(results / "pretrain" / "pretrain.json")
+    speeds = [rec["tokens_per_sec"] for rec in pretrain.get("records", [])
+              if rec.get("tokens_per_sec")]
+    if speeds:
+        speeds.sort()
+        lines.append(f"- pretrain: {len(speeds)} steps, median {speeds[len(speeds) // 2]:.0f} tok/s")
 
     quant = stage["quant"]
     if quant:
@@ -79,7 +92,9 @@ def package(results: Path, out: Path) -> Path:
               results / "run_manifest.json",
               results / "pretrain" / "pretrain.json"]
     wanted += [results / f"{name}.json" for name in STAGES]
-    wanted += sorted((results / "logs").glob("*.log")) if (results / "logs").is_dir() else []
+    if (results / "logs").is_dir():
+        wanted += sorted((results / "logs").glob("*.log"))
+        wanted += sorted((results / "logs").glob("*.csv"))
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in wanted:
             if path.exists():

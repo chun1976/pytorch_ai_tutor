@@ -29,15 +29,45 @@ def _fmt(value, digits: int = 2) -> str:
 
 
 def _stage_table(stages: list[str], results: dict[str, dict]) -> list[str]:
-    lines = ["| 阶段 | 状态 | 耗时 s | 设备 |", "|---|---|---|---|"]
+    lines = ["| 阶段 | 状态 | 耗时 s | CPU s | 开始 (UTC) | 设备 |",
+             "|---|---|---|---|---|---|"]
     for name in stages:
         payload = results.get(name)
         if payload is None:
-            lines.append(f"| {name} | 缺失 | - | - |")
-        else:
-            lines.append(f"| {name} | ok | {_fmt(payload.get('seconds'), 1)} | "
-                         f"{payload.get('device', '-')} |")
+            lines.append(f"| {name} | 缺失 | - | - | - | - |")
+            continue
+        command = payload.get("command")
+        cpu = command.get("cpu_seconds") if isinstance(command, dict) else None
+        lines.append(f"| {name} | ok | {_fmt(payload.get('seconds'), 1)} | "
+                     f"{_fmt(cpu, 1)} | {payload.get('started_at', '-')} | "
+                     f"{payload.get('device', '-')} |")
     return lines
+
+
+def _evidence(results_dir: Path) -> list[str]:
+    """Facts that make the numbers auditable: where, on what, from which commit."""
+    manifest = _read(results_dir / "run_manifest.json")
+    if not manifest:
+        return ["（缺失 run_manifest.json：未用 run_and_record.sh 运行，"
+                "设备与版本无法核对）", ""]
+    lines = ["| 项 | 值 |", "|---|---|",
+             f"| 平台 | {manifest.get('platform', '?')} |",
+             f"| 设备 | {manifest.get('device', '?')} |",
+             f"| 显存 | {_fmt(manifest.get('vram_gb'), 1)} GB |",
+             f"| 算力等级 | {manifest.get('capability', '?')} |",
+             f"| 驱动 | {manifest.get('driver', '?')} |",
+             f"| torch / cuda | {manifest.get('torch', '?')} / {manifest.get('cuda', '?')} |",
+             f"| git commit | {manifest.get('git_commit', '?')}"
+             f"{' (dirty)' if manifest.get('git_dirty') else ''} |",
+             f"| config | `{manifest.get('config', '?')}` "
+             f"sha {manifest.get('config_sha256', '?')} |",
+             f"| 起止 (UTC) | {manifest.get('started', '?')} → {manifest.get('finished', '?')} |",
+             f"| 退出码 | {manifest.get('exit_code', '?')} |"]
+    if manifest.get("gpu_samples"):
+        lines += [f"| GPU 采样 | {manifest['gpu_samples']} 次，"
+                  f"峰值显存 {manifest.get('gpu_peak_mem_mb')} MB，"
+                  f"峰值利用率 {manifest.get('gpu_peak_util')}% |"]
+    return lines + [""]
 
 
 def _pretrain_curve(pretrain_json: Path) -> list[str]:
@@ -71,6 +101,7 @@ def write_report(step23_dir: Path, results_dir: Path) -> Path:
              f"- 失败阶段：{(state.get('failed') or {}).get('stage', '无')}",
              ""]
 
+    lines += ["## 0. 运行证据（设备 / 版本 / 提交）", "", *_evidence(results_dir), ""]
     lines += ["## 1. 阶段概览", "", *_stage_table(stages, results), ""]
 
     lines += ["## 2. 预训练曲线（step12）", ""]

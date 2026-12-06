@@ -52,6 +52,44 @@ def _git(*args: str) -> str:
         return ""
 
 
+def _gpu_driver() -> str:
+    try:
+        proc = subprocess.run(["nvidia-smi", "--query-gpu=driver_version",
+                               "--format=csv,noheader"], capture_output=True,
+                              text=True, timeout=15)
+        return proc.stdout.strip().splitlines()[0] if proc.stdout.strip() else "?"
+    except (OSError, subprocess.TimeoutExpired, IndexError):
+        return "?"
+
+
+def _gpu_stats(csv_path: str) -> dict:
+    """Summarise ``nvidia-smi -l`` samples (timestamp, util%, mem_used, mem_total, temp, power)."""
+    path = Path(csv_path)
+    if not csv_path or not path.exists():
+        return {}
+    util, mem, samples = [], [], 0
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        parts = [part.strip() for part in line.split(",")]
+        if len(parts) < 3:
+            continue
+        try:
+            used = float(parts[2])
+        except ValueError:
+            continue
+        samples += 1
+        mem.append(used)
+        try:
+            util.append(float(parts[1]))
+        except ValueError:
+            pass
+    if not samples:
+        return {}
+    return {"gpu_samples": samples,
+            "gpu_peak_mem_mb": round(max(mem), 0),
+            "gpu_peak_util": round(max(util), 0) if util else None,
+            "gpu_avg_util": round(sum(util) / len(util), 1) if util else None}
+
+
 def _device() -> dict:
     info: dict = {"torch": None, "cuda": None, "device": "cpu", "capability": None,
                   "vram_gb": None}
@@ -71,7 +109,8 @@ def _device() -> dict:
     return info
 
 
-def build(config: str, log: str, started: str, exit_code: int) -> dict:
+def build(config: str, log: str, started: str, exit_code: int,
+          gpu_csv: str = "") -> dict:
     config_path = Path(config)
     if not config_path.is_absolute():
         config_path = HERE / config_path
@@ -84,6 +123,7 @@ def build(config: str, log: str, started: str, exit_code: int) -> dict:
         "python": sys.version.split()[0],
         "system": py_platform.platform(),
         **_device(),
+        "driver": _gpu_driver(),
         "git_commit": _git("rev-parse", "--short", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain")),
         "config": str(config),
@@ -92,6 +132,7 @@ def build(config: str, log: str, started: str, exit_code: int) -> dict:
         "finished": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "exit_code": exit_code,
         "log": log,
+        **_gpu_stats(gpu_csv),
     }
 
 
@@ -102,6 +143,7 @@ def main() -> int:
     parser.add_argument("--log", default="")
     parser.add_argument("--started", default="")
     parser.add_argument("--exit-code", type=int, default=0)
+    parser.add_argument("--gpu-csv", default="")
     parser.add_argument("--out", default=str(HERE / "results" / "run_manifest.json"))
     args = parser.parse_args()
 
@@ -109,15 +151,18 @@ def main() -> int:
         print(detect_platform())
         return 0
 
-    payload = build(args.config, args.log, args.started, args.exit_code)
+    payload = build(args.config, args.log, args.started, args.exit_code,
+                    gpu_csv=args.gpu_csv)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
                    encoding="utf-8")
     print(f"[manifest] {out}")
-    for key in ("platform", "device", "capability", "torch", "vram_gb",
-                "config_sha256", "exit_code"):
-        print(f"  {key}: {payload.get(key)}")
+    for key in ("platform", "device", "capability", "driver", "torch", "vram_gb",
+                "config_sha256", "exit_code", "gpu_samples", "gpu_peak_mem_mb",
+                "gpu_peak_util"):
+        if key in payload:
+            print(f"  {key}: {payload.get(key)}")
     return 0
 
 

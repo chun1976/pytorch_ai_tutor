@@ -111,6 +111,20 @@ python pipeline.py --config configs/cloud.yaml --device cuda
 `cloud.yaml` 把步数、seq_len、batch 调大，并把 `bf16: true` 传给 step12 的预训练脚本。
 本机没有可用 GPU，这一档**未验证**——README 里如实标注。
 
+### 每次运行都要留下证据
+
+`run_and_record.sh` 把整段输出 `tee` 到 `results/logs/`，并且：
+
+- 每个 stage 的**子进程 stdout/stderr 完整落盘**（`stage_pretrain.log` 等），
+  而不是只留最后 400 字符；
+- 记录 `started_at` / `finished_at`、wall 时间、**CPU 时间**（`cpu_seconds`，可看出是单线程还是多核）；
+- `nvidia-smi` 每 2 秒采样，写入 `*_gpu.csv`，manifest 汇总峰值显存与利用率；
+- `run_manifest.json` 记下平台、GPU 型号、算力等级、驱动、torch/cuda、git commit、config hash、退出码；
+- `report.md` 增加 **## 0. 运行证据** 一节，把上述事实摆在数字前面。
+
+也就是说，"这组 PPL 是在哪台机器、哪个 commit、哪份配置上跑出来的"是报告的一部分，
+不是脚注。没有 `run_manifest.json` 时该节会明确写"无法核对"，而不是留空。
+
 免费笔记本环境也能跑：ModelScope A10 支持 bf16；Colab/Kaggle 的 T4、P100 不支持，pipeline 会检测
 compute capability 并自动降级；先用 `cloud_smoke.yaml`（10 分钟）验证，再换 `cloud.yaml`。
 Kaggle 记得先在设置里打开 Internet；AI Studio 联网受限时用 `PIP_INDEX_URL` 指镜像源。

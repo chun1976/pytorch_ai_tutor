@@ -185,3 +185,39 @@ def test_handoff_zip_contains_manifest_and_logs(tmp_path):
         names = handle.namelist()
     assert "results/run_manifest.json" in names
     assert "results/logs/modelscope_cloud_smoke_1.log" in names
+
+
+# ---------------------------------------------------------------------------
+# GPU sampling + evidence section
+# ---------------------------------------------------------------------------
+from run_manifest import _gpu_stats  # noqa: E402
+
+
+def test_gpu_stats_summarises_samples(tmp_path):
+    csv = tmp_path / "gpu.csv"
+    csv.write_text(
+        "2026/12/06 10:00:00.000, 42, 1500, 24564, 55, 68.2\n"
+        "2026/12/06 10:00:02.000, 88, 2310, 24564, 61, 92.5\n"
+        "2026/12/06 10:00:04.000, [N/A], [N/A], 24564, 58, 70.0\n")
+    stats = _gpu_stats(str(csv))
+    assert stats["gpu_samples"] == 2
+    assert stats["gpu_peak_mem_mb"] == 2310
+    assert stats["gpu_peak_util"] == 88
+    assert stats["gpu_avg_util"] == 65.0
+    assert _gpu_stats("") == {}
+
+
+def test_report_shows_evidence(tmp_path):
+    results = tmp_path / "results"
+    results.mkdir()
+    (results / "run_manifest.json").write_text(json.dumps({
+        "platform": "modelscope", "device": "NVIDIA A10", "vram_gb": 24.0,
+        "capability": "8.6", "driver": "550.90", "torch": "2.4.0", "cuda": "12.1",
+        "git_commit": "abc1234", "git_dirty": False,
+        "config": "configs/cloud_smoke.yaml", "config_sha256": "deadbeef",
+        "started": "2026-12-06T10:00:00Z", "finished": "2026-12-06T10:03:00Z",
+        "exit_code": 0, "gpu_samples": 90, "gpu_peak_mem_mb": 2310,
+        "gpu_peak_util": 88}))
+    text = write_report(HERE, results).read_text(encoding="utf-8")
+    assert "## 0. 运行证据" in text
+    assert "NVIDIA A10" in text and "deadbeef" in text and "2310 MB" in text

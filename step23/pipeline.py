@@ -38,23 +38,50 @@ class StageError(RuntimeError):
     pass
 
 
+def utcnow() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
-def run_command(command: list[str], cwd: Path, dry_run: bool) -> dict:
+def run_command(command: list[str], cwd: Path, dry_run: bool,
+                log_dir: Path | None = None, tag: str | None = None) -> dict:
     printable = " ".join(str(part) for part in command)
     print(f"  $ (cd {cwd.name} && {printable})")
     if dry_run:
         return {"dry_run": True, "command": printable}
+    cpu_before = _child_cpu_seconds()
     started = time.perf_counter()
     result = subprocess.run([str(part) for part in command], cwd=str(cwd),
                             capture_output=True, text=True)
     elapsed = round(time.perf_counter() - started, 1)
+    cpu_used = round(_child_cpu_seconds() - cpu_before, 1)
+    log_path = None
+    if log_dir is not None and tag:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_path = log_dir / f"{tag}.log"
+        log_path.write_text(
+            f"$ {' '.join(str(part) for part in command)}\n"
+            f"[exit] {result.returncode}  [wall] {elapsed}s  [cpu] {cpu_used}s\n\n"
+            f"--- stdout ---\n{result.stdout}\n--- stderr ---\n{result.stderr}\n",
+            encoding="utf-8")
     if result.returncode != 0:
         tail = (result.stderr or result.stdout)[-1200:]
         raise StageError(f"command failed ({result.returncode}): {printable}\n{tail}")
-    return {"command": printable, "seconds": elapsed,
+    return {"command": printable, "seconds": elapsed, "cpu_seconds": cpu_used,
+            "log": str(log_path) if log_path else None,
             "stdout_tail": result.stdout[-400:]}
+
+
+def _child_cpu_seconds() -> float:
+    """CPU seconds burned by all reaped children (Linux/macOS)."""
+    try:
+        import resource
+        usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+        return usage.ru_utime + usage.ru_stime
+    except Exception:                                  # noqa: BLE001
+        return 0.0
 
 
 def load_step12_module():
@@ -159,7 +186,8 @@ def stage_pretrain(ctx: dict) -> dict:
                "--sample-every", str(max(1, cfg["steps"] // 2))]
     if ctx["config"].get("bf16"):
         command.append("--bf16")
-    info = run_command(command, cwd=STEP12, dry_run=ctx["dry_run"])
+    info = run_command(command, cwd=STEP12, dry_run=ctx["dry_run"],
+                       log_dir=ctx.get("log_dir"), tag="stage_pretrain")
     checkpoint = ctx["checkpoints"] / "pretrain" / "latest.pt"
     result = {"command": info, "checkpoint": str(checkpoint),
               "exists": checkpoint.exists() or ctx["dry_run"]}
@@ -183,7 +211,8 @@ def stage_sft(ctx: dict) -> dict:
                "--seed", str(ctx["config"]["seed"]),
                "--checkpoint-dir", str(Path("..") / "step23" / "checkpoints" / "sft"),
                "--out-dir", str(Path("..") / "step23" / "results" / "sft")]
-    info = run_command(command, cwd=STEP12, dry_run=ctx["dry_run"])
+    info = run_command(command, cwd=STEP12, dry_run=ctx["dry_run"],
+                       log_dir=ctx.get("log_dir"), tag="stage_sft")
     checkpoint = ctx["checkpoints"] / "sft" / "sft.pt"
     result = {"command": info, "checkpoint": str(checkpoint),
               "exists": checkpoint.exists() or ctx["dry_run"]}
@@ -206,7 +235,8 @@ def stage_quant(ctx: dict) -> dict:
                "--eval-samples", str(cfg["eval_samples"]),
                "--seq-len", str(cfg["seq_len"]),
                "--out", str(out_path)]
-    info = run_command(command, cwd=HERE, dry_run=ctx["dry_run"])
+    info = run_command(command, cwd=HERE, dry_run=ctx["dry_run"],
+                       log_dir=ctx.get("log_dir"), tag="stage_quant")
     result = {"command": info, "out": str(out_path)}
     if out_path.exists():
         result.update(json.loads(out_path.read_text(encoding="utf-8")))
@@ -377,7 +407,8 @@ def main() -> None:
     state["config_hash"] = config_hash
 
     ctx = {"config": config, "checkpoints": checkpoints, "results": results,
-           "python": sys.executable, "dry_run": args.dry_run}
+           "python": sys.executable, "dry_run": args.dry_run,
+           "log_dir": results / "logs"}
 
     stages = select_stages(args.only, args.until)
 
@@ -390,6 +421,7 @@ def main() -> None:
             continue
         print(f"[stage] {name}")
         started = time.perf_counter()
+        started_at = utcnow()
         try:
             payload = STAGE_FUNCS[name](ctx)
         except Exception as exc:  # noqa: BLE001
@@ -399,8 +431,10 @@ def main() -> None:
             print(f"[fail] {name}: {exc}")
             raise SystemExit(1)
         payload.update({"stage": name, "seconds": round(time.perf_counter() - started, 1),
+                        "started_at": started_at, "finished_at": utcnow(),
                         "device": config["device"], "platform": platform.platform(),
-                        "python": platform.python_version()})
+                        "python": platform.python_version(),
+                        "config_hash": config_hash})
         if args.dry_run:
             print(f"[done] {name} (dry-run, nothing written)")
             continue

@@ -120,6 +120,32 @@ PLATFORM=modelscope RUN_ID=ms_a10 bash run_and_record.sh     # 手工标记平�
 `run_and_record.sh` 用 `tee` 记录整段输出，因此 **GPU 检查失败也会留下日志与 manifest**（`exit_code` 非 0），
 不会出现"跑挂了但没证据"。
 
+### 预期耗时与自检（估算，非实测）
+
+**结论先放**：capstone 的 tiny 模型只有约 3.1M 参数，GPU 上瓶颈是"进程启动 + 数据加载"，
+不是算力。所以 A10 和 A100 的差距不会很大。
+
+| 档位 | pretrain tokens | A10 24G | A100 40/80G |
+|---|---|---|---|
+| `cloud_smoke`（400 步 × 16 × 256） | 1.64M | **1.5–3 分钟** | **1.2–2.5 分钟** |
+| `cloud`（2000 步 × 16 × 512） | 16.4M | **3–6 分钟** | **2.5–5 分钟** |
+
+推导（可复核，不是拍脑袋）：
+
+```
+每 token 计算量 ≈ 6 × N = 6 × 3.1e6 ≈ 1.9e7 FLOP
+cloud_smoke: 1.64e6 token × 1.9e7 ≈ 3.1e13 FLOP = 31 TFLOP
+A10 bf16 峰值 125 TFLOPS，小模型实际 MFU 3–8% → 3.8–10 TFLOPS
+  → 纯计算 3–8 秒；其余全是 4 个 stage 的 python/torch 启动与数据加载（20–80 秒）
+```
+
+本机 CPU 实测（i7-11800H，`tiny.yaml` 80 步）：**中位 8.5k tok/s**，
+对应有效算力约 1.6e11 FLOP/s。GPU 正常应达到 **≥5 万 tok/s**（A10 bf16），
+若日志里的 `tokens_per_sec` 仍停在 8–10k，说明实际还在 CPU 上跑或 bf16 被关掉了。
+
+跑完后这些数字会被真实值替代：`results/report.md` 的 **## 0. 运行证据** 一节会列出
+设备型号、驱动、显存峰值、GPU 利用率、git commit、config hash 与每阶段起止时间。
+
 ### Token 能做什么
 
 `MODELSCOPE_API_TOKEN` / `AISTUDIO_ACCESS_TOKEN` 是**产物通道**，不是算力通道：它们只能

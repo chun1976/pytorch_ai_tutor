@@ -35,7 +35,18 @@ fi
 
 mkdir -p results/logs
 LOG="results/logs/${PLATFORM}_${CONFIG_NAME}_${RUN_ID}.log"
+GPU_CSV="results/logs/${PLATFORM}_${CONFIG_NAME}_${RUN_ID}_gpu.csv"
 STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+# Sample the GPU every 2s for the whole run: peak memory / utilisation are
+# evidence that the job actually ran on the device the manifest claims.
+GPU_PID=""
+if command -v nvidia-smi >/dev/null 2>&1; then
+  nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw \
+    --format=csv,noheader,nounits -l 2 > "$GPU_CSV" 2>/dev/null &
+  GPU_PID=$!
+  trap 'kill "$GPU_PID" 2>/dev/null || true' EXIT
+fi
 
 # Tee everything (including the child script) into the log file.
 exec > >(tee -a "$LOG") 2>&1
@@ -52,9 +63,20 @@ bash "$SCRIPT_DIR/notebook_setup.sh"
 STATUS=$?
 
 echo
+if [ -n "$GPU_PID" ]; then
+  kill "$GPU_PID" 2>/dev/null || true
+  wait "$GPU_PID" 2>/dev/null || true
+  trap - EXIT
+fi
+
 echo "== manifest =="
 "$PYTHON" run_manifest.py --config "$CONFIG" --log "$LOG" \
-  --started "$STARTED" --exit-code "$STATUS"
+  --started "$STARTED" --exit-code "$STATUS" --gpu-csv "$GPU_CSV"
+
+echo
+echo "== gpu samples (last 5) =="
+tail -5 "$GPU_CSV" 2>/dev/null || echo "(no nvidia-smi samples)"
+echo "  full series: $GPU_CSV"
 
 echo
 echo "== handoff =="
