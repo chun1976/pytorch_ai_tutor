@@ -307,3 +307,86 @@ def test_collect_results_reports_expected_verdicts(tmp_path):
     assert "预期核对" in text
     assert "预训练吞吐 tok/s 偏低" in text          # CPU fallback is visible in the summary
     assert "int8 压缩比 符合" in text
+
+
+# ---------------------------------------------------------------------------
+# Hard gate + measured history (expectations stay predictions)
+# ---------------------------------------------------------------------------
+from expectations import HARD_GATE_FACTOR, hard_gate  # noqa: E402
+import history as measured_history  # noqa: E402
+from run_manifest import _checkpoint_fingerprints  # noqa: E402
+
+
+def test_hard_gate_rejects_cpu_rate_on_gpu():
+    assert hard_gate("cpu") == 0.0
+    assert hard_gate("NVIDIA A10") == expectations_cpu_baseline() * HARD_GATE_FACTOR
+
+    measured = {"tokens_per_sec": 30_000}          # 3.5x CPU: not a real GPU run
+    row = [r for r in expectation_rows(CLOUD_SMOKE, "NVIDIA A10", measured)
+           if "吞吐" in r["metric"]][0]
+    assert row["verdict"] == "偏低"
+
+    fast = {"tokens_per_sec": 130_000}
+    row = [r for r in expectation_rows(CLOUD_SMOKE, "NVIDIA A10", fast)
+           if "吞吐" in r["metric"]][0]
+    assert row["verdict"] == "符合"
+
+
+def expectations_cpu_baseline() -> float:
+    from expectations import CPU_BASELINE_TPS
+    return CPU_BASELINE_TPS
+
+
+def test_history_append_and_median(tmp_path):
+    results = tmp_path / "results"
+    (results / "pretrain").mkdir(parents=True)
+    (results / "run_manifest.json").write_text(json.dumps({
+        "platform": "modelscope", "device": "NVIDIA A10",
+        "config_sha256": "aaa", "exit_code": 0,
+        "started": "2026-12-06T10:00:00Z", "finished": "2026-12-06T10:02:00Z"}))
+    (results / "pretrain" / "pretrain.json").write_text(json.dumps({"records": [
+        {"step": 1, "tokens_per_sec": 120_000}]}))
+
+    record = measured_history.append(results)
+    assert record["tier"] == "a10" and record["tokens_per_sec"] == 120_000
+    assert record["duration_s"] == 120.0
+
+    # A second run the next day, then exclude the current (latest) one.
+    manifest = json.loads((results / "run_manifest.json").read_text())
+    manifest["finished"] = "2026-12-07T10:02:00Z"
+    (results / "run_manifest.json").write_text(json.dumps(manifest))
+    measured_history.append(results)
+
+    value, count = measured_history.median(results, "tokens_per_sec", tier="a10",
+                                           exclude_ts="2026-12-07T10:02:00Z")
+    assert count == 1                                # only the previous run
+    assert value == 120_000
+
+
+def test_report_compares_against_history(tmp_path):
+    results = tmp_path / "results"
+    (results / "pretrain").mkdir(parents=True)
+    manifest = {"platform": "modelscope", "device": "NVIDIA A10",
+                "config_summary": CLOUD_SMOKE, "config_sha256": "deadbeef",
+                "started": "2026-12-06T10:00:00Z", "finished": "2026-12-06T10:02:00Z",
+                "exit_code": 0}
+    (results / "run_manifest.json").write_text(json.dumps(manifest))
+    (results / "pretrain" / "pretrain.json").write_text(json.dumps({"records": [
+        {"step": 1, "tokens_per_sec": 120_000}]}))
+    (results / "measured_history.jsonl").write_text(json.dumps({
+        "ts": "2026-12-05T09:00:00Z", "platform": "modelscope", "device": "NVIDIA A10",
+        "tier": "a10", "tokens_per_sec": 100_000, "duration_s": 150}) + "\n")
+
+    text = write_report(HERE, results).read_text(encoding="utf-8")
+    assert "同档位历史（不含本次）" in text
+    assert "n=1" in text and "+20.0%" in text
+
+
+def test_checkpoint_fingerprints_record_hash_and_size(tmp_path):
+    (tmp_path / "pretrain").mkdir()
+    (tmp_path / "pretrain" / "latest.pt").write_bytes(b"not-a-real-checkpoint")
+    prints = _checkpoint_fingerprints(root=tmp_path)
+    entry = prints["pretrain/latest.pt"]
+    assert len(entry["sha256"]) == 16
+    assert "mb" in entry and entry["mb"] >= 0
+    assert "params" not in entry          # unreadable file: hash only, no crash
