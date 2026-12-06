@@ -1,0 +1,12 @@
+{
+  "checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/checkpoints/sft/sft.pt",
+  "lm_ppl": 187.2129,
+  "metric": "plain LM PPL on step12 val (not completion-only)",
+  "seq_len": 128,
+  "batches": 4,
+  "stage": "eval",
+  "seconds": 1.2,
+  "device": "cpu",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3"
+}

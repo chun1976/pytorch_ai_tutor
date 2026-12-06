@@ -1,0 +1,28 @@
+{
+  "command": {
+    "command": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/../.env/bin/python /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/quant_gpt.py --checkpoint /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/checkpoints/sft/sft.pt --device cpu --eval-samples 20 --seq-len 128 --out /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/results/ptq.json",
+    "seconds": 1.6,
+    "stdout_tail": "23/checkpoints/sft/sft.pt\",\n  \"quantized_linears\": 28,\n  \"ppl_fp32\": 187.8949,\n  \"ppl_int8\": 187.8724,\n  \"ppl_delta\": -0.0224,\n  \"storage_fp32_mb\": 11.8467,\n  \"storage_int8_mb\": 3.0077,\n  \"compression_ratio\": 3.9388,\n  \"latency_fp32_s\": 0.099,\n  \"latency_int8_s\": 0.105,\n  \"total_params\": 3105536,\n  \"eval_samples\": 20,\n  \"seq_len\": 128,\n  \"note\": \"PPL on Step 12 val, plain LM（非 completion-only）\"\n}\n"
+  },
+  "out": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/results/ptq.json",
+  "method": "ptq_int8_per_channel",
+  "checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/checkpoints/sft/sft.pt",
+  "quantized_linears": 28,
+  "ppl_fp32": 187.8949,
+  "ppl_int8": 187.8724,
+  "ppl_delta": -0.0224,
+  "storage_fp32_mb": 11.8467,
+  "storage_int8_mb": 3.0077,
+  "compression_ratio": 3.9388,
+  "latency_fp32_s": 0.099,
+  "latency_int8_s": 0.105,
+  "total_params": 3105536,
+  "eval_samples": 20,
+  "seq_len": 128,
+  "note": "PPL on Step 12 val, plain LM（非 completion-only）",
+  "stage": "quant",
+  "seconds": 1.6,
+  "device": "cpu",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3"
+}

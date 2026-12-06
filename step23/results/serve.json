@@ -1,0 +1,12 @@
+{
+  "requests": 3,
+  "tokens": 24,
+  "latency_p50_ms": 21.96,
+  "latency_p95_ms": 32.33,
+  "vocab_size": 1114,
+  "stage": "serve",
+  "seconds": 0.4,
+  "device": "cpu",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3"
+}

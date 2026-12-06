@@ -1,0 +1,37 @@
+# Step 23 capstone — cloud profile (single GPU, >=8GB)
+seed: 42
+device: cuda
+bf16: true
+
+paths:
+  checkpoints: checkpoints
+  results: results
+
+pretrain:
+  preset: tiny
+  steps: 2000
+  batch_size: 16
+  grad_accum: 4
+  seq_len: 512
+
+sft:
+  steps: 400
+  batch_size: 8
+  max_seq_len: 512
+
+quant:
+  eval_samples: 100
+  seq_len: 512
+
+eval:
+  batches: 20
+  batch_size: 8
+  seq_len: 512
+
+serve:
+  requests: 10
+  max_new_tokens: 32
+
+extension:
+  seq_lens: [512, 2048, 4096]
+  methods: [raw, pi, ntk]

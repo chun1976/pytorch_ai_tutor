@@ -1,0 +1,7 @@
+# Step 23 dependencies
+torch
+pyyaml
+
+# serve stage: in-process FastAPI probe (same stack as step17)
+fastapi
+httpx

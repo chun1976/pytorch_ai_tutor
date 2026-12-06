@@ -49,6 +49,7 @@ torch-ai-tutor/
 ├── step20/                 多模态（tiny CLIP + 投影层 + 图像描述）
 ├── step21/                 RAG（转换 / 切分 / BM25+dense / 引用 / 拒答 / 评测）
 ├── step22/                 Agent（ReAct / 三层记忆 / 记忆→知识 / 组合 / 版本门禁）
+├── step23/                 Capstone（预训练→SFT→量化→评估→服务→扩展 + 报告）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
 ├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–24）
@@ -139,6 +140,9 @@ cd step21 && python prepare_docs.py --input ../docs ../step17 --out data/docs_md
 
 # Step 22: Agent（离线评测 + 可选 LLM policy）
 cd step22 && python agent_eval.py
+
+# Step 23: Capstone 全链路（tiny，CPU ~35s）
+cd step23 && python pipeline.py
 ```
 
 ### 运行测试

@@ -1,111 +1,129 @@
 # Step 23：Capstone（端到端 mini-LLM）
 
-> **状态**：📝 规划中（尚未实现）
+> **状态**：✅ v1 已实现（pipeline 阶段编排 + report 自动生成；tiny 档 CPU 跑通，cloud 档同代码）
 > **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 23
-> **依赖**：Step 12–17 的核心链路 + 至少一个扩展（18/19/20/21/22）
-> **运行设备**：训练在云端 GPU（≥8GB）；本地 CPU 只跑推理/报告 smoke
-> **目标**：用一条命令串起「预训练 → 对齐 → 量化 → 评估 → 服务」，产出可复现实验报告。
+> **依赖**：Step 12（预训练/SFT）、Step 15（量化工具）、Step 17（服务）、Step 19（长上下文扩展）
+> **教程**：[step-23-capstone.md](step-23-capstone.md)
 
 ---
 
-## 1. 为什么需要 Capstone
+## 1. 这一步检验什么
 
-前面每一步都是单点实验；Capstone 检验的是：
+前面每一步都是单点实验。Capstone 只问四件事：
 
-- 资产能否串起来（tokenizer/checkpoint/数据）
-- 指标是否同口径
-- 失败能否定位（哪一步坏了）
-- 报告是否能让别人复现
-
----
-
-## 2. 学习目标
-
-1. 设计可编排的 pipeline（阶段化、可断点续跑）
-2. 统一各阶段的结果 schema
-3. 自动生成包含曲线/表格的 `report.md`
-4. 在云端 GPU 上控制总时长与成本
-5. 接入 RAG/Agent/长上下文等扩展
+1. 资产能否串起来（tokenizer / checkpoint / 数据）；
+2. 指标是否同口径；
+3. 失败能否定位（哪一步坏了、产物还在不在）；
+4. 别人能否按报告复现。
 
 ---
 
-## 3. 交付物
+## 2. 目录
 
 ```
 step23/
-├── pipeline.py        # 阶段编排：prepare → pretrain → sft → dpo → quant → eval → serve
-├── report.py          # 汇总 results/*.json → report.md
-├── configs/           # tiny / small / cloud 档位
+├── pipeline.py       # 阶段编排：prepare → pretrain → sft → quant → eval → serve → extension
+├── quant_gpt.py      # Step 12 GPT 的 int8 PTQ（复用 step15.quant_utils）
+├── capstone_report.py # results/*.json → report.md（缺字段不崩）
+├── configs/tiny.yaml # CPU smoke（80 + 60 步）
+├── configs/cloud.yaml# 单卡 GPU（2000 + 400 步，seq 512）
 ├── requirements.txt
-├── step-23-capstone.md
-└── tests/test_step23_pipeline.py
+└── results/          # 阶段 JSON、state.json、report.md
 ```
 
 ---
 
-## 4. 实现要点
+## 3. 阶段与产物
 
-1. **阶段化**：每个阶段有 `--stage`、独立输出、可跳过（资产存在时）。
-2. **配置**：`configs/tiny.yaml` 与 `configs/cloud.yaml`；CPU 只跑 tiny 的 smoke。
-3. **失败处理**：阶段失败时保留日志与中间产物，`--resume` 从断点继续。
-4. **报告**：loss 曲线、量化对比、评估表、RAG/Agent 指标、运行设备与耗时。
-5. **扩展**：至少接入 Step 18/19/20/21/22 之一，并在报告中单列。
-6. **资源**：记录 GPU 型号、显存、总耗时、tokens/s。
+| 阶段 | 做什么 | 产物 |
+|------|--------|------|
+| prepare | 校验 tokenizer/语料/SFT 数据，记录指纹 | `prepare.json` |
+| pretrain | 调用 step12 预训练（tiny） | `checkpoints/pretrain/latest.pt`、`results/pretrain/pretrain.json` |
+| sft | 从 pretrain 做指令微调 | `checkpoints/sft/sft.pt`、`sft.json` |
+| quant | int8 PTQ（**自行实现 GPT 适配层**，见 §5） | `ptq.json` |
+| eval | 同一 checkpoint 的 LM PPL | `eval.json` |
+| serve | 进程内 FastAPI TestClient 探针 | `serve.json` |
+| extension | Step 19 RoPE 扩展的 PPL 对比 | `extension.json` |
+| report | 汇总 → 报告 | `report.md` |
+
+断点语义：`state.json` 记录已完成阶段；只有"状态已完成 **且** 产物存在"才跳过，`--force` 强制重跑。
 
 ---
 
-## 5. 计划运行方式
+## 4. 实测（tiny，CPU，单线程）
+
+| 指标 | 值 |
+|------|----|
+| 预训练 | 80 步，val_loss **5.2958**，24.7s |
+| SFT | 60 步，val_loss **4.7992**，4.8s |
+| 量化 | PPL 187.8949 → **187.8724**（Δ −0.0224），压缩 **3.94x**，1.6s |
+| 评估 | LM PPL **187.2129**（4 batch × 8，seq 128），1.2s |
+| 服务探针 | 3 请求，p50 **22.0ms**，p95 **32.3ms** |
+| 扩展（RoPE） | 128：4.422（三种相同）；256：raw 4.4416 / pi 4.4338 / ntk 4.4411；512：raw 5.3267 / pi 5.3127 / ntk 5.3186 |
+| 总耗时 | ~35s（不含报告） |
+
+**口径说明**：评估是普通 LM PPL（非 completion-only），与量化阶段相同但采样批次不同，
+187.21 与 187.89 的差异来自 batch 组成，不是错误。
+
+---
+
+## 5. 集成时发现的真问题
+
+Step 15 的 `quantize_ptq.py` 面向 Step 13/14 的 `DecoderOnlyLM`：
+
+- 加载键是 `model_state_dict`，Step 12 是 `model`；
+- 配置键是 `model_config`，Step 12 是 `config`；
+- 模块结构也不同。
+
+直接传 `sft.pt` 会 `KeyError: 'model_state_dict'`。Capstone 的 `quant_gpt.py` 用 **step15 的
+`QuantLinear` / `model_size_mb`** 对 Step 12 GPT 做同一套 per-channel int8 量化，并把这一差异写进报告。
+这正是 capstone 应该暴露的问题：**"每一步都能跑"不等于"每一步能串起来"**。
+
+---
+
+## 6. 运行
 
 ```bash
-cd step23
-# 全链路（云端 GPU）
-python pipeline.py --config configs/cloud.yaml --device cuda --bf16
+cd step23 && source ../.env/bin/activate
+export CUDA_VISIBLE_DEVICES=""
 
-# 只跑到量化
-python pipeline.py --config configs/cloud.yaml --until quant
-
-# 生成报告
-python report.py --root .. --out results/report.md
+python pipeline.py --dry-run                 # 只打印命令，不写任何产物
+python pipeline.py                           # tiny 全链路（~35s）
+python pipeline.py --until quant             # 截断
+python pipeline.py --only extension --force  # 单阶段重跑
+python pipeline.py --config configs/cloud.yaml --device cuda   # 云端
 ```
 
 ---
 
-## 6. 验收标准
+## 7. 测试
 
-| 指标 | 目标 |
-|------|------|
-| 端到端 | 云端单卡跑通 12→17 主链路 |
-| 断点续跑 | 中断后 `--resume` 不重复已完成阶段 |
-| 报告 | `report.md` 含曲线、表格、设备、耗时、seed |
-| 扩展 | 至少一个 18/19/20/21/22 的指标 |
-| 可复现 | 固定配置与 seed，报告指标可重跑 |
+```bash
+CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step23_pipeline.py -q
+# 6 passed
+```
 
----
-
-## 7. 测试计划
-
-- 阶段依赖与跳过逻辑
-- `--until` 截断
-- 失败阶段不破坏已有产物
-- `report.py` 对缺失字段/空 results 的容错
-- dry-run 不实际训练
+覆盖：`--only`/`--until` 阶段选择、跳过条件（状态 + 产物 + force）、state 往返、
+dry-run 不创建任何产物、报告对缺失字段的容错、报告数值渲染。
 
 ---
 
-## 8. 风险与局限
+## 8. 验收对照
 
-- 云端 GPU 成本需提前估算；建议先 tiny + 20 步
-- 各阶段资产 gitignored，跨机器需同步 checkpoint
-- 小模型端到端指标较弱，报告应如实呈现
-- 扩展步骤会显著增加时长，需单独计时
+| 指标 | 目标 | 实测 | 结论 |
+|------|------|------|------|
+| 端到端 | 单卡跑通 12→17 主链路 | CPU tiny 全链路 ~35s | ✅（GPU 档同代码，未在本机执行） |
+| 断点续跑 | 中断后不重复 | 量化失败后重跑，前 3 阶段被跳过 | ✅ |
+| 报告 | 曲线/表格/设备/耗时/seed | `report.md` 自动生成 | ✅ |
+| 扩展 | 至少一个 18/19/20/21/22 | Step 19 RoPE PPL 对比（3 长度 × 3 方法） | ✅ |
+| 可复现 | 固定配置与 seed | seed=42，状态与阶段 JSON 留痕 | ✅ |
 
 ---
 
-## 9. DoD
+## 9. 局限
 
-- [ ] `pipeline.py --help` / `--dry-run` 正常
-- [ ] 云端 GPU 跑通 tiny 全链路；本地 CPU 可 dry-run
-- [ ] `results/report.md` 自动生成
-- [ ] 教程覆盖编排、配置、报告、复现
-- [ ] `tests/test_step23_pipeline.py` 通过
-- [ ] 根 `README.md` / `AGENTS.md` 登记
+- 只跑了 tiny（CPU）：模型质量与云端不可比；cloud 配置**未在本机验证**（无 GPU）。
+- 对齐只做 SFT；DPO 阶段未接入（step13 的 checkpoint 目录与 step12 不同，需要另一层适配）。
+- 服务探针是进程内 TestClient，不是真实端口压测；并发/尾延迟见 Step 17。
+- 扩展只做了 PPL 探针，没有 needle 微调（Step 19 的完整指标在那一章）。
+- 报告没有图（只有表格）；曲线可视化留给读者用 `results/pretrain/pretrain.json` 自行绘制。

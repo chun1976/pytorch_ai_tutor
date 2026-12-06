@@ -1,0 +1,17 @@
+{
+  "method": "ptq_int8_per_channel",
+  "checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/checkpoints/sft/sft.pt",
+  "quantized_linears": 28,
+  "ppl_fp32": 187.8949,
+  "ppl_int8": 187.8724,
+  "ppl_delta": -0.0224,
+  "storage_fp32_mb": 11.8467,
+  "storage_int8_mb": 3.0077,
+  "compression_ratio": 3.9388,
+  "latency_fp32_s": 0.099,
+  "latency_int8_s": 0.105,
+  "total_params": 3105536,
+  "eval_samples": 20,
+  "seq_len": 128,
+  "note": "PPL on Step 12 val, plain LM（非 completion-only）"
+}

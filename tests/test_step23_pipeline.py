@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Tests for Step 23: stage selection, resume/skip, dry-run, report tolerance.
+
+运行：
+    cd /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor
+    CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step23_pipeline.py -q
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+_PROJECT_ROOT = Path(__file__).parent.parent
+_STEP23 = _PROJECT_ROOT / "step23"
+if str(_STEP23) not in sys.path:
+    sys.path.insert(0, str(_STEP23))
+
+from pipeline import (  # noqa: E402
+    HERE,
+    STAGES,
+    load_state,
+    save_state,
+    select_stages,
+    should_skip,
+    stage_eval,
+    stage_extension,
+    stage_pretrain,
+)
+from capstone_report import write_report  # noqa: E402
+
+
+def test_select_stages_only_and_until():
+    assert select_stages("quant", None) == ["quant"]
+    assert select_stages(None, "sft") == ["prepare", "pretrain", "sft"]
+    assert select_stages(None, None) == list(STAGES)
+
+
+def test_should_skip_requires_state_and_file(tmp_path):
+    state = {"completed": ["eval"]}
+    assert should_skip("eval", state, tmp_path, force=False) is False   # no file
+    (tmp_path / "eval.json").write_text("{}")
+    assert should_skip("eval", state, tmp_path, force=False) is True
+    assert should_skip("eval", state, tmp_path, force=True) is False
+    assert should_skip("serve", state, tmp_path, force=False) is False
+
+
+def test_state_roundtrip(tmp_path):
+    path = tmp_path / "state.json"
+    save_state(path, {"completed": ["prepare"], "failed": None})
+    assert load_state(path)["completed"] == ["prepare"]
+
+
+def test_dry_run_stages_write_nothing(tmp_path):
+    ctx = {"config": {"pretrain": {"preset": "tiny", "steps": 1, "batch_size": 2,
+                                   "grad_accum": 1, "seq_len": 8},
+                      "sft": {"max_seq_len": 8}, "device": "cpu", "seed": 0},
+           "checkpoints": tmp_path / "ckpt", "results": tmp_path / "res",
+           "python": sys.executable, "dry_run": True}
+    assert stage_pretrain(ctx)["command"]["dry_run"] is True
+    assert stage_eval(ctx)["dry_run"] is True
+    assert stage_extension(ctx)["dry_run"] is True
+    assert not (tmp_path / "ckpt").exists()
+    assert not (tmp_path / "res").exists()
+
+
+def test_report_marks_missing_stages(tmp_path):
+    results = tmp_path / "results"
+    results.mkdir()
+    path = write_report(HERE, results)
+    text = path.read_text(encoding="utf-8")
+    assert "缺失" in text and "## 1. 阶段概览" in text
+
+
+def test_report_renders_known_values(tmp_path):
+    results = tmp_path / "results"
+    results.mkdir()
+    payload = {"stage": "quant", "seconds": 1.2, "device": "cpu",
+               "ppl_fp32": 10.0, "ppl_int8": 10.1, "ppl_delta": 0.1,
+               "compression_ratio": 3.5}
+    (results / "quant.json").write_text(json.dumps(payload))
+    (results / "extension.json").write_text(json.dumps({
+        "rows": [{"seq_len": 128, "factor": 1.0, "raw": 9.9, "pi": 10.0}],
+        "trained_len": 128}))
+    (results / "state.json").write_text(json.dumps({"completed": ["quant", "extension"]}))
+    text = write_report(HERE, results).read_text(encoding="utf-8")
+    assert "10.10" in text and "3.50x" in text and "| 128 | 1.0 |" in text

@@ -1,0 +1,19 @@
+{
+  "assets": {
+    "tokenizer": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/data/tokenizer.json",
+    "train": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/data/train.txt",
+    "val": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/data/val.txt",
+    "sft_data": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step11/data/alpaca_style.jsonl"
+  },
+  "fingerprints": {
+    "tokenizer": "df8991edb920",
+    "train": "3ad28b37b727",
+    "val": "20c41c708f1f",
+    "sft_data": "02b6af6fc2d1"
+  },
+  "stage": "prepare",
+  "seconds": 0.0,
+  "device": "cpu",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3"
+}

@@ -191,6 +191,12 @@ torch-ai-tutor/
 │   ├── companion.py           # profile + proactive suggestion + consent gate
 │   ├── agent_eval.py          # scripted suite, memory ablation, LLM run
 │   └── step-22-agent.md
+├── step23/                    # Step 23: Capstone pipeline
+│   ├── pipeline.py            # stage orchestration + state/resume + dry-run
+│   ├── quant_gpt.py           # int8 PTQ for the Step 12 GPT (reuses step15 utils)
+│   ├── capstone_report.py     # results/*.json → report.md (missing-tolerant)
+│   ├── configs/               # tiny (CPU smoke) / cloud (single GPU)
+│   └── step-23-capstone.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -337,4 +343,5 @@ For each step, verify:
 | 20 | 4 .py files | step-20-multimodal.md, README.md | MNIST + template captions | Tiny CLIP: digit acc 0.960 (chance 0.10), caption R@1 0.321 (chance 0.033, ceiling ~1/3); frozen-vision caption: loss 2.04→0.005, exact-match 0.950. 11 tests. |
 | 21 | 12 .py files | step-21-rag.md, README.md, qa/qa.jsonl, docs/siliconflow-rerank.md | 39 repo docs + 5 format fixtures + SciFact | 5 formats, 625 chunks, coverage 0; recall@5 1.00; **rerank proven only with a pretrained model**: local +0.3pp, API bge-reranker-v2-m3 +4.33pp recall@5 (CI [1.0, 8.0]) and +6.41pp MRR; citation 1.0; abstention 0.8. |
 | 22 | 11 .py files | step-22-agent.md, README.md | SiliconFlow chat + local SQLite | ReAct loop + 5 tools; 3-tier memory with char budget / usage_hint / support counting / decay; knowledge promotion with supersede margin and conflict rejection; CoT self-consistency; Agent-as-Tool; version gate; companion consent gate. Scripted 4/4, Qwen3-8B 2/2. 20 tests. |
+| 23 | 3 .py files + configs | step-23-capstone.md, README.md | step12 corpus + step11 SFT data | Pipeline: prepare→pretrain→sft→quant→eval→serve→extension(report). CPU tiny ~35s: val 5.30→4.80, int8 PPL Δ−0.02 @3.94x, serve p50 22ms, RoPE PPL 128/256/512. Resume skips completed stages; found step15↔step12 checkpoint incompatibility. 6 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

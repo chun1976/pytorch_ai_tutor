@@ -1,0 +1,16 @@
+{
+  "command": {
+    "command": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/../.env/bin/python /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/sft_from_base.py --pretrained /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/checkpoints/pretrain/latest.pt --data /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step11/data/alpaca_style.jsonl --tokenizer /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/data/tokenizer.json --max-steps 60 --batch-size 4 --max-seq-len 128 --device cpu --seed 42 --checkpoint-dir ../step23/checkpoints/sft --out-dir ../step23/results/sft",
+    "seconds": 4.8,
+    "stdout_tail": "s><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos>\n\n  Prompt: 写一段关于机器学习的话：\n  Output: 写一段关于机器学习的话：<eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos><eos><bos>    \n\nDone. 60 steps in 2.6s. Val loss: 5.5386 → 4.7992\n"
+  },
+  "checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/checkpoints/sft/sft.pt",
+  "exists": true,
+  "step": 60,
+  "val_loss": 4.799244,
+  "stage": "sft",
+  "seconds": 4.8,
+  "device": "cpu",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3"
+}

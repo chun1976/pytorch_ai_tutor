@@ -1,0 +1,32 @@
+{
+  "trained_len": 128,
+  "rows": [
+    {
+      "seq_len": 128,
+      "factor": 1.0,
+      "raw": 4.422,
+      "pi": 4.422,
+      "ntk": 4.422
+    },
+    {
+      "seq_len": 256,
+      "factor": 2.0,
+      "raw": 4.4416,
+      "pi": 4.4338,
+      "ntk": 4.4411
+    },
+    {
+      "seq_len": 512,
+      "factor": 4.0,
+      "raw": 5.3267,
+      "pi": 5.3127,
+      "ntk": 5.3186
+    }
+  ],
+  "metric": "plain LM PPL by RoPE method",
+  "stage": "extension",
+  "seconds": 1.3,
+  "device": "cpu",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3"
+}

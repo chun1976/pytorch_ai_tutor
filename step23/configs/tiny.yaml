@@ -1,0 +1,37 @@
+# Step 23 capstone — tiny profile (CPU smoke)
+seed: 42
+device: cpu
+bf16: false
+
+paths:
+  checkpoints: checkpoints
+  results: results
+
+pretrain:
+  preset: tiny
+  steps: 80
+  batch_size: 8
+  grad_accum: 2
+  seq_len: 128
+
+sft:
+  steps: 60
+  batch_size: 4
+  max_seq_len: 128
+
+quant:
+  eval_samples: 20
+  seq_len: 128
+
+eval:
+  batches: 4
+  batch_size: 8
+  seq_len: 128
+
+serve:
+  requests: 3
+  max_new_tokens: 8
+
+extension:
+  seq_lens: [128, 256, 512]
+  methods: [raw, pi, ntk]

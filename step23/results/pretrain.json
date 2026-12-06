@@ -1,0 +1,15 @@
+{
+  "command": {
+    "command": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/../.env/bin/python /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/train_pretrain.py --preset tiny --max-steps 80 --batch-size 8 --grad-accum 2 --seq-len 128 --device cpu --seed 42 --checkpoint-dir ../step23/checkpoints/pretrain --results-dir ../step23/results/pretrain --val-every 40 --sample-every 40",
+    "seconds": 23.6,
+    "stdout_tail": " tok/s=  8190.2\n  step    80  loss=5.7229  z=0.005061  lr=1.19e-04  gnorm=0.865  tok/s=  8193.3\n    val_loss=5.2958  ppl=199.50\n    ★ best model saved (val=5.2958)\n    sample: The quick brown fox                                \n[Epoch 1] step=80/80  loss=5.7229  lr=1.19e-04\n\nDone. 80 steps. Results → /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step12/../step23/results/pretrain/pretrain.json\n"
+  },
+  "checkpoint": "/mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor/step23/checkpoints/pretrain/latest.pt",
+  "exists": true,
+  "step": 80,
+  "stage": "pretrain",
+  "seconds": 24.7,
+  "device": "cpu",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3"
+}
