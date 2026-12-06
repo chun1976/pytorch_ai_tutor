@@ -92,6 +92,8 @@ def test_report_renders_known_values(tmp_path):
 # ---------------------------------------------------------------------------
 # Handoff packaging
 # ---------------------------------------------------------------------------
+import hashlib  # noqa: E402
+
 from collect_results import package, summary  # noqa: E402
 
 
@@ -145,3 +147,41 @@ def test_token_check_presence_only(monkeypatch, capsys):
 def test_mask():
     assert mask("") == "-"
     assert mask("ms-123456") == "ms-1\u2026******"
+
+
+# ---------------------------------------------------------------------------
+# Run recording (manifest + logs in the handoff zip)
+# ---------------------------------------------------------------------------
+from run_manifest import build as build_manifest  # noqa: E402
+
+
+def test_run_manifest_platform_override(monkeypatch, tmp_path):
+    monkeypatch.setenv("PLATFORM", "modelscope")
+    config = tmp_path / "cloud.yaml"
+    config.write_text("device: cuda\n")
+
+    payload = build_manifest(str(config), "results/logs/x.log", "2026-12-06T00:00:00Z", 0)
+    assert payload["platform"] == "modelscope"
+    assert payload["config_sha256"] == hashlib.sha256(config.read_bytes()).hexdigest()[:16]
+    assert set(payload) >= {"device", "torch", "cuda", "git_commit", "started", "exit_code"}
+
+
+def test_handoff_zip_contains_manifest_and_logs(tmp_path):
+    results = tmp_path / "results"
+    (results / "logs").mkdir(parents=True)
+    (results / "logs" / "modelscope_cloud_smoke_1.log").write_text("hello\n")
+    (results / "run_manifest.json").write_text(json.dumps({
+        "platform": "modelscope", "device": "NVIDIA A10", "torch": "2.4.0",
+        "cuda": "12.1", "vram_gb": 24.0, "git_commit": "abc1234",
+        "git_dirty": False, "config": "configs/cloud_smoke.yaml",
+        "config_sha256": "deadbeef", "exit_code": 0}))
+
+    text = summary(results)
+    assert "modelscope" in text and "NVIDIA A10" in text and "deadbeef" in text
+
+    import zipfile
+    archive = package(results, tmp_path / "h.zip")
+    with zipfile.ZipFile(archive) as handle:
+        names = handle.namelist()
+    assert "results/run_manifest.json" in names
+    assert "results/logs/modelscope_cloud_smoke_1.log" in names

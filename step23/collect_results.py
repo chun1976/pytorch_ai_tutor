@@ -6,8 +6,9 @@ Use after running ``notebook_setup.sh`` inside a GPU notebook:
     python collect_results.py            # → results/handoff/step23_handoff.zip
     python collect_results.py --summary  # only print the summary
 
-The zip contains report.md, state.json, every stage json, the pretrain curve and
-the PTQ result — enough to reproduce/verify the numbers on another machine.
+The zip contains report.md, state.json, every stage json, the pretrain curve,
+the PTQ result, ``run_manifest.json`` and the run logs — enough to reproduce and
+verify the numbers on another machine.
 """
 from __future__ import annotations
 
@@ -30,13 +31,22 @@ def _read(path: Path) -> dict:
 def summary(results: Path) -> str:
     stage = {name: _read(results / f"{name}.json") for name in STAGES}
     state = _read(results / "state.json")
-    device = next((payload.get("device") for payload in stage.values() if payload), "?")
-    platform = next((payload.get("platform") for payload in stage.values() if payload), "?")
+    manifest = _read(results / "run_manifest.json")
+    device = manifest.get("device") or next(
+        (payload.get("device") for payload in stage.values() if payload), "?")
+    platform = manifest.get("platform") or next(
+        (payload.get("platform") for payload in stage.values() if payload), "?")
 
     lines = ["## Capstone 运行摘要", "",
-             f"- device: `{device}`", f"- platform: `{platform}`",
-             f"- completed: {', '.join(state.get('completed', [])) or '无'}", "",
-             "| stage | seconds |", "|---|---|"]
+             f"- platform: `{platform}`", f"- device: `{device}`"]
+    if manifest:
+        lines.append(f"- torch {manifest.get('torch')} / cuda {manifest.get('cuda')} / "
+                     f"vram {manifest.get('vram_gb')}GB / commit {manifest.get('git_commit')}"
+                     f"{' (dirty)' if manifest.get('git_dirty') else ''}")
+        lines.append(f"- config `{manifest.get('config')}` sha {manifest.get('config_sha256')}, "
+                     f"exit {manifest.get('exit_code')}")
+    lines += [f"- completed: {', '.join(state.get('completed', [])) or '无'}", "",
+              "| stage | seconds |", "|---|---|"]
     for name in STAGES:
         payload = stage[name]
         lines.append(f"| {name} | {payload.get('seconds', '-')} |")
@@ -66,8 +76,10 @@ def summary(results: Path) -> str:
 def package(results: Path, out: Path) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     wanted = [results / "report.md", results / "state.json",
+              results / "run_manifest.json",
               results / "pretrain" / "pretrain.json"]
     wanted += [results / f"{name}.json" for name in STAGES]
+    wanted += sorted((results / "logs").glob("*.log")) if (results / "logs").is_dir() else []
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in wanted:
             if path.exists():

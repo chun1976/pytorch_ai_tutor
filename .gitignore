@@ -86,3 +86,5 @@ step16/results/judge_*.jsonl
 
 # Generated doc exports at the repo root
 /*.pdf
+step23/results/handoff/
+step23/results/run_manifest.json

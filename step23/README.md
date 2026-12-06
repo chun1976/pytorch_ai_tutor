@@ -95,10 +95,30 @@ python pipeline.py --config configs/cloud.yaml --device cuda   # 云端
 bash notebook_setup.sh                       # 任意单卡/Notebook：检查设备 → 补数据 → dry-run → 跑
 python collect_results.py                    # 打包 results/ 并打印可粘贴摘要（handoff zip）
 python token_check.py                        # 校验 ModelScope / AI Studio token 是否可读
+bash run_and_record.sh                       # GPU 跑一次并全程留档（日志 + manifest + zip）
 ```
 
 **T4/P100 兼容**：T4（Turing）与 P100（Pascal）都不支持 bf16，pipeline 检测到
 compute capability < 8 会自动关闭 `bf16` 并打印警告，而不是让 step12 的 autocast 报错。
+
+### 留档运行（两个平台同一入口）
+
+```bash
+bash run_and_record.sh                                     # 默认 cloud_smoke
+CONFIG=configs/cloud.yaml bash run_and_record.sh            # 全量
+PLATFORM=modelscope RUN_ID=ms_a10 bash run_and_record.sh     # 手工标记平台/批次
+```
+
+产物（都在 `step23/results/`）：
+
+| 文件 | 内容 |
+|---|---|
+| `logs/<platform>_<config>_<run_id>.log` | 完整 stdout+stderr，含 dry-run 与每个 stage |
+| `run_manifest.json` | 平台、GPU 型号、显存、算力等级、torch/cuda 版本、git commit、config hash、起止时间、退出码 |
+| `handoff/step23_handoff.zip` | report.md + 全部 stage json + 预测曲线 + **日志 + manifest** |
+
+`run_and_record.sh` 用 `tee` 记录整段输出，因此 **GPU 检查失败也会留下日志与 manifest**（`exit_code` 非 0），
+不会出现"跑挂了但没证据"。
 
 ### Token 能做什么
 
