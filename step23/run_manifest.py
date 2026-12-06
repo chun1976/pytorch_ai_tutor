@@ -143,6 +143,16 @@ def _checkpoint_fingerprints(max_mb: float = 200.0,
     return fingerprints
 
 
+def _pip_freeze() -> list[str]:
+    """Exact dependency versions; explains same-code-different-number surprises."""
+    try:
+        proc = subprocess.run([sys.executable, "-m", "pip", "freeze"],
+                              capture_output=True, text=True, timeout=120)
+        return [line for line in proc.stdout.splitlines() if line.strip()]
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+
+
 def _config_summary(path: Path) -> dict:
     """Small copy of the knobs, so the manifest is readable without the file."""
     try:
@@ -205,6 +215,14 @@ def main() -> int:
                     gpu_csv=args.gpu_csv)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+
+    packages = _pip_freeze()
+    if packages:
+        (out.parent / "environment.txt").write_text(
+            f"# python {sys.version.split()[0]}\n" + "\n".join(packages) + "\n",
+            encoding="utf-8")
+        payload["environment_file"] = "environment.txt"
+        payload["packages"] = len(packages)
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
                    encoding="utf-8")
     print(f"[manifest] {out}")

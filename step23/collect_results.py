@@ -106,6 +106,7 @@ def package(results: Path, out: Path) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     wanted = [results / "report.md", results / "state.json",
               results / "run_manifest.json", results / "measured_history.jsonl",
+              results / "environment.txt",
               results / "pretrain" / "pretrain.json"]
     wanted += [results / f"{name}.json" for name in STAGES]
     if (results / "logs").is_dir():
