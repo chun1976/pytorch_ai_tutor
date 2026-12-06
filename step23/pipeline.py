@@ -181,7 +181,8 @@ def stage_pretrain(ctx: dict) -> dict:
                "--device", str(ctx["config"]["device"]),
                "--seed", str(ctx["config"]["seed"]),
                "--checkpoint-dir", str(Path("..") / "step23" / "checkpoints" / "pretrain"),
-               "--results-dir", str(Path("..") / "step23" / "results" / "pretrain"),
+               # honour the configured results dir, not a hardcoded step23/results
+               "--results-dir", str(ctx["results"] / "pretrain"),
                "--val-every", str(max(1, cfg["steps"] // 2)),
                "--sample-every", str(max(1, cfg["steps"] // 2))]
     if ctx["config"].get("bf16"):
@@ -210,7 +211,7 @@ def stage_sft(ctx: dict) -> dict:
                "--device", str(ctx["config"]["device"]),
                "--seed", str(ctx["config"]["seed"]),
                "--checkpoint-dir", str(Path("..") / "step23" / "checkpoints" / "sft"),
-               "--out-dir", str(Path("..") / "step23" / "results" / "sft")]
+               "--out-dir", str(ctx["results"] / "sft")]
     info = run_command(command, cwd=STEP12, dry_run=ctx["dry_run"],
                        log_dir=ctx.get("log_dir"), tag="stage_sft")
     checkpoint = ctx["checkpoints"] / "sft" / "sft.pt"

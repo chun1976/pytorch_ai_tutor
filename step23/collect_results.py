@@ -57,6 +57,16 @@ def summary(results: Path) -> str:
         payload = stage[name]
         lines.append(f"| {name} | {payload.get('seconds', '-')} |")
 
+    duration = None
+    if manifest.get("started") and manifest.get("finished"):
+        from datetime import datetime
+        fmt = "%Y-%m-%dT%H:%M:%SZ"
+        try:
+            duration = (datetime.strptime(manifest["finished"], fmt) -
+                        datetime.strptime(manifest["started"], fmt)).total_seconds()
+        except ValueError:
+            duration = None
+
     config = manifest.get("config_summary") or {}
     if config.get("pretrain"):
         from expectations import rows as expected_rows
@@ -65,7 +75,7 @@ def summary(results: Path) -> str:
                         if rec.get("tokens_per_sec"))
         measured = {
             "tokens_per_sec": speeds[len(speeds) // 2] if speeds else None,
-            "duration_s": None,
+            "duration_s": duration,
             "compression_ratio": (stage["quant"] or {}).get("compression_ratio"),
             "latency_p95_ms": (stage["serve"] or {}).get("latency_p95_ms"),
         }

@@ -74,6 +74,10 @@ echo "== manifest =="
   --started "$STARTED" --exit-code "$STATUS" --gpu-csv "$GPU_CSV"
 
 echo
+echo "== report (with evidence + expectations) =="
+"$PYTHON" capstone_report.py --results results || true
+
+echo
 echo "== history =="
 "$PYTHON" history.py --append || true
 
