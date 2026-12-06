@@ -26,6 +26,7 @@ from pipeline import (  # noqa: E402
     stage_eval,
     stage_extension,
     stage_pretrain,
+    stage_sft,
 )
 from capstone_report import write_report  # noqa: E402
 
@@ -392,3 +393,30 @@ def test_checkpoint_fingerprints_record_hash_and_size(tmp_path):
     assert len(entry["sha256"]) == 16
     assert "mb" in entry and entry["mb"] >= 0
     assert "params" not in entry          # unreadable file: hash only, no crash
+
+
+def test_stage_commands_honour_configured_results_dir(tmp_path):
+    """A run pointed at another results dir must not write into step23/results."""
+    ctx = {"config": {"pretrain": {"preset": "tiny", "steps": 1, "batch_size": 2,
+                                   "grad_accum": 1, "seq_len": 8},
+                      "sft": {"steps": 1, "batch_size": 1, "max_seq_len": 8},
+                      "device": "cpu", "seed": 0},
+           "checkpoints": tmp_path / "ckpt", "results": tmp_path / "elsewhere",
+           "python": sys.executable, "dry_run": True}
+    pretrain = stage_pretrain(ctx)["command"]["command"]
+    sft = stage_sft(ctx)["command"]["command"]
+    assert str(tmp_path / "elsewhere" / "pretrain") in pretrain
+    assert str(tmp_path / "elsewhere" / "sft") in sft
+    assert "step23/results" not in pretrain and "step23/results" not in sft
+
+
+def test_summary_uses_manifest_duration(tmp_path):
+    results = tmp_path / "results"
+    (results / "pretrain").mkdir(parents=True)
+    (results / "run_manifest.json").write_text(json.dumps({
+        "platform": "modelscope", "device": "NVIDIA A10", "config_summary": CLOUD_SMOKE,
+        "started": "2026-12-06T10:00:00Z", "finished": "2026-12-06T10:02:00Z"}))
+    (results / "pretrain" / "pretrain.json").write_text(json.dumps({"records": [
+        {"step": 1, "tokens_per_sec": 120_000}]}))
+    text = summary(results)
+    assert "总耗时 s 符合" in text      # 120s inside the A10 window
