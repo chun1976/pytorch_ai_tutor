@@ -88,3 +88,4 @@ step16/results/judge_*.jsonl
 /*.pdf
 step23/results/handoff/
 step23/results/run_manifest.json
+step23/results/measured_history.jsonl
