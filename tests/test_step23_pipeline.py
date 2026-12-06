@@ -221,3 +221,89 @@ def test_report_shows_evidence(tmp_path):
     text = write_report(HERE, results).read_text(encoding="utf-8")
     assert "## 0. 运行证据" in text
     assert "NVIDIA A10" in text and "deadbeef" in text and "2310 MB" in text
+
+
+# ---------------------------------------------------------------------------
+# Expected windows (measurement sanity check)
+# ---------------------------------------------------------------------------
+from expectations import (  # noqa: E402
+    expected_duration,
+    pretrain_tokens,
+    rows as expectation_rows,
+    tier as device_tier,
+    verdict,
+)
+
+CLOUD_SMOKE = {"pretrain": {"preset": "tiny", "steps": 400, "batch_size": 16,
+                            "grad_accum": 2, "seq_len": 256}}
+
+
+def test_tiers_and_tokens():
+    assert device_tier("cpu") == "cpu"
+    assert device_tier(None) == "cpu"
+    assert device_tier("NVIDIA A10") == "a10"
+    assert device_tier("NVIDIA A100-SXM4-80GB") == "a100"
+    assert device_tier("Tesla T4") == "t4"
+    assert device_tier("Tesla P100-PCIE-16GB") == "v100"
+    assert device_tier("NVIDIA H100 80GB HBM3") == "gpu"
+    assert pretrain_tokens(CLOUD_SMOKE) == 400 * 16 * 2 * 256
+
+
+def test_expected_duration_shrinks_with_faster_device():
+    cpu_low, _ = expected_duration(CLOUD_SMOKE, "cpu")
+    a10_low, _ = expected_duration(CLOUD_SMOKE, "NVIDIA A10")
+    a100_low, _ = expected_duration(CLOUD_SMOKE, "NVIDIA A100")
+    assert cpu_low > a10_low > a100_low
+
+
+def test_verdict():
+    assert verdict(None, 1, 2) == "缺失"
+    assert verdict(1.5, 1, 2) == "符合"
+    assert verdict(0.5, 1, 2) == "偏低"
+    assert verdict(3.0, 1, 2) == "偏高"
+
+
+def test_expectation_rows_flag_a_cpu_fallback():
+    # A GPU run that only reached CPU throughput must be flagged, not accepted.
+    measured = {"tokens_per_sec": 8_500, "duration_s": 200,
+                "compression_ratio": 3.9, "latency_p95_ms": 30}
+    table = expectation_rows(CLOUD_SMOKE, "NVIDIA A10", measured)
+    by_metric = {row["metric"]: row for row in table}
+    assert by_metric["预训练吞吐 tok/s"]["verdict"] == "偏低"
+    assert by_metric["int8 压缩比"]["verdict"] == "符合"
+    assert by_metric["服务 p95 ms"]["verdict"] == "符合"
+
+
+def test_report_renders_expected_vs_measured(tmp_path):
+    results = tmp_path / "results"
+    (results / "pretrain").mkdir(parents=True)
+    (results / "run_manifest.json").write_text(json.dumps({
+        "platform": "modelscope", "device": "NVIDIA A10", "config_summary": CLOUD_SMOKE,
+        "started": "2026-12-06T10:00:00Z", "finished": "2026-12-06T10:02:00Z",
+        "config_sha256": "deadbeef", "exit_code": 0}))
+    (results / "pretrain" / "pretrain.json").write_text(json.dumps({"records": [
+        {"step": 1, "train_loss": 7.0, "tokens_per_sec": 120_000},
+        {"step": 2, "train_loss": 6.9, "tokens_per_sec": 130_000}]}))
+    (results / "quant.json").write_text(json.dumps({"compression_ratio": 3.9}))
+    (results / "serve.json").write_text(json.dumps({"latency_p95_ms": 30}))
+
+    text = write_report(HERE, results).read_text(encoding="utf-8")
+    assert "## 8. 实测 vs 预期" in text
+    assert "130000" in text          # measured median, printed verbatim
+    assert "全部指标落在预期窗口内" in text
+
+
+def test_collect_results_reports_expected_verdicts(tmp_path):
+    results = tmp_path / "results"
+    (results / "pretrain").mkdir(parents=True)
+    (results / "run_manifest.json").write_text(json.dumps({
+        "platform": "modelscope", "device": "NVIDIA A10", "config_summary": CLOUD_SMOKE}))
+    (results / "pretrain" / "pretrain.json").write_text(json.dumps({"records": [
+        {"step": 1, "tokens_per_sec": 8_500}]}))     # CPU-rate: must be flagged
+    (results / "quant.json").write_text(json.dumps({"compression_ratio": 3.9}))
+    (results / "serve.json").write_text(json.dumps({"latency_p95_ms": 30}))
+
+    text = summary(results)
+    assert "预期核对" in text
+    assert "预训练吞吐 tok/s 偏低" in text          # CPU fallback is visible in the summary
+    assert "int8 压缩比 符合" in text
