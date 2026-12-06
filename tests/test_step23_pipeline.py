@@ -116,3 +116,32 @@ def test_collect_results_summary_and_zip(tmp_path):
     import zipfile
     with zipfile.ZipFile(archive) as handle:
         assert "summary.md" in handle.namelist()
+
+
+# ---------------------------------------------------------------------------
+# Token check (no network: presence / masking / exit code only)
+# ---------------------------------------------------------------------------
+from token_check import main as token_main, mask, report  # noqa: E402
+
+
+def test_token_check_presence_only(monkeypatch, capsys):
+    monkeypatch.setenv("MODELSCOPE_API_TOKEN", "ms-abcdefghijklmnop")
+    monkeypatch.delenv("AISTUDIO_ACCESS_TOKEN", raising=False)
+
+    assert report("MODELSCOPE_API_TOKEN") == "ms-abcdefghijklmnop"
+    assert report("AISTUDIO_ACCESS_TOKEN") == ""
+
+    out = capsys.readouterr().out
+    assert "ms-a" in out and "abcdefghijklmnop" not in out      # secret masked
+    assert "[missing] AISTUDIO_ACCESS_TOKEN" in out
+
+    monkeypatch.setattr("sys.argv", ["token_check.py"])
+    assert token_main() == 0                                    # one token present
+
+    monkeypatch.delenv("MODELSCOPE_API_TOKEN")
+    assert token_main() == 1                                    # nothing set
+
+
+def test_mask():
+    assert mask("") == "-"
+    assert mask("ms-123456") == "ms-1\u2026******"

@@ -198,6 +198,7 @@ torch-ai-tutor/
 │   ├── configs/               # tiny (CPU) / cloud_smoke (10 min GPU) / cloud (full)
 │   ├── notebook_setup.sh      # Notebook/单卡：设备检查 → 数据 → dry-run → smoke/full
 │   ├── collect_results.py     # results/ → 摘要 + handoff zip
+│   ├── token_check.py         # ModelScope / AI Studio token 只读校验
 │   └── step-23-capstone.md
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)

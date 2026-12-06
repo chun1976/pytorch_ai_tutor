@@ -94,10 +94,23 @@ python pipeline.py --only extension --force  # 单阶段重跑
 python pipeline.py --config configs/cloud.yaml --device cuda   # 云端
 bash notebook_setup.sh                       # 任意单卡/Notebook：检查设备 → 补数据 → dry-run → 跑
 python collect_results.py                    # 打包 results/ 并打印可粘贴摘要（handoff zip）
+python token_check.py                        # 校验 ModelScope / AI Studio token 是否可读
 ```
 
 **T4/P100 兼容**：T4（Turing）与 P100（Pascal）都不支持 bf16，pipeline 检测到
 compute capability < 8 会自动关闭 `bf16` 并打印警告，而不是让 step12 的 autocast 报错。
+
+### Token 能做什么
+
+`MODELSCOPE_API_TOKEN` / `AISTUDIO_ACCESS_TOKEN` 是**产物通道**，不是算力通道：它们只能
+下载/上传模型与数据集，**不能启动或连接 GPU Notebook**。真实校验必须落到"自己的仓库"上
+（公开仓库匿名也能读，验不出 token 对错）：
+
+```bash
+python token_check.py                                     # 只看变量是否存在 + 格式
+python token_check.py --modelscope-repo <你的用户名>/<仓库>   # 真实鉴权（该仓库必须是你自己的）
+python token_check.py --aistudio-repo <你的用户名>/<仓库>     # 需要 pip install aistudio-sdk
+```
 
 **浏览器 Notebook 环境（按适配度排序）**：
 
