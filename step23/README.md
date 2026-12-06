@@ -114,7 +114,8 @@ PLATFORM=modelscope RUN_ID=ms_a10 bash run_and_record.sh     # 手工标记平�
 | 文件 | 内容 |
 |---|---|
 | `logs/<platform>_<config>_<run_id>.log` | 完整 stdout+stderr，含 dry-run 与每个 stage |
-| `run_manifest.json` | 平台、GPU 型号、显存、算力等级、torch/cuda 版本、git commit、config hash、起止时间、退出码 |
+| `run_manifest.json` | 平台、GPU 型号、显存、算力等级、驱动、torch/cuda、git commit、config hash、**checkpoint 的 sha256 与参数量**、起止时间、退出码 |
+| `measured_history.jsonl` | 每次运行的实测值序列（同档位可比），与预期窗口分开存放 |
 | `handoff/step23_handoff.zip` | report.md + 全部 stage json + 预测曲线 + **日志 + manifest** |
 
 `run_and_record.sh` 用 `tee` 记录整段输出，因此 **GPU 检查失败也会留下日志与 manifest**（`exit_code` 非 0），
@@ -151,11 +152,36 @@ tokens = steps × batch × seq × grad_accum      # step12 的有效 batch
 | int8 压缩比 | ≥ 3.0x | 3.90 | 符合 |
 | 服务 p95 ms | ≤ 500 | 30 | 符合 |
 
-任一指标超出窗口，报告会直接写出名称并提示先查 bf16 警告行、设备是否真在 GPU、以及该阶段日志尾部。
-`collect_results.py` 的摘要里也有一行 `预期核对: ... 符合 | ... 偏低`，方便贴回来的人肉核对。
+判定分两层，别混用：
 
-**调参入口**：`expectations.py` 顶部的 `TIER_THROUGHPUT`、`OVERHEAD_S`、`QUANT_MIN_COMPRESSION`。
+- **硬门**：吞吐必须 ≥ 5× CPU 基线（8,500 × 5 ≈ 42,500 tok/s），否则判 **偏低**——专门抓"假 GPU"
+  （build 回了 CPU、bf16 被关、模型根本没上卡）。
+- **参考窗口**：宽区间，只用来发现"快得离谱"或"慢得离谱"，不承担精确性。
+
+任一指标超出窗口，报告会点名并提示先查 `[warn]` 行、`*_gpu.csv` 是否有采样、以及该阶段日志尾部。
+`collect_results.py` 的摘要里也有一行 `预期核对: ... 符合 | ... 偏低`。
+
+**实测与预期不互相替换**：预期由 `expectations.py` 从配置推算，实测只追加到
+`measured_history.jsonl`；报告里会写"同档位历史中位 X（n=2），本次 Y（+1.6%）"。
+把某台机器的成绩回填成预期，会让下一台同型号机器被误判——这条决策记在
+`docs/adr/0002-expectation-windows-vs-measured-history.md`。
+
+**调参入口**：`expectations.py` 顶部的 `TIER_THROUGHPUT`、`OVERHEAD_S`、
+`CPU_BASELINE_TPS`、`HARD_GATE_FACTOR`、`QUANT_MIN_COMPRESSION`。
 换机器或换模型规模时改这里，文档不用跟着改。
+
+### 运行手册（按此顺序，别跳步）
+
+1. **两边都先跑 `cloud_smoke`**（0.6–3 分钟）。配置本身有问题时，不要先烧 10 分钟跑 `cloud`。
+2. 看摘要里的 `预期核对` 行：出现 `偏低` 就停，按下面顺序排查，**不要先改代码**：
+   1. 日志里搜 `[warn]`（bf16 是否被关）和 `device` 行；
+   2. 看 `*_gpu.csv` 有没有采样——没有采样说明根本没在 GPU 上；
+   3. 同一 config 再跑一次，排除一次性抖动；
+   4. 以上都排除，才怀疑代码。
+3. smoke 判定通过后，在**同一台机器**再跑一次 smoke，记录两次吞吐/耗时之差，作为该平台的噪声基线。
+4. 最后才跑 `cloud` 全量。
+
+> 两次 smoke 的差异会进 `measured_history.jsonl`，报告里直接给出"同档位中位 vs 本次"。
 
 ### Token 能做什么
 

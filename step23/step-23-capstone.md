@@ -137,6 +137,11 @@ tokens = steps × batch × seq × grad_accum        # step12 的有效 batch
 总耗时窗口 = tokens / 吞吐 + 30–120s 固定开销
 ```
 
+判定分两层：**硬门**要求吞吐 ≥ 5× CPU 基线（约 42.5k tok/s），低于即失败——这是"假 GPU"
+的唯一可靠信号；宽窗口只作参考。实测值**不**回填成预期，而是追加到
+`results/measured_history.jsonl`，报告给出"同档位中位 vs 本次"。
+（决策理由见 `docs/adr/0002-expectation-windows-vs-measured-history.md`。）
+
 跑完之后 `report.md` 的 **## 8. 实测 vs 预期** 会逐项判定（符合 / 偏低 / 偏高 / 缺失），
 超出窗口时直接点名并提示排查方向。最有用的一条是**吞吐**：如果 GPU 上的
 `tokens_per_sec` 与 CPU 基线（约 8.5k）同量级，判定为"偏低"——这能抓出"悄悄退回 CPU 跑"
