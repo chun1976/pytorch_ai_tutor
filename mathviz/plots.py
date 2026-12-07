@@ -779,6 +779,134 @@ def rope_frequencies() -> Path:
     return _save(fig, "23-rope-frequencies.png")
 
 
+# ---------------------------------------------------------------------------
+# 24. Scaling law: power law, irreducible term, fit bias (step10)
+# ---------------------------------------------------------------------------
+def scaling_law_fit() -> Path:
+    tokens = np.logspace(18, 23, 12)
+    alpha, a, c = 0.095, 4.0, 1.7
+    loss = a * (tokens / 1e21) ** (-alpha) + c
+    rng = np.random.default_rng(SEED)
+    observed = loss * (1 + rng.normal(scale=0.01, size=loss.size))
+
+    # naive fit assuming no irreducible term
+    slope, intercept = np.polyfit(np.log(tokens), np.log(observed), 1)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    axes[0].loglog(tokens, observed, "o", label="observed (synthetic)")
+    axes[0].loglog(tokens, np.exp(intercept) * tokens ** slope, "--",
+                   label=f"naive log-log fit, slope {slope:.3f}")
+    axes[0].loglog(tokens, loss, "-", alpha=0.6, label="true law + irreducible term")
+    axes[0].set_title("power law: a straight line in log-log, until the floor")
+    axes[0].set_xlabel("training tokens"); axes[0].set_ylabel("loss")
+    axes[0].legend(fontsize=8); axes[0].grid(alpha=0.3, which="both")
+
+    axes[1].plot(tokens, (np.exp(intercept) * tokens ** slope) / observed - 1, "-o")
+    axes[1].axhline(0, color="0.8")
+    axes[1].set_xscale("log")
+    axes[1].set_title("naive fit is biased: residual drifts with scale")
+    axes[1].set_xlabel("training tokens"); axes[1].set_ylabel("relative error")
+    axes[1].grid(alpha=0.3, which="both")
+    return _save(fig, "24-scaling-law-fit.png")
+
+
+# ---------------------------------------------------------------------------
+# 25. Bootstrap: sampling distribution and CI coverage (step16)
+# ---------------------------------------------------------------------------
+def bootstrap_ci() -> Path:
+    rng = np.random.default_rng(SEED)
+    population = rng.beta(2, 5, size=200_000)
+    truth = float(population.mean())
+
+    def coi(sample: np.ndarray, rounds: int = 2000) -> np.ndarray:
+        idx = rng.integers(0, len(sample), size=(rounds, len(sample)))
+        return sample[idx].mean(axis=1)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    sample = rng.choice(population, size=30)
+    means = coi(sample)
+    low, high = np.percentile(means, [2.5, 97.5])
+    axes[0].hist(means, bins=50, color="#4c78a8", alpha=0.85)
+    for x in (low, high):
+        axes[0].axvline(x, color="#d62728", ls="--")
+    axes[0].axvline(truth, color="k", lw=1, label=f"truth {truth:.3f}")
+    axes[0].set_title(f"bootstrap means (n=30), 95% CI [{low:.3f}, {high:.3f}]")
+    axes[0].set_xlabel("mean"); axes[0].legend(fontsize=8)
+
+    ns = [5, 10, 20, 50, 100, 200]
+    coverage = []
+    for n in ns:
+        hits = 0
+        for _ in range(200):
+            s = rng.choice(population, size=n)
+            lo, hi = np.percentile(coi(s, 400), [2.5, 97.5])
+            hits += int(lo <= truth <= hi)
+        coverage.append(hits / 200)
+    axes[1].plot(ns, coverage, "-o")
+    axes[1].axhline(0.95, color="#d62728", ls="--", label="nominal 95%")
+    axes[1].set_xscale("log")
+    axes[1].set_ylim(0.7, 1.02)
+    axes[1].set_title("empirical coverage vs sample size")
+    axes[1].set_xlabel("n"); axes[1].set_ylabel("coverage"); axes[1].legend(fontsize=8)
+    axes[1].grid(alpha=0.3, which="both")
+    return _save(fig, "25-bootstrap-ci.png")
+
+
+# ---------------------------------------------------------------------------
+# 26. InfoNCE: temperature sets the penalty on hard negatives (step20)
+# ---------------------------------------------------------------------------
+def infonce_temperature() -> Path:
+    sims = np.linspace(-1, 1, 400)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for tau in (0.07, 0.2, 0.5):
+        # positive similarity fixed at 0.8, one negative at `sims`
+        pos, neg = 0.8 / tau, sims / tau
+        loss = -np.log(np.exp(pos) / (np.exp(pos) + np.exp(neg)))
+        axes[0].plot(sims, loss, label=f"τ={tau}")
+    axes[0].set_title("InfoNCE loss vs the hardest negative")
+    axes[0].set_xlabel("negative similarity"); axes[0].set_ylabel("loss")
+    axes[0].legend(); axes[0].grid(alpha=0.3)
+
+    taus = np.linspace(0.05, 0.6, 120)
+    grads = []
+    for tau in taus:
+        pos, neg = 0.8 / tau, 0.5 / tau
+        p = np.exp(pos) / (np.exp(pos) + np.exp(neg))
+        grads.append(abs(float((1 - p) / tau)))       # dL/d(pos similarity)
+    axes[1].plot(taus, grads)
+    axes[1].set_title("gradient magnitude grows as temperature shrinks")
+    axes[1].set_xlabel("temperature τ"); axes[1].set_ylabel("|∂L/∂s_pos|")
+    axes[1].grid(alpha=0.3)
+    return _save(fig, "26-infonce-temperature.png")
+
+
+# ---------------------------------------------------------------------------
+# 27. BM25 saturation and RRF fusion (step21)
+# ---------------------------------------------------------------------------
+def bm25_rrf() -> Path:
+    tf = np.arange(1, 41)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    length_ratio = 2.0          # |d| / avgdl; with 1.0 the b term cancels out
+    for k1, b, label in ((1.2, 0.75, "k1=1.2 b=0.75 (default)"),
+                         (2.0, 0.75, "k1=2.0 b=0.75"),
+                         (1.2, 0.0, "k1=1.2 b=0 (no length norm)")):
+        score = (tf * (k1 + 1)) / (tf + k1 * (1 - b + b * length_ratio))
+        axes[0].plot(tf, score, label=label)
+    axes[0].set_title(f"BM25 saturation (|d|/avgdl = {length_ratio})")
+    axes[0].set_title("BM25 term saturation: more occurrences, diminishing returns")
+    axes[0].set_xlabel("term frequency"); axes[0].set_ylabel("score contribution")
+    axes[0].legend(fontsize=8); axes[0].grid(alpha=0.3)
+
+    ranks = np.arange(1, 21)
+    for k in (10, 60, 100):
+        axes[1].plot(ranks, 1 / (k + ranks), "-o", ms=3, label=f"k={k}")
+    axes[1].set_yscale("log")
+    axes[1].set_title("RRF: 1/(k+rank) flattens the head of each ranking")
+    axes[1].set_xlabel("rank"); axes[1].set_ylabel("contribution")
+    axes[1].legend(fontsize=8); axes[1].grid(alpha=0.3, which="both")
+    return _save(fig, "27-bm25-rrf.png")
+
+
 FIGURES = {
     "landscape": loss_landscape,
     "attention": attention_geometry,
@@ -803,6 +931,10 @@ FIGURES = {
     "quant": quantization_error,
     "kvcache": kv_cache_cost,
     "ropefreq": rope_frequencies,
+    "scaling": scaling_law_fit,
+    "bootstrap": bootstrap_ci,
+    "infonce": infonce_temperature,
+    "bm25": bm25_rrf,
 }
 
 
