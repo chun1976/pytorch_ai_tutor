@@ -112,6 +112,12 @@ def specs(out: Path, device: str) -> list[dict]:
                         "--out", str(out / "rope.json")]],
              check=[str(out / "rope.json")]),
 
+        dict(name="ddp", stage="scale", cwd="step07", timeout=1800,
+             commands=[[sys.executable, "-m", "torch.distributed.run", "--standalone",
+                        "--nproc_per_node=2", "train_ddp.py",
+                        "--epochs", "2", "--batch-size", "64"]],
+             check=[]),
+
         dict(name="clip", stage="multimodal", cwd="step20", timeout=1800,
              commands=[["python", "train_clip.py", "--device", device, "--steps", "300",
                         "--save", str(out / "clip.pt"),
