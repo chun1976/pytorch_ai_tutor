@@ -453,3 +453,12 @@ def test_push_script_dry_run(tmp_path, monkeypatch):
     assert "kaggle datasets create" in proc.stdout
     assert "kaggle kernels push" in proc.stdout
     assert "would now poll demo/torch-ai-tutor-capstone" in proc.stdout
+
+
+def test_manifest_uses_injected_commit(monkeypatch, tmp_path):
+    """Containers have no .git; the kernel passes GIT_COMMIT instead."""
+    import run_manifest as rm
+    monkeypatch.setattr(rm, "_git", lambda *a: "")
+    monkeypatch.setenv("GIT_COMMIT", "d19174e")
+    payload = rm.build(str(tmp_path / "cfg.yaml"), "", "", 0)
+    assert payload["git_commit"] == "d19174e"
