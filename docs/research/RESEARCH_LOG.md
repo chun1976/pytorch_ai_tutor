@@ -13,6 +13,12 @@
 | 2026-12 | Step 25：无 schema 校验对照 | 完成率 1.00 → 0.95，1 个 internal 错误 | confirmed（校验有价值，效应小） |
 
 | 2026-12 | RQ-02 向量 vs 词法（离线 embedder） | hit@3 0.6875 → 0.812，差值 +0.125，CI [0.000, 0.312] | inconclusive |
+| 2026-12-08 | 回填：small 预训练（T4，1200 步 seq512） | 26,018 tok/s，795 s；loss 7.31 → 0.03（小语料过拟合） | confirmed（吞吐）/ 质量不可用 |
+| 2026-12-08 | 回填：int8 PTQ（small 模型） | PPL 58.82 → 58.89（Δ +0.07），压缩 3.96x | confirmed |
+| 2026-12-08 | 回填：RoPE 4096 外推 | 四种方法检索率全为 0（512/4096 同） | inconclusive（模型能力地板，非 RoPE 失效） |
+| 2026-12-08 | 回填：step13/14 检查点兼容 | step12 `model` 键 vs step13 `model_state_dict` | refuted（架构不同，不能通用） |
+| 2026-12-08 | 回填：2 卡 DDP（Kaggle） | TCPStore 连接 `localhost:12357` 超时 600s×2 | refuted（容器网络，需固定 rdzv 端点） |
+| 2026-12-08 | 回填：CLIP 训练 device | 输入在 CPU、权重在 CUDA → RuntimeError | refuted（代码 bug，已修） |
 
 ## 待登记
 

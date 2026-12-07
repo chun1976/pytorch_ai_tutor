@@ -79,8 +79,8 @@ def main() -> None:
 
     for step in range(1, args.steps + 1):
         index = torch.randint(0, len(dataset), (args.batch_size,), generator=generator)
-        images = dataset.images[index]
-        tokens = dataset.tokens[index]
+        images = dataset.images[index].to(args.device)
+        tokens = dataset.tokens[index].to(args.device)
         loss = model.loss(images, tokens)
 
         scale = 0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * step / args.steps))

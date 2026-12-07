@@ -42,7 +42,7 @@ def specs(out: Path, device: str) -> list[dict]:
     ck = base_ckpt(out)
     sft = ck / "sft" / "sft.pt"
     pre = ck / "pretrain" / "latest.pt"
-    prefs = out / "prefs.jsonl"
+    prefs = _p("step13", "data", "preferences.jsonl")   # step13/14 read this path by default
     tok = _p("step12", "data", "tokenizer.json")
 
     return [
@@ -73,31 +73,30 @@ def specs(out: Path, device: str) -> list[dict]:
              check=[str(sft)]),
 
         dict(name="prefs", stage="align", cwd="step13", needs="sft",
-             commands=[["python", "make_preference_data.py", "--out", str(prefs)]],
+             commands=[["python", "make_preference_data.py"]],
              check=[str(prefs)]),
 
         dict(name="rm", stage="align", cwd="step13", timeout=1800, needs="prefs",
+             # step13 trains its own DecoderOnlyLM; a step12 GPT checkpoint is incompatible
              commands=[["python", "train_rm.py", "--data", str(prefs),
-                        "--sft-checkpoint", str(sft), "--epochs", "2", "--device", device,
+                        "--epochs", "2", "--device", device,
                         "--checkpoint-dir", str(ck / "rm")]],
              check=[_p("step13", "results", "rm.json")]),
 
         dict(name="dpo", stage="align", cwd="step13", timeout=1800, needs="prefs",
              commands=[["python", "dpo_train.py", "--data", str(prefs),
-                        "--sft-checkpoint", str(sft), "--max-steps", "150",
+                        "--max-steps", "150",
                         "--device", device, "--out", str(out / "dpo.json")]],
              check=[str(out / "dpo.json")]),
 
         dict(name="ppo", stage="rl", cwd="step14", timeout=1800, needs="sft",
              commands=[["python", "ppo_train.py", "--steps", "40", "--device", device,
-                        "--sft-checkpoint", str(sft), "--out", str(out / "ppo.json"),
-                        "--checkpoint-dir", str(ck / "ppo")]],
+                        "--out", str(out / "ppo.json"), "--checkpoint-dir", str(ck / "ppo")]],
              check=[str(out / "ppo.json")]),
 
         dict(name="grpo", stage="rl", cwd="step14", timeout=1800, needs="sft",
              commands=[["python", "grpo_train.py", "--steps", "40", "--device", device,
-                        "--sft-checkpoint", str(sft), "--out", str(out / "grpo.json"),
-                        "--checkpoint-dir", str(ck / "grpo")]],
+                        "--out", str(out / "grpo.json"), "--checkpoint-dir", str(ck / "grpo")]],
              check=[str(out / "grpo.json")]),
 
         dict(name="ptq", stage="compress", cwd="step23", timeout=1200, needs="sft",
@@ -113,9 +112,11 @@ def specs(out: Path, device: str) -> list[dict]:
              check=[str(out / "rope.json")]),
 
         dict(name="ddp", stage="scale", cwd="step07", timeout=1800,
-             commands=[[sys.executable, "-m", "torch.distributed.run", "--standalone",
-                        "--nproc_per_node=2", "train_ddp.py",
-                        "--epochs", "2", "--batch-size", "64"]],
+             # Kaggle containers resolve "localhost" inconsistently; pin the rendezvous
+             commands=[[sys.executable, "-m", "torch.distributed.run",
+                        "--nnodes=1", "--nproc_per_node=2",
+                        "--rdzv_backend=c10d", "--rdzv_endpoint=127.0.0.1:29500",
+                        "train_ddp.py", "--epochs", "2", "--batch-size", "64"]],
              check=[]),
 
         dict(name="clip", stage="multimodal", cwd="step20", timeout=1800,
