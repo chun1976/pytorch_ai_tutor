@@ -154,3 +154,15 @@ cd step08 && python benchmark_comparison.py --device cuda --mode all
 - **几何**：柱状图里权重只占一半，Adam 状态和激活常常才是 OOM 主因。
 - **应用**：FSDP/ZeRO 分片的是权重+梯度+优化器状态；梯度检查点换的是激活。
 - **边界**：激活的 `k` 与模型结构强相关（注意力是否融合、是否重算），这里只给量级。
+
+## 数学视角：数值范围与激活显存
+
+![fp16](../docs/figures/15-fp16-range.png)
+![batchmem](../docs/figures/16-batch-memory.png)
+
+- **fp16 的范围**：最大 65504、最小正规数 6.1e-5。梯度小于 6e-8 直接变 0，
+  所以需要 **loss scaling**；bf16 指数位与 fp32 相同，不会溢出/下溢，代价是精度低（尾数 7 位）。
+- **激活显存随 batch 线性增长**：上面那张图是**实测**——在 CPU 上跑同一个小 Transformer，
+  用峰值 RSS 差值拟出 **22.8 MB / 样本**（`d=256, L=4, T=128`）。
+- **应用**：OOM 时先降 batch 或用梯度累积；`step09/gradient_accumulation.py` 就是这条线性关系的工程解。
+- **边界**：RSS 含分配器碎片，测得的是上界；GPU 上还要叠加显存池预留。
