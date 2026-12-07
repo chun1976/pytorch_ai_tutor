@@ -219,12 +219,149 @@ def convolution_geometry() -> Path:
     return _save(fig, "05-convolution-geometry.png")
 
 
+# ---------------------------------------------------------------------------
+# 6. Normalization as whitening (step05)
+# ---------------------------------------------------------------------------
+def normalization_geometry() -> Path:
+    rng = np.random.default_rng(SEED)
+    mean = np.array([2.0, 1.0])
+    cov = np.array([[2.0, 1.4], [1.4, 1.2]])
+    pts = rng.multivariate_normal(mean, cov, size=600)
+
+    def whiten(x):
+        mu = x.mean(axis=0)
+        xc = x - mu
+        c = np.cov(xc, rowvar=False)
+        vals, vecs = np.linalg.eigh(c)
+        return (xc @ vecs) / np.sqrt(vals)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.4))
+    for ax, data, title in ((axes[0], pts, "raw: shifted and correlated"),
+                            (axes[1], whiten(pts), "whitened: zero mean, unit var")):
+        ax.scatter(data[:, 0], data[:, 1], s=6, alpha=0.5)
+        ax.set_aspect("equal")
+        ax.grid(alpha=0.3)
+        ax.set_title(title, fontsize=10)
+        ax.axhline(0, color="0.7", lw=0.8); ax.axvline(0, color="0.7", lw=0.8)
+    axes[1].set_xlim(axes[0].get_xlim())
+    axes[1].set_ylim(axes[1].get_ylim())
+    return _save(fig, "06-normalization-whitening.png")
+
+
+# ---------------------------------------------------------------------------
+# 7. Attention entropy vs temperature and head dimension (step03)
+# ---------------------------------------------------------------------------
+def attention_entropy() -> Path:
+    rng = np.random.default_rng(SEED)
+    n = 32
+    temps = np.linspace(0.2, 4.0, 80)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+
+    for d in (8, 32, 128):
+        q = rng.normal(size=d)
+        keys = rng.normal(size=(n, d))
+        scores = keys @ q / np.sqrt(d)          # the 1/sqrt(d) scaling
+        ent = []
+        for t in temps:
+            z = scores / t
+            p = np.exp(z - z.max()); p /= p.sum()
+            ent.append(-(p * np.log(p + 1e-12)).sum() / np.log(n))
+        axes[0].plot(temps, ent, label=f"d={d}")
+    axes[0].set_title("normalised attention entropy (1 = uniform)")
+    axes[0].set_xlabel("temperature T"); axes[0].legend()
+
+    dims = [4, 8, 16, 32, 64, 128, 256]
+    raw, scaled = [], []
+    for d in dims:
+        q = rng.normal(size=d)
+        keys = rng.normal(size=(n, d))
+        s_raw = keys @ q
+        z = s_raw - s_raw.max(); p = np.exp(z); p /= p.sum()
+        raw.append(-(p * np.log(p + 1e-12)).sum() / np.log(n))
+        s_sc = s_raw / np.sqrt(d)
+        z = s_sc - s_sc.max(); p = np.exp(z); p /= p.sum()
+        scaled.append(-(p * np.log(p + 1e-12)).sum() / np.log(n))
+    axes[1].semilogx(dims, raw, "-o", label="no scaling")
+    axes[1].semilogx(dims, scaled, "-s", label="scaled by 1/√d")
+    axes[1].set_title("why 1/√d: entropy collapses as d grows")
+    axes[1].set_xlabel("head dimension d"); axes[1].legend()
+    return _save(fig, "07-attention-entropy.png")
+
+
+# ---------------------------------------------------------------------------
+# 8. Data-parallel scaling: ring all-reduce cost (step07)
+# ---------------------------------------------------------------------------
+def ddp_scaling() -> Path:
+    workers = np.arange(1, 33)
+    msg_mb = 40.0                       # gradient bytes per worker
+    bandwidth = 25.0                    # MB/s per link (100 Gb/s-ish, illustrative)
+    latency = 0.02                      # s per hop
+    compute = 1.0                       # s per step on one worker
+
+    ring = 2 * (workers - 1) / workers * (msg_mb / bandwidth) + latency * np.log2(workers)
+    ideal = compute / workers
+    real = compute / workers + ring
+    speedup = compute / real
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    axes[0].loglog(workers, ideal * 1000, "--", label="perfect (1/N)")
+    axes[0].loglog(workers, real * 1000, "-o", label="compute + ring all-reduce")
+    axes[0].set_title("step time vs workers")
+    axes[0].set_xlabel("workers"); axes[0].set_ylabel("ms per step")
+    axes[0].legend()
+
+    axes[1].plot(workers, speedup, "-o", label="actual")
+    axes[1].plot(workers, workers, "--", color="0.6", label="linear")
+    axes[1].set_title("speedup saturates when communication dominates")
+    axes[1].set_xlabel("workers"); axes[1].set_ylabel("speedup")
+    axes[1].legend()
+    return _save(fig, "08-ddp-scaling.png")
+
+
+# ---------------------------------------------------------------------------
+# 9. Corpus statistics: Zipf + dedup probability (step09)
+# ---------------------------------------------------------------------------
+def corpus_zipf() -> Path:
+    import collections
+    import re
+
+    corpus = (Path(__file__).resolve().parents[1] / "step12" / "data_sample"
+              / "sample_corpus.txt")
+    text = corpus.read_text(encoding="utf-8", errors="replace") if corpus.exists() else "a b c"
+    words = re.findall(r"[a-z]+", text.lower())
+    counts = collections.Counter(words)
+    freqs = np.array(sorted(counts.values(), reverse=True), dtype=float)
+    ranks = np.arange(1, len(freqs) + 1)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    axes[0].loglog(ranks, freqs, "-", label="observed")
+    if len(freqs) > 10:
+        slope = np.polyfit(np.log(ranks[:200]), np.log(freqs[:200]), 1)[0]
+        axes[0].loglog(ranks[:200], np.exp(np.polyval(
+            np.polyfit(np.log(ranks[:200]), np.log(freqs[:200]), 1),
+            np.log(ranks[:200]))), "--", label=f"fit slope {slope:.2f}")
+    axes[0].set_title(f"word frequency vs rank (n={len(words)} tokens)")
+    axes[0].set_xlabel("rank"); axes[0].set_ylabel("count"); axes[0].legend()
+
+    sims = np.linspace(0, 1, 200)
+    for k in (1, 4, 16):
+        axes[1].plot(sims, 1 - (1 - sims) ** k, label=f"k={k} hashes")
+    axes[1].set_title("MinHash: P(match) = 1-(1-sim)^k")
+    axes[1].set_xlabel("Jaccard similarity"); axes[1].set_ylabel("match probability")
+    axes[1].legend()
+    return _save(fig, "09-corpus-zipf-minhash.png")
+
+
 FIGURES = {
     "landscape": loss_landscape,
     "attention": attention_geometry,
     "lowrank": low_rank,
     "entropy": entropy_temperature,
     "conv": convolution_geometry,
+    "norm": normalization_geometry,
+    "attn_entropy": attention_entropy,
+    "ddp": ddp_scaling,
+    "corpus": corpus_zipf,
 }
 
 

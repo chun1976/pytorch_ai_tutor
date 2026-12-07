@@ -154,3 +154,14 @@ torchrun --standalone --nproc_per_node=1 train.py
 
 - **Step 08**：进阶训练技术（AMP 混合精度、FSDP、DeepSpeed）
 - **Step 09**：数据工程（Tokenizer、去重、混合训练）
+
+---
+
+## 数学视角：数据并行是"算力线性、通信超线性"
+
+![ddp](../docs/figures/08-ddp-scaling.png)
+
+- **原理**：每步做一次 ring all-reduce，代价约 `2(N−1)/N · S/B`（`S` 梯度字节，`B` 带宽），加 `log N` 次延迟。
+- **几何**：步时 = 计算/N + 通信；通信项随 N 单调上升且不下降，所以加速比一定**早于线性饱和**。
+- **应用**：`train_ddp.py`；调参时优先减梯度通信（bf16 梯度、梯度压缩、ZeRO）。
+- **边界**：图里的带宽/延迟是示意值，真实机器要用 `nvidia-smi`/NCCL 日志代入同一公式。

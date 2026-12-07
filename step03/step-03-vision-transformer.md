@@ -342,3 +342,15 @@ Test Accuracy: 97800/10000 (97.80%)
 2. **增加层数**：num_layers=12，观察是否需要调整学习率
 3. **可视化注意力权重**：将 `attn_weights_list` 保存下来，用 TensorBoard 画注意力热力图
 4. **换到 CIFAR-10**：28×28 → 32×32，需要调整 patch_size 或加 padding
+
+---
+
+## 数学视角：注意力是内积，温度是锐度
+
+![attention](../docs/figures/02-attention-and-rope.png)
+![entropy](../docs/figures/07-attention-entropy.png)
+
+- **原理**：`softmax(q·k / √d / T)`。`q·k` 是相似度；`1/√d` 不是技巧，是**方差归一**：
+  `q·k` 的方差随维度线性增长，不除 `√d`，logits 会随维度爆炸，softmax 退化成 one-hot。
+- **几何**：左图固定 key，只改温度；右图显示不缩放时注意力熵随 `d` 崩塌，缩放后保持稳定。
+- **边界**：熵低不等于"专注"，也可能是"死掉"（所有 token 都看同一个位置）。熵要和注意力图一起看。
