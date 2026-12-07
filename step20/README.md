@@ -1,7 +1,7 @@
 # Step 20：多模态（tiny CLIP + 投影层 + 图像描述）
 
 > **状态**：✅ v1 已实现（MNIST + 模板 caption，10 类）
-> **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 20
+> **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 20
 > **依赖**：Step 12 的 char-level 分词器（复用词表）；MNIST（`step01/data`）
 > **运行设备**：CPU 可完整跑通（CLIP 训练约 2 分钟，caption 训练约 2 分钟）
 > **教程**：[step-20-multimodal.md](step-20-multimodal.md)

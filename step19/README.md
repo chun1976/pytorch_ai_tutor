@@ -1,7 +1,7 @@
 # Step 19：长上下文（RoPE 扩展）
 
 > **状态**：✅ v1 已实现（PI / NTK / YaRN + 两种 needle 任务）
-> **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 19
+> **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 19
 > **依赖**：Step 12 的 RoPE 实现与 `checkpoints/best.pt`（512 窗口）
 > **运行设备**：CPU 可完整跑通（微调约 20 分钟，评测约 5–8 分钟/长度）
 > **教程**：[step-19-long-context.md](step-19-long-context.md)

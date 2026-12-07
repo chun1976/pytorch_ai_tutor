@@ -1,7 +1,7 @@
 # Step 18：Mixture of Experts（MoE）
 
 > **状态**：✅ v1 已实现（top-k 路由 / capacity / 负载均衡 / dense 对照）
-> **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 18
+> **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 18
 > **依赖**：Step 12 的 GPT 结构与分词器/语料；Step 16 的评估口径（PPL/BPC）
 > **运行设备**：CPU 可完整跑通（约 40s/次）；GPU（≥8GB）用于更大规模复现
 > **教程**：[step-18-moe.md](step-18-moe.md)

@@ -82,7 +82,7 @@ cd step12
 
 ## 详细教程
 
-📖 [step-12-pretraining.md](./step-12-pretraining.md)
+📖 [step-12-pretraining.md](step-12-pretraining.md)
 
 ---
 

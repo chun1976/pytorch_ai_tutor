@@ -1,7 +1,7 @@
 # Step 22：Agent 工程化（构建、记忆、知识、持续演化）
 
 > **状态**：✅ v1 已实现（核心循环 / 工具 / 三层记忆 / 记忆→知识 / CoT / 组合 / 版本门禁 / 伴生最小版）
-> **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 22
+> **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 22
 > **依赖**：Step 21 的 BM25 思路；SiliconFlow 的 OpenAI 兼容接口（policy）；本机 CPU 即可
 > **教程**：[step-22-agent.md](step-22-agent.md)
 

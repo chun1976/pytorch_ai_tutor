@@ -1,7 +1,7 @@
 # Step 23：Capstone（端到端 mini-LLM）
 
 > **状态**：✅ v1 已实现（pipeline 阶段编排 + report 自动生成；tiny 档 CPU 跑通，cloud 档同代码）
-> **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 23
+> **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 23
 > **依赖**：Step 12（预训练/SFT）、Step 15（量化工具）、Step 17（服务）、Step 19（长上下文扩展）
 > **教程**：[step-23-capstone.md](step-23-capstone.md)
 

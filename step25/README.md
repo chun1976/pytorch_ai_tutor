@@ -48,4 +48,4 @@ invalid_arguments | timeout | not_found | unavailable | internal
 ## 与厂商语义的关系
 
 - 工具描述与校验共用**同一份契约**（`schema_for_prompt()`），避免"给模型看的"和"实际校验的"漂移；
-- 错误分类是 MCP 之外的自定义子集：MCP 管传输与发现，这里管**失败语义**（`docs/labs/anthropic.md`）。
+- 错误分类是 MCP 之外的自定义子集：MCP 管传输与发现，这里管**失败语义**（`docs/agent/labs/anthropic.md`）。

@@ -37,7 +37,7 @@ python -c "from registry import Registry; print(Registry('objects').resolve('add
 python -m pytest ../tests/test_step27_registry.py -q
 ```
 
-## 状态（见 `docs/knowledge-object-spec.md`）
+## 状态（见 `docs/agent/knowledge-object-spec.md`）
 
 - ✅ 思维链为形式、可调用、可验证
 - ⏳ 可共享（export/import + 内容哈希）未实现

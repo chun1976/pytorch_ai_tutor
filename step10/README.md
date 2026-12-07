@@ -67,7 +67,7 @@ cd step10
 
 ## 详细教程
 
-📖 [step-10-scaling-laws.md](./step-10-scaling-laws.md)
+📖 [step-10-scaling-laws.md](step-10-scaling-laws.md)
 
 ---
 

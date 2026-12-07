@@ -1,7 +1,7 @@
 # Step 16：评估体系
 
 > **状态**：✅ v1 已实现（生成式 judge 支持 mock/OpenAI，OpenAI 端点需自备）
-> **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 16
+> **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 16
 > **依赖**：Step 11/13/14 的 checkpoint、Step 12/15 的历史 results
 > **运行设备**：评估 CPU 可跑；GPU（≥8GB）用于加速与真实 judge 模型
 

@@ -45,7 +45,7 @@ python -m pytest ../tests/test_step26_store.py ../tests/test_step26_vectors.py -
 | 向量 / 混合 | 0.812 |
 
 差值 +0.125，bootstrap 95% CI **[0.000, 0.312]** → 判定 **inconclusive**。
-详见 `docs/rq/RQ-02.md` 与 `docs/RESEARCH_LOG.md`。
+详见 `docs/research/RQ-02.md` 与 `docs/research/RESEARCH_LOG.md`。
 
 **已知局限**：离线 embedder 是词法的，纯同义查询（"night theme"→"dark mode"）全部失败。
 下一步是 RQ-02b：换真实 embedding 模型，隔离"架构问题"与"组件问题"。

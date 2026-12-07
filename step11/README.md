@@ -73,7 +73,7 @@ cd step11
 
 ## 详细教程
 
-📖 [step-11-sft-lora.md](./step-11-sft-lora.md)
+📖 [step-11-sft-lora.md](step-11-sft-lora.md)
 
 ---
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """RQ-02: does a vector index beat pure lexical retrieval on top-3 hits?
 
-Pre-registered in docs/rq/RQ-02.md. Run once, report the interval, do not tune.
+Pre-registered in docs/research/RQ-02.md. Run once, report the interval, do not tune.
 """
 from __future__ import annotations
 

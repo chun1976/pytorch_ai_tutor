@@ -1,7 +1,7 @@
 # Step 17：推理与服务
 
 > **状态**：✅ v1 已实现（KV cache / GQA / paged KV / 连续批处理 / 投机解码 / FastAPI + 压测）
-> **对应规划**：[docs/大模型课程规划.md](../docs/大模型课程规划.md) §Step 17
+> **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 17
 > **依赖**：Step 12 的 GPT（RoPE + GQA）与 `checkpoints/sft.pt`；Step 16 的评估口径
 > **运行设备**：训练/服务建议云端 GPU（**≥8GB 显存**）；本地 CPU 只跑 smoke 与功能验证
 > **教程**：[step-17-inference.md](step-17-inference.md)
@@ -229,7 +229,7 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 | DGX Spark | 7B–120B 量化 | vLLM / llama.cpp (CUDA) | Postgres+pgvector / Qdrant |
 
 完整拓扑、systemd/launchd 配置、记忆服务接口与基准协议见
-**[docs/deployment-hardware.md](../docs/deployment-hardware.md)**。
+**[docs/guides/deployment-hardware.md](../docs/guides/deployment-hardware.md)**。
 
 ---
 
