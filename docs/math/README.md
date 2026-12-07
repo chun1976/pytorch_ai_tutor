@@ -5,9 +5,13 @@
 
 | 主题 | 文档 | 图 |
 |---|---|---|
+| 计算图 / FLOPs / 显存 | [02-compute-and-memory](02-compute-and-memory.md) | 13 |
 | 偏好建模与 DPO | [13-bradley-terry-dpo](13-bradley-terry-dpo.md) | 17 |
 | 策略梯度 / GAE / KL | [14-policy-gradient-gae](14-policy-gradient-gae.md) | 18 |
+| 量化误差与 SNR | [15-quantisation-error](15-quantisation-error.md) | 21 |
+| KV cache 复杂度 | [17-kv-cache](17-kv-cache.md) | 22 |
 | MoE 路由与负载均衡 | [18-moe-routing](18-moe-routing.md) | 19 |
+| RoPE 频率与旋转 | [19-rope-frequencies](19-rope-frequencies.md) | 23 |
 | MDP / 折扣 / 记忆衰减 | [22-mdp-memory-decay](22-mdp-memory-decay.md) | 20 |
 
 ## 已有图（未成文）
