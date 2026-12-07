@@ -76,3 +76,15 @@ CUDA_VISIBLE_DEVICES="" python mlp_tutorial.py --epochs 15 --lr 1e-3 --batch-siz
 
 **Q：`import matplotlib` 报错？**  
 运行 `pip install -r requirements.txt` 安装依赖。
+
+---
+
+## 数学视角：线性层 + 非线性 = 弯曲的决策边界
+
+![boundary](../docs/figures/10-mlp-decision-boundary.png)
+
+- **原理**：`y = W₂·σ(W₁x + b₁) + b₂`。没有 `σ` 时，两层线性仍等价于一层线性。
+- **几何**：一个隐藏层把输入空间折起来；决策边界从直线变成闭合曲线（这里是圆环），
+  所以"内圈/外圈"这种线性不可分的数据能被分开。
+- **应用**：`mlp.py` 的两层网络；`mlp_tutorial.py` 的分步实现。
+- **边界**：能拟合不等于泛化；这张图只说明**表达能力**，不说明训练稳定性。

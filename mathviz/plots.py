@@ -352,6 +352,91 @@ def corpus_zipf() -> Path:
     return _save(fig, "09-corpus-zipf-minhash.png")
 
 
+# ---------------------------------------------------------------------------
+# 10. MLP decision boundary (step01)
+# ---------------------------------------------------------------------------
+def mlp_decision_boundary() -> Path:
+    rng = np.random.default_rng(SEED)
+    n = 300
+    t = rng.uniform(0, 2 * np.pi, n)
+    inner = np.c_[np.cos(t), np.sin(t)] * 0.55 + rng.normal(scale=0.08, size=(n, 2))
+    outer = np.c_[np.cos(t), np.sin(t)] * 1.35 + rng.normal(scale=0.12, size=(n, 2))
+    X = np.r_[inner, outer]
+    y = np.r_[np.zeros(n), np.ones(n)]
+
+    W1 = rng.normal(scale=0.8, size=(2, 64)); b1 = np.zeros(64)
+    W2 = rng.normal(scale=0.8, size=(64, 1)); b2 = np.zeros(1)
+    lr = 1.5
+    for _ in range(8000):
+        h = np.tanh(X @ W1 + b1)
+        logit = (h @ W2 + b2).ravel()
+        p = 1 / (1 + np.exp(-logit))
+        g = (p - y)[:, None] / len(X)
+        gW2 = h.T @ g; gb2 = g.sum(axis=0)
+        dh = g @ W2.T * (1 - h ** 2)
+        gW1 = X.T @ dh; gb1 = dh.sum(axis=0)
+        W1 -= lr * gW1; b1 -= lr * gb1; W2 -= lr * gW2; b2 -= lr * gb2
+
+    xx, yy = np.meshgrid(np.linspace(-1.7, 1.7, 300), np.linspace(-1.7, 1.7, 300))
+    grid = np.c_[xx.ravel(), yy.ravel()]
+    h = np.tanh(grid @ W1 + b1)
+    prob = 1 / (1 + np.exp(-(h @ W2 + b2))).ravel()
+    prob = prob.reshape(xx.shape)
+
+    accuracy = ((prob_final := (1 / (1 + np.exp(-((np.tanh(X @ W1 + b1)) @ W2 + b2)))).ravel() > 0.5) == (y > 0.5)).mean()
+    if accuracy < 0.95:
+        raise RuntimeError(f"MLP failed to separate the rings (acc={accuracy:.3f})")
+
+    fig, ax = plt.subplots(figsize=(5.6, 5))
+    ax.contourf(xx, yy, prob, levels=30, cmap="RdBu_r", alpha=0.75)
+    ax.scatter(X[y == 0, 0], X[y == 0, 1], s=10, c="#1f77b4", label="inner")
+    ax.scatter(X[y == 1, 0], X[y == 1, 1], s=10, c="#d62728", label="outer")
+    ax.set_aspect("equal")
+    ax.set_title("MLP boundary: straight lines in, curved decision surface out")
+    ax.legend(loc="upper right", fontsize=8)
+    return _save(fig, "10-mlp-decision-boundary.png")
+
+
+# ---------------------------------------------------------------------------
+# 11. FlashAttention: memory is O(n) instead of O(n^2) (step05)
+# ---------------------------------------------------------------------------
+def attention_memory() -> Path:
+    lens = np.array([128, 256, 512, 1024, 2048, 4096, 8192])
+    heads, d, bytes_per = 8, 64, 2
+    naive = lens ** 2 * heads * bytes_per / 1024 ** 2
+    online = lens * d * heads * bytes_per / 1024 ** 2
+
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    ax.loglog(lens, naive, "-o", label="naive softmax: O(n²)")
+    ax.loglog(lens, online, "-s", label="online/Flash: O(n)")
+    ax.set_xlabel("sequence length"); ax.set_ylabel("attention matrix memory (MB)")
+    ax.set_title("why long context needs fused attention")
+    ax.grid(alpha=0.3, which="both"); ax.legend()
+    return _save(fig, "11-attention-memory.png")
+
+
+# ---------------------------------------------------------------------------
+# 12. Token length distribution (step09)
+# ---------------------------------------------------------------------------
+def token_lengths() -> Path:
+    import re
+    corpus = (Path(__file__).resolve().parents[1] / "step12" / "data_sample"
+              / "sample_corpus.txt")
+    text = corpus.read_text(encoding="utf-8", errors="replace") if corpus.exists() else ""
+    words = re.findall(r"[A-Za-z]+", text)
+    lens = np.array([len(w) for w in words]) if words else np.array([1])
+    cjk = re.findall(r"[\u4e00-\u9fff]", text)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.0))
+    axes[0].hist(lens, bins=np.arange(1, lens.max() + 2) - 0.5, color="#4c78a8")
+    axes[0].set_title(f"word length (n={len(lens)})")
+    axes[0].set_xlabel("characters per word"); axes[0].set_ylabel("count")
+
+    axes[1].bar(["ascii words", "CJK chars"], [len(lens), len(cjk)], color=["#4c78a8", "#f58518"])
+    axes[1].set_title("what a char-level tokenizer actually counts")
+    return _save(fig, "12-token-lengths.png")
+
+
 FIGURES = {
     "landscape": loss_landscape,
     "attention": attention_geometry,
@@ -362,6 +447,9 @@ FIGURES = {
     "attn_entropy": attention_entropy,
     "ddp": ddp_scaling,
     "corpus": corpus_zipf,
+    "mlp": mlp_decision_boundary,
+    "attn_mem": attention_memory,
+    "toklen": token_lengths,
 }
 
 
