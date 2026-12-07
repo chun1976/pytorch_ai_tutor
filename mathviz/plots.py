@@ -464,6 +464,121 @@ def memory_budget() -> Path:
     return _save(fig, "13-memory-budget.png")
 
 
+# ---------------------------------------------------------------------------
+# 14. Numerical gradient check (step06)
+# ---------------------------------------------------------------------------
+def gradient_check() -> Path:
+    import torch
+
+    torch.manual_seed(SEED)
+    X = torch.randn(32, 8, dtype=torch.float64)
+    y = torch.randn(32, 3, dtype=torch.float64)
+    W1 = torch.randn(8, 16, dtype=torch.float64, requires_grad=True)
+    W2 = torch.randn(16, 3, dtype=torch.float64, requires_grad=True)
+
+    def loss_fn():
+        h = torch.tanh(X @ W1)
+        return ((h @ W2 - y) ** 2).mean()
+
+    loss_fn().backward()
+    analytic = W1.grad.clone()
+
+    eps_list = np.logspace(-8, 0, 17)
+    errors = []
+    for eps in eps_list:
+        idx = (3, 5)
+        original = W1[idx].item()
+
+        W1.data[idx] = original + eps
+        plus = loss_fn().item()
+        W1.data[idx] = original - eps
+        minus = loss_fn().item()
+        W1.data[idx] = original
+
+        numeric = (plus - minus) / (2 * eps)
+        errors.append(abs(numeric - analytic[idx].item()) /
+                      (abs(analytic[idx].item()) + 1e-12))
+
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    ax.loglog(eps_list, errors, "-o", ms=3)
+    ax.axvline(1e-5, ls="--", color="0.6", label="typical working range")
+    ax.set_xlabel("finite-difference step ε")
+    ax.set_ylabel("relative error vs autograd")
+    ax.set_title("gradient check: truncation on the left, roundoff on the right")
+    ax.legend()
+    ax.grid(alpha=0.3, which="both")
+    return _save(fig, "14-gradient-check.png")
+
+
+# ---------------------------------------------------------------------------
+# 15. fp16 / bf16 / fp32 representable range (step08)
+# ---------------------------------------------------------------------------
+def fp16_range() -> Path:
+    specs = {
+        "fp32": dict(max=3.4e38, normal=1.2e-38, sub=1.4e-45, bits=23),
+        "fp16": dict(max=65504, normal=6.1e-5, sub=6e-8, bits=10),
+        "bf16": dict(max=3.4e38, normal=1.2e-38, sub=9e-41, bits=7),
+    }
+    fig, ax = plt.subplots(figsize=(7.2, 4.2))
+    for i, (name, spec) in enumerate(specs.items()):
+        ax.hlines(i, spec["sub"], spec["max"], lw=8, alpha=0.7, label=name)
+        ax.plot([spec["normal"]], [i], "o", color="k", ms=4)
+        ax.text(spec["max"] * 1.5, i, f"max {spec['max']:.0e}", va="center", fontsize=8)
+        ax.text(spec["normal"], i + 0.28, "min normal", fontsize=7, ha="center")
+
+    rng = np.random.default_rng(SEED)
+    typical = np.abs(rng.normal(0, 0.02, 2000))
+    ax.scatter(typical, np.full_like(typical, -0.6), s=3, alpha=0.3, label="typical weights")
+    ax.set_xscale("log")
+    ax.set_yticks([-0.6, 0, 1, 2])
+    ax.set_yticklabels(["weights", "fp32", "fp16", "bf16"])
+    ax.set_xlabel("magnitude (log)")
+    ax.set_title("why fp16 needs loss scaling and bf16 does not")
+    ax.legend(loc="lower right", fontsize=8)
+    return _save(fig, "15-fp16-range.png")
+
+
+# ---------------------------------------------------------------------------
+# 16. Batch size → activation memory, measured on CPU (step08)
+# ---------------------------------------------------------------------------
+def batch_memory() -> Path:
+    import subprocess
+    import sys
+    import textwrap
+
+    script = textwrap.dedent(
+        """
+        import resource, sys, torch, torch.nn as nn
+        torch.manual_seed(0)
+        b = int(sys.argv[1])
+        m = nn.TransformerEncoder(nn.TransformerEncoderLayer(256, 8, 1024, batch_first=True), 4)
+        x = torch.randn(b, 128, 256, requires_grad=True)
+        out = m(x).pow(2).mean()
+        out.backward()
+        print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
+        """
+    )
+    batches = [1, 2, 4, 8, 16, 32]
+    peaks = []
+    for b in batches:
+        proc = subprocess.run([sys.executable, "-c", script, str(b)],
+                              capture_output=True, text=True)
+        peaks.append(float(proc.stdout.strip().splitlines()[-1]))
+
+    base = peaks[0]
+    deltas = [p - base for p in peaks]
+    slope, intercept = np.polyfit(batches, deltas, 1)
+
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    ax.plot(batches, deltas, "-o", label="measured (peak RSS − baseline)")
+    ax.plot(batches, slope * np.array(batches) + intercept, "--",
+            label=f"fit: {slope:.1f} MB per sample")
+    ax.set_xlabel("batch size"); ax.set_ylabel("extra memory (MB)")
+    ax.set_title("activation memory grows linearly with batch")
+    ax.legend(fontsize=8); ax.grid(alpha=0.3)
+    return _save(fig, "16-batch-memory.png")
+
+
 FIGURES = {
     "landscape": loss_landscape,
     "attention": attention_geometry,
@@ -478,6 +593,9 @@ FIGURES = {
     "attn_mem": attention_memory,
     "toklen": token_lengths,
     "membudget": memory_budget,
+    "gradcheck": gradient_check,
+    "fp16": fp16_range,
+    "batchmem": batch_memory,
 }
 
 
