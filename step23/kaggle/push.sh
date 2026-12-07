@@ -20,6 +20,15 @@ DRY_RUN=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
 
 KAGGLE_BIN="${KAGGLE_BIN:-kaggle}"
+
+# Blob uploads stall on some networks (the signed PUT endpoint is not the same
+# host as the API). Set KAGGLE_PROXY=1 to route the CLI through proxychains4.
+PROXY_PREFIX=()
+if [ "${KAGGLE_PROXY:-0}" = "1" ] && command -v proxychains4 >/dev/null 2>&1; then
+  PROXY_PREFIX=(proxychains4 -q)
+  echo "[proxy] using proxychains4"
+fi
+kg() { "${PROXY_PREFIX[@]}" "$KAGGLE_BIN" "$@"; }
 DATASET_SLUG="${DATASET_SLUG:-pytorch-ai-tutor-code}"
 KERNEL_SLUG="${KERNEL_SLUG:-torch-ai-tutor-capstone}"
 if [ -z "${KAGGLE_USERNAME:-}" ] && [ "$DRY_RUN" = "0" ]; then
@@ -47,7 +56,7 @@ run() {
 
 echo "== 0. auth =="
 if [ "$DRY_RUN" = "0" ]; then
-  "$KAGGLE_BIN" datasets list -s capstone --page-size 1 >/dev/null || {
+  kg datasets list -s capstone --page-size 1 >/dev/null || {
     echo "[fail] Kaggle auth failed. Set KAGGLE_API_TOKEN (KGAT_...) or ~/.kaggle/kaggle.json"; exit 1; }
   echo "  auth ok"
 else
@@ -67,10 +76,13 @@ JSON
 echo "  files: $(find "$STAGE" -type f | wc -l | tr -d ' ')  size: $(du -sh "$STAGE" | cut -f1)"
 
 echo "== 2. dataset create/version =="
-if [ "$DRY_RUN" = "0" ] && "$KAGGLE_BIN" datasets list --mine --search "$DATASET_SLUG" 2>/dev/null | grep -q "$DATASET_SLUG"; then
-  run "$KAGGLE_BIN" datasets version -p "$STAGE" -m "commit $(git -C "$REPO_ROOT" rev-parse --short HEAD)"
+# --dir-mode zip is required: the default ("skip") silently drops folders.
+if [ "$DRY_RUN" = "1" ]; then
+  echo "  [dry-run] kaggle datasets create -p $STAGE --dir-mode zip || version"
 else
-  run "$KAGGLE_BIN" datasets create -p "$STAGE"
+  kg datasets create -p "$STAGE" --dir-mode zip || \
+    kg datasets version -p "$STAGE" --dir-mode zip \
+      -m "commit $(git -C "$REPO_ROOT" rev-parse --short HEAD)"
 fi
 
 echo "== 3. kernel =="
@@ -80,9 +92,9 @@ sed -e "s|__KERNEL_ID__|$KERNEL_ID|" \
     -e "s|__DATASET_ID__|$DATASET_ID|" \
     "$HERE/kernel-metadata.json" > "$KERNEL_DIR/kernel-metadata.json"
 if "$KAGGLE_BIN" kernels push --help 2>&1 | grep -q -- "--accelerator"; then
-  run "$KAGGLE_BIN" kernels push -p "$KERNEL_DIR" --accelerator NvidiaTeslaT4
+  run "${PROXY_PREFIX[@]}" "$KAGGLE_BIN" kernels push -p "$KERNEL_DIR" --accelerator NvidiaTeslaT4
 else
-  run "$KAGGLE_BIN" kernels push -p "$KERNEL_DIR"
+  run "${PROXY_PREFIX[@]}" "$KAGGLE_BIN" kernels push -p "$KERNEL_DIR"
 fi
 
 if [ "$DRY_RUN" = "1" ]; then
@@ -93,7 +105,7 @@ fi
 echo "== 4. wait for the kernel =="
 STATUS="unknown"
 for _ in $(seq 1 "$POLL_LIMIT"); do
-  STATUS="$("$KAGGLE_BIN" kernels status "$KERNEL_ID" 2>/dev/null | tail -1)"
+  STATUS="$(kg kernels status "$KERNEL_ID" 2>/dev/null | tail -1)"
   echo "  [$STATUS]"
   case "$STATUS" in
     *complete*|*error*|*failed*|*cancel*) break ;;
@@ -103,7 +115,7 @@ done
 
 echo "== 5. download output =="
 rm -rf "$OUT_DIR" && mkdir -p "$OUT_DIR"
-"$KAGGLE_BIN" kernels output "$KERNEL_ID" -p "$OUT_DIR" || {
+kg kernels output "$KERNEL_ID" -p "$OUT_DIR" || {
   echo "[warn] output download failed; try: kaggle kernels output $KERNEL_ID -p $OUT_DIR"; }
 
 echo
