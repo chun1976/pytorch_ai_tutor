@@ -579,6 +579,133 @@ def batch_memory() -> Path:
     return _save(fig, "16-batch-memory.png")
 
 
+# ---------------------------------------------------------------------------
+# 17. Bradley-Terry preference model and the DPO loss (step13)
+# ---------------------------------------------------------------------------
+def bradley_terry_dpo() -> Path:
+    diff = np.linspace(-6, 6, 400)
+    sigma = 1 / (1 + np.exp(-diff))
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    axes[0].plot(diff, sigma)
+    axes[0].axhline(0.5, color="0.8", lw=0.8)
+    axes[0].set_title("P(i beats j) = σ(r_i − r_j)")
+    axes[0].set_xlabel("score difference"); axes[0].set_ylabel("probability")
+    axes[0].grid(alpha=0.3)
+
+    for beta in (0.1, 0.5, 1.0):
+        loss = -np.log(1 / (1 + np.exp(-beta * diff)) + 1e-12)
+        axes[1].plot(diff, loss, label=f"β={beta}")
+    axes[1].set_ylim(0, 4)
+    axes[1].set_title("DPO: −log σ(β·Δ)  (Δ = logp_w − logp_l)")
+    axes[1].set_xlabel("preference margin Δ"); axes[1].legend(); axes[1].grid(alpha=0.3)
+    return _save(fig, "17-bradley-terry-dpo.png")
+
+
+# ---------------------------------------------------------------------------
+# 18. GAE: the bias-variance knob λ (step14)
+# ---------------------------------------------------------------------------
+def gae_bias_variance() -> Path:
+    rewards = np.array([1.0, 0.0, 1.0, 0.0, 1.0, 0.0])
+    values = np.array([0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0.0])
+    gamma = 0.99
+
+    def gae(lam: float) -> np.ndarray:
+        adv = np.zeros(len(rewards))
+        last = 0.0
+        for t in reversed(range(len(rewards))):
+            delta = rewards[t] + gamma * values[t + 1] - values[t]
+            last = delta + gamma * lam * last
+            adv[t] = last
+        return adv
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    steps = np.arange(len(rewards))
+    for lam in (0.0, 0.9, 1.0):
+        axes[0].plot(steps, gae(lam), "-o", label=f"λ={lam}")
+    axes[0].set_title("GAE(λ): how far the credit assignment reaches")
+    axes[0].set_xlabel("t"); axes[0].set_ylabel("advantage")
+    axes[0].legend(); axes[0].grid(alpha=0.3)
+
+    # bias-variance proxy: bootstrap the rewards and look at estimate spread
+    rng = np.random.default_rng(SEED)
+    lams = np.linspace(0, 1, 11)
+    spread = []
+    for lam in lams:
+        samples = [gae(lam) for _ in range(200)]
+        spread.append(float(np.mean(np.std(samples, axis=0))))
+    axes[1].plot(lams, spread, "-o")
+    axes[1].set_title("estimate spread grows with λ (illustrative)")
+    axes[1].set_xlabel("λ"); axes[1].set_ylabel("std of advantage")
+    axes[1].grid(alpha=0.3)
+    return _save(fig, "18-gae-lambda.png")
+
+
+# ---------------------------------------------------------------------------
+# 19. MoE routing: temperature, top-k and load balance (step18)
+# ---------------------------------------------------------------------------
+def moe_routing() -> Path:
+    logits = np.array([2.0, 1.0, 0.5, 0.0])
+    temps = np.linspace(0.1, 3.0, 120)
+    probs = []
+    for t in temps:
+        z = logits / t
+        p = np.exp(z - z.max()); p /= p.sum()
+        probs.append(p)
+    probs = np.array(probs)
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for i in range(4):
+        axes[0].plot(temps, probs[:, i], label=f"expert {i}")
+    axes[0].set_title("router softmax vs temperature")
+    axes[0].set_xlabel("temperature"); axes[0].set_ylabel("gate weight")
+    axes[0].legend(fontsize=8)
+
+    rng = np.random.default_rng(SEED)
+    tokens = 2048
+    base = rng.dirichlet(np.array([5, 2, 1, 1]), size=tokens)     # skewed router
+    for offset, aux in zip((-0.2, 0.2), (0.0, 0.3)):
+        # the aux loss penalises load: p <- p - aux * load_share, applied iteratively
+        probs = base.copy()
+        for _ in range(5):
+            load = np.bincount(np.argmax(probs, axis=1), minlength=4) / tokens
+            if aux == 0:
+                break
+            probs = base - aux * load
+            probs = np.clip(probs, 1e-9, None)
+            probs = probs / probs.sum(axis=1, keepdims=True)
+        load = np.bincount(np.argmax(probs, axis=1), minlength=4).astype(float)
+        share = load / tokens * 100
+        axes[1].bar(np.arange(4) + offset, share, width=0.35,
+                    label=f"aux={aux} (max {share.max():.0f}%)", alpha=0.85)
+    axes[1].set_title("expert load share (aux loss nudges balance)")
+    axes[1].set_xlabel("expert"); axes[1].set_ylabel("% of tokens")
+    axes[1].legend(fontsize=8)
+    return _save(fig, "19-moe-routing.png")
+
+
+# ---------------------------------------------------------------------------
+# 20. Discounting and memory decay (step22)
+# ---------------------------------------------------------------------------
+def discount_and_decay() -> Path:
+    k = np.arange(0, 100)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for gamma in (0.9, 0.99):
+        axes[0].plot(k, gamma ** k, label=f"γ={gamma}")
+    axes[0].set_title("MDP discount: how far the future counts")
+    axes[0].set_xlabel("steps ahead"); axes[0].set_ylabel("γ^k")
+    axes[0].legend(); axes[0].grid(alpha=0.3)
+
+    days = np.linspace(0, 120, 300)
+    for tau in (7, 30, 90):
+        axes[1].plot(days, np.exp(-days / tau), label=f"τ={tau}d")
+    axes[1].axhline(0.5, color="0.8", lw=0.8)
+    axes[1].set_title("memory weight decays with age")
+    axes[1].set_xlabel("days since last use"); axes[1].set_ylabel("weight")
+    axes[1].legend(); axes[1].grid(alpha=0.3)
+    return _save(fig, "20-discount-decay.png")
+
+
 FIGURES = {
     "landscape": loss_landscape,
     "attention": attention_geometry,
@@ -596,6 +723,10 @@ FIGURES = {
     "gradcheck": gradient_check,
     "fp16": fp16_range,
     "batchmem": batch_memory,
+    "dpo": bradley_terry_dpo,
+    "gae": gae_bias_variance,
+    "moe": moe_routing,
+    "decay": discount_and_decay,
 }
 
 
