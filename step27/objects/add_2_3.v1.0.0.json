@@ -1,0 +1,8 @@
+{
+  "name": "add_2_3",
+  "version": "1.0.0",
+  "signature": {"inputs": {"a": "number", "b": "number"}, "outputs": {"value": "number"}},
+  "steps": [{"tool": "calc", "args": {"expression": "{a}+{b}"}}],
+  "verifier": {"tool": "calc", "args": {"expression": "{a}+{b}"}, "expect": {"value": 5}},
+  "requires": ["calc"]
+}
