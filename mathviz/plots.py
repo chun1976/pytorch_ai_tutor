@@ -706,6 +706,79 @@ def discount_and_decay() -> Path:
     return _save(fig, "20-discount-decay.png")
 
 
+# ---------------------------------------------------------------------------
+# 21. Uniform quantisation: error grid and SNR vs bit width (step15)
+# ---------------------------------------------------------------------------
+def quantization_error() -> Path:
+    rng = np.random.default_rng(SEED)
+    x = rng.normal(size=4000)
+    scale = 1.0 / 127                      # symmetric int8 over [-1, 1]
+    q = np.clip(np.round(x / scale), -127, 127) * scale
+    err = q - x
+
+    bits = np.arange(2, 17)
+    snr = 10 * np.log10((1.0 ** 2) / ((1.0 / (2 ** (bits - 1))) ** 2 / 12))
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    axes[0].hist(err, bins=60, color="#4c78a8")
+    axes[0].set_title(f"rounding error, int8 (max |e| = {np.abs(err).max():.4f})")
+    axes[0].set_xlabel("quantisation error"); axes[0].set_ylabel("count")
+
+    axes[1].plot(bits, snr, "-o")
+    axes[1].set_title("signal-to-quantisation-noise vs bits (≈6 dB/bit)")
+    axes[1].set_xlabel("bits"); axes[1].set_ylabel("SNR (dB)"); axes[1].grid(alpha=0.3)
+    return _save(fig, "21-quantisation-error.png")
+
+
+# ---------------------------------------------------------------------------
+# 22. KV cache: linear memory, quadratic attention (step17)
+# ---------------------------------------------------------------------------
+def kv_cache_cost() -> Path:
+    seq = np.array([128, 256, 512, 1024, 2048, 4096, 8192])
+    layers, heads, dim, bytes_per = 4, 8, 64, 2
+    kv_mb = 2 * layers * heads * dim * seq * bytes_per / 1024 ** 2
+    attn = seq.astype(float) ** 2
+    decode_without = seq.astype(float) ** 2          # recompute attention per new token
+    decode_with = seq.astype(float)                  # one query against cached keys
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    axes[0].loglog(seq, kv_mb, "-o")
+    axes[0].set_title("KV cache memory grows linearly")
+    axes[0].set_xlabel("context length"); axes[0].set_ylabel("KV cache (MB), bf16")
+    axes[0].grid(alpha=0.3, which="both")
+
+    axes[1].loglog(seq, decode_without / decode_without[0], "-o", label="no cache (recompute)")
+    axes[1].loglog(seq, decode_with / decode_with[0], "-s", label="with cache")
+    axes[1].set_title("single-step decode cost (normalised)")
+    axes[1].set_xlabel("context length"); axes[1].legend(); axes[1].grid(alpha=0.3, which="both")
+    return _save(fig, "22-kv-cache-cost.png")
+
+
+# ---------------------------------------------------------------------------
+# 23. RoPE: frequency ladder and relative-position sensitivity (step19)
+# ---------------------------------------------------------------------------
+def rope_frequencies() -> Path:
+    dims = np.arange(0, 64, 2)
+    theta = 10000 ** (-dims / 64)
+    wavelength = 2 * np.pi / theta
+
+    rel = np.arange(0, 129)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    axes[0].semilogy(dims, wavelength, "-o", ms=3)
+    axes[0].set_title("RoPE wavelength per dimension pair (base 10000)")
+    axes[0].set_xlabel("dimension index"); axes[0].set_ylabel("wavelength (positions)")
+    axes[0].grid(alpha=0.3, which="both")
+
+    for index, label in ((0, "θ=1 (period ≈ 6)"),
+                         (len(theta) // 2, "θ=0.01 (period ≈ 628)"),
+                         (len(theta) - 1, "θ=1e-4 (period ≈ 6e4)")):
+        axes[1].plot(rel, np.cos(rel * theta[index]), label=label)
+    axes[1].set_ylim(-1.1, 1.1)
+    axes[1].set_title("cos(Δ·θ) for three frequencies: resolution vs range")
+    axes[1].set_xlabel("relative distance Δ"); axes[1].legend(fontsize=8); axes[1].grid(alpha=0.3)
+    return _save(fig, "23-rope-frequencies.png")
+
+
 FIGURES = {
     "landscape": loss_landscape,
     "attention": attention_geometry,
@@ -727,6 +800,9 @@ FIGURES = {
     "gae": gae_bias_variance,
     "moe": moe_routing,
     "decay": discount_and_decay,
+    "quant": quantization_error,
+    "kvcache": kv_cache_cost,
+    "ropefreq": rope_frequencies,
 }
 
 
