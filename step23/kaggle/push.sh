@@ -40,6 +40,7 @@ DATASET_ID="$KAGGLE_USERNAME/$DATASET_SLUG"
 KERNEL_ID="$KAGGLE_USERNAME/$KERNEL_SLUG"
 CONFIG="${CONFIG:-configs/cloud_smoke.yaml}"
 TITLE="${TITLE:-$(echo "$KERNEL_SLUG" | tr '-' ' ')}"
+KERNEL_SRC="${KERNEL_SRC:-$HERE/kernel.py}"
 POLL_SECONDS="${POLL_SECONDS:-30}"
 POLL_LIMIT="${POLL_LIMIT:-60}"          # 60 × 30s = 30 min ceiling
 STAGE="$STEP23/.kaggle_dataset"
@@ -91,7 +92,7 @@ fi
 
 echo "== 3. kernel =="
 rm -rf "$KERNEL_DIR" && mkdir -p "$KERNEL_DIR"
-cp "$HERE/kernel.py" "$KERNEL_DIR/kernel.py"
+cp "$KERNEL_SRC" "$KERNEL_DIR/kernel.py"
 sed -i "s|^DEFAULT_CONFIG = .*|DEFAULT_CONFIG = \"$CONFIG\"|" "$KERNEL_DIR/kernel.py"
 sed -e "s|__KERNEL_ID__|$KERNEL_ID|" \
     -e "s|__DATASET_ID__|$DATASET_ID|" \
