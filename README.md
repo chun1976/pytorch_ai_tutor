@@ -22,7 +22,7 @@
 | Agent 与知识工程 | 3-6 个月 | 工具协议、长期记忆、知识对象、多 Agent 与累积改进（Step 25–29） |
 | 高级科学家 | 2-5 年 | 架构创新、理论融合、大规模系统 |
 
-> 完整路线图和 36 步详细任务分解详见 [完整成长路径](ai_grow_path.md)
+> 完整路线图和 36 步详细任务分解详见 [完整成长路径](docs/ai_grow_path.md)
 
 ### 📁 项目结构
 
@@ -58,9 +58,7 @@ torch-ai-tutor/
 ├── experiments/            跨章节实验（GPU 回填套件、记忆存储基准）
 ├── mathviz/                数学可视化生成器（13 张图 → docs/figures）
 ├── action/                 实战项目：运动检测与数据标注
-├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
-├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–24）
-├── ai训练相关的数据结构和算法.md   PyTorch 核心技术参考
+├── docs/                    📖 路线图、课程规划、研究协议、数学可视化、厂商基线
 └── README.md               本文件
 ```
 
@@ -175,7 +173,7 @@ cd step27 && python -m pytest ../tests/test_step27_registry.py -q
 
 | 文档 | 说明 |
 |------|------|
-| [完整成长路径](ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
+| [完整成长路径](docs/ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
 | [大模型课程规划](docs/大模型课程规划.md) | Step 10–24 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
 | [云端 GPU 运行指南](docs/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
 | [研究协议](docs/research-protocol.md) | RQ 预注册、判据、停止条件；允许 inconclusive |
@@ -188,7 +186,7 @@ cd step27 && python -m pytest ../tests/test_step27_registry.py -q
 | [厂商事实基线](docs/labs/README.md) | Anthropic / OpenAI / Google 的记忆与 Agent 语义（带日期）|
 | [多硬件部署指南](docs/deployment-hardware.md) | Mini PC / Mac Studio / DGX Spark 上的 LLM + Agent 记忆体部署 |
 | [知识补充：哲学/逻辑/元认知](docs/knowledge-foundations.md) | Agent 知识体系的理论底座与练习 |
-| [PyTorch 数据结构与算法](ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
+| [PyTorch 数据结构与算法](docs/ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
 | 各 step 目录下的 `.md` 文件 | 每个步骤的详细教程文档 |
 
 ## 🔧 技术栈
