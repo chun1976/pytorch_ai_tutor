@@ -66,6 +66,7 @@ fi
 echo "== 1. stage committed tree =="
 rm -rf "$STAGE" && mkdir -p "$STAGE"
 git -C "$REPO_ROOT" archive HEAD | tar -x -C "$STAGE"
+git -C "$REPO_ROOT" rev-parse --short HEAD > "$STAGE/VERSION"
 cat > "$STAGE/dataset-metadata.json" <<JSON
 {
   "title": "torch-ai-tutor code ($(git -C "$REPO_ROOT" rev-parse --short HEAD))",

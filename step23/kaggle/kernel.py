@@ -26,6 +26,15 @@ def find_repo() -> Path:
     for pattern in DATASET_GLOBS:
         for hit in sorted(glob.glob(pattern)):
             return Path(hit).parent
+
+    # Datasets uploaded with --dir-mode zip may arrive as a single archive.
+    for archive in sorted(glob.glob("/kaggle/input/*/*.zip")):
+        target = WORK / "dataset"
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.unpack_archive(archive, target)
+        for hit in sorted(glob.glob(str(target / "**/step23"), recursive=True)):
+            return Path(hit).parent
+
     raise SystemExit("[fail] no 'step23/' under /kaggle/input — is the dataset attached?")
 
 
@@ -41,6 +50,9 @@ def main() -> int:
         raise SystemExit(f"[fail] {step23} missing after copy")
 
     env = dict(os.environ)
+    version_file = REPO / "VERSION"
+    if version_file.exists():
+        env["GIT_COMMIT"] = version_file.read_text().strip()
     env.setdefault("CONFIG", "configs/cloud_smoke.yaml")
     env.setdefault("PLATFORM", "kaggle")
     env.setdefault("RUN_ID", os.environ.get("KAGGLE_KERNEL_RUN_TYPE", "kaggle"))
