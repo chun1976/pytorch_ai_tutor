@@ -55,7 +55,8 @@
 ```
 
 - 代码：`step26/`
-  - `store.py`：四层（working / session / durable / artifact），文件式存储（可 diff）
+  - `store.py`：四层（working / session / durable / artifact）；短期用 SQLite(WAL)，
+    长期用 SQLite 索引 + 追加日志（真相），文件仅制品（见 `docs/adr/0004`）
   - `policy.py`：写入触发、去重、冲突（supersede margin）、预算（字符上限）、遗忘（TTL + 衰减 + 冷归档）
   - `retrieve.py`：混合检索（词法 + 向量）+ 作用域过滤 + 权威/新鲜度重排
   - `bench.py`：10 会话 A/B（无记忆 vs 结构化记忆），含"错误记忆"注入

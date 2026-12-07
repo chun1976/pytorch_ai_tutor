@@ -1,0 +1,38 @@
+[
+  {
+    "backend": "files_only",
+    "items": 2000,
+    "insert_s": 0.065,
+    "get_500_ms": 8.9,
+    "query_avg_ms": 24.76,
+    "update_200_ms": 8.3,
+    "size_mb": 0.5
+  },
+  {
+    "backend": "files_index",
+    "items": 2000,
+    "insert_s": 0.101,
+    "get_500_ms": 9.2,
+    "query_avg_ms": 0.15,
+    "update_200_ms": 8.7,
+    "size_mb": 0.8
+  },
+  {
+    "backend": "jsonl_index",
+    "items": 2000,
+    "insert_s": 0.027,
+    "get_500_ms": 4.7,
+    "query_avg_ms": 0.05,
+    "update_200_ms": 20.0,
+    "size_mb": 0.8
+  },
+  {
+    "backend": "sqlite_only",
+    "items": 2000,
+    "insert_s": 0.04,
+    "get_500_ms": 0.8,
+    "query_avg_ms": 0.01,
+    "update_200_ms": 25.7,
+    "size_mb": 0.6
+  }
+]
