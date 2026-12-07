@@ -112,10 +112,12 @@ def specs(out: Path, device: str) -> list[dict]:
              check=[str(out / "rope.json")]),
 
         dict(name="ddp", stage="scale", cwd="step07", timeout=1800,
-             # Kaggle containers resolve "localhost" inconsistently; pin the rendezvous
+             # Kaggle 容器里 c10d 的 store 会落到 localhost:<random> 且连不上：
+             # 用静态 rendezvous + 强制 IPv4 + 关闭 libuv
+             env={"USE_LIBUV": "0", "MASTER_ADDR": "127.0.0.1", "MASTER_PORT": "29501"},
              commands=[[sys.executable, "-m", "torch.distributed.run",
                         "--nnodes=1", "--nproc_per_node=2",
-                        "--rdzv_backend=c10d", "--rdzv_endpoint=127.0.0.1:29500",
+                        "--master_addr=127.0.0.1", "--master_port=29501",
                         "train_ddp.py", "--epochs", "2", "--batch-size", "64"]],
              check=[]),
 
@@ -161,7 +163,8 @@ def execute(spec: dict, out: Path, force: bool, dry_run: bool) -> dict:
             handle.write(f"\n$ {printable}\n")
             handle.flush()
             proc = subprocess.run(command, cwd=_p(spec["cwd"]), stdout=handle,
-                                  stderr=subprocess.STDOUT)
+                                  stderr=subprocess.STDOUT,
+                                  env={**os.environ, **spec.get("env", {})})
         record["commands"].append({"command": printable, "exit": proc.returncode})
         if proc.returncode != 0:
             record["exit"] = proc.returncode
