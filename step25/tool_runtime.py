@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from schema import TOOLS, ToolArgumentError, validate
+from tool_schema import TOOLS, ToolArgumentError, validate
 
 KB_DIR = Path(__file__).resolve().parent / "kb"
 

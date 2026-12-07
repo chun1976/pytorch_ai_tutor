@@ -6,8 +6,8 @@
 
 | 文件 | 作用 |
 |---|---|
-| `schema.py` | 4 个工具的参数契约（JSON Schema）、校验与规范化 |
-| `tools.py` | 调用运行时：错误分类、一次重试、幂等缓存、超时判定 |
+| `tool_schema.py` | 4 个工具的参数契约（JSON Schema）、校验与规范化 |
+| `tool_runtime.py` | 调用运行时：错误分类、一次重试、幂等缓存、超时判定 |
 | `eval_tools.py` | 20 个脚本任务，输出 `results/tools.json` |
 | `kb/` | 工具工作区（`read_file` 只能读这里） |
 
