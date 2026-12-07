@@ -39,6 +39,7 @@ fi
 DATASET_ID="$KAGGLE_USERNAME/$DATASET_SLUG"
 KERNEL_ID="$KAGGLE_USERNAME/$KERNEL_SLUG"
 CONFIG="${CONFIG:-configs/cloud_smoke.yaml}"
+TITLE="${TITLE:-$(echo "$KERNEL_SLUG" | tr '-' ' ')}"
 POLL_SECONDS="${POLL_SECONDS:-30}"
 POLL_LIMIT="${POLL_LIMIT:-60}"          # 60 × 30s = 30 min ceiling
 STAGE="$STEP23/.kaggle_dataset"
@@ -77,8 +78,10 @@ JSON
 echo "  files: $(find "$STAGE" -type f | wc -l | tr -d ' ')  size: $(du -sh "$STAGE" | cut -f1)"
 
 echo "== 2. dataset create/version =="
+if [ "${SKIP_DATASET:-0}" = "1" ]; then
+  echo "  [skip] reusing $DATASET_ID (SKIP_DATASET=1)"
+elif [ "$DRY_RUN" = "1" ]; then
 # --dir-mode zip is required: the default ("skip") silently drops folders.
-if [ "$DRY_RUN" = "1" ]; then
   echo "  [dry-run] kaggle datasets create -p $STAGE --dir-mode zip || version"
 else
   kg datasets create -p "$STAGE" --dir-mode zip || \
@@ -89,8 +92,10 @@ fi
 echo "== 3. kernel =="
 rm -rf "$KERNEL_DIR" && mkdir -p "$KERNEL_DIR"
 cp "$HERE/kernel.py" "$KERNEL_DIR/kernel.py"
+sed -i "s|^DEFAULT_CONFIG = .*|DEFAULT_CONFIG = \"$CONFIG\"|" "$KERNEL_DIR/kernel.py"
 sed -e "s|__KERNEL_ID__|$KERNEL_ID|" \
     -e "s|__DATASET_ID__|$DATASET_ID|" \
+    -e "s|__TITLE__|$TITLE|" \
     "$HERE/kernel-metadata.json" > "$KERNEL_DIR/kernel-metadata.json"
 if "$KAGGLE_BIN" kernels push --help 2>&1 | grep -q -- "--accelerator"; then
   run "${PROXY_PREFIX[@]}" "$KAGGLE_BIN" kernels push -p "$KERNEL_DIR" --accelerator NvidiaTeslaT4
@@ -100,6 +105,11 @@ fi
 
 if [ "$DRY_RUN" = "1" ]; then
   echo "== dry-run: would now poll $KERNEL_ID and download to $OUT_DIR =="
+  exit 0
+fi
+
+if [ "${NO_WAIT:-0}" = "1" ]; then
+  echo "== NO_WAIT: pushed $KERNEL_ID, not polling =="
   exit 0
 fi
 

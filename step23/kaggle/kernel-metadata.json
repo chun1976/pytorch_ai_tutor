@@ -1,6 +1,6 @@
 {
   "id": "__KERNEL_ID__",
-  "title": "torch-ai-tutor capstone",
+  "title": "__TITLE__",
   "code_file": "kernel.py",
   "language": "python",
   "kernel_type": "script",

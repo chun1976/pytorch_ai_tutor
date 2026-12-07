@@ -14,15 +14,29 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 DATASET_GLOBS = ("/kaggle/input/*/step23", "/kaggle/input/*/*/step23")
+DEFAULT_CONFIG = "configs/cloud_smoke.yaml"   # rewritten by push.sh when CONFIG is set
 WORK = Path("/kaggle/working")
 REPO = WORK / "repo"
 OUT = WORK / "capstone_results"
 
 
-def find_repo() -> Path:
+def find_repo(timeout_s: int = 300) -> Path:
+    """Wait for the dataset mount: Kaggle attaches it while a new version processes."""
+    deadline = time.time() + timeout_s
+    while True:
+        try:
+            return _find_repo_once()
+        except SystemExit:
+            if time.time() > deadline:
+                raise
+            time.sleep(15)
+
+
+def _find_repo_once() -> Path:
     for pattern in DATASET_GLOBS:
         for hit in sorted(glob.glob(pattern)):
             return Path(hit).parent
@@ -53,7 +67,7 @@ def main() -> int:
     version_file = REPO / "VERSION"
     if version_file.exists():
         env["GIT_COMMIT"] = version_file.read_text().strip()
-    env.setdefault("CONFIG", "configs/cloud_smoke.yaml")
+    env.setdefault("CONFIG", DEFAULT_CONFIG)
     env.setdefault("PLATFORM", "kaggle")
     env.setdefault("RUN_ID", os.environ.get("KAGGLE_KERNEL_RUN_TYPE", "kaggle"))
 
