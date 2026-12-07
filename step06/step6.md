@@ -21,14 +21,14 @@
 
 ### 导入Step 6
 
-现在，我们进入Step 6：**PyTorch核心数据结构与算法机制**（基于 `docs/ai训练相关的数据结构和算法.md`）。这步桥接理论与实践，深化对PyTorch“心脏”（Tensor、Autograd、优化器）的理解。为什么导入这里？前5步已让你“会用”PyTorch，现在需“懂为什么用”（如为什么Tensor支持GPU？Autograd如何避免手动梯度？）。这对应 `docs/ai_grow_path.md` 中级路径的“核心数据结构”和“训练算法机制”，为你后续（如分布式训练）铺路。Step 6总时长不超过1小时，分3个子步，每步20分钟，确保逐步掌握。
+现在，我们进入Step 6：**PyTorch核心数据结构与算法机制**（基于 `docs/guides/ai训练相关的数据结构和算法.md`）。这步桥接理论与实践，深化对PyTorch“心脏”（Tensor、Autograd、优化器）的理解。为什么导入这里？前5步已让你“会用”PyTorch，现在需“懂为什么用”（如为什么Tensor支持GPU？Autograd如何避免手动梯度？）。这对应 `docs/plans/ai_grow_path.md` 中级路径的“核心数据结构”和“训练算法机制”，为你后续（如分布式训练）铺路。Step 6总时长不超过1小时，分3个子步，每步20分钟，确保逐步掌握。
 
 ### Step 6.1 培训教程：PyTorch核心数据结构与算法机制
 
 **目标**：掌握Tensor作为基石，理解Autograd/优化器机制，并实践自定义梯度计算。完成后，你能解释PyTorch训练“为什么高效”，并在代码中应用。
 
 #### 子步6.1: 理解Tensor核心（20分钟）
-- **学习内容**（10分钟）：阅读 `docs/ai训练相关的数据结构和算法.md` 中 Tensor 部分。Tensor是PyTorch的多维数组，支持GPU加速和Autograd。关键属性：data（数据）、dtype（类型，如float32）、shape（维度）。优势：比NumPy快（GPU），自动记录计算图。操作示例：reshape()改变形状，permute()重排维度。
+- **学习内容**（10分钟）：阅读 `docs/guides/ai训练相关的数据结构和算法.md` 中 Tensor 部分。Tensor是PyTorch的多维数组，支持GPU加速和Autograd。关键属性：data（数据）、dtype（类型，如float32）、shape（维度）。优势：比NumPy快（GPU），自动记录计算图。操作示例：reshape()改变形状，permute()重排维度。
 - **练习**（10分钟）：打开代码编辑器，运行以下代码（用Step 1的MNIST环境）。观察输出，理解Tensor如何处理数据。
   ```python
   import torch

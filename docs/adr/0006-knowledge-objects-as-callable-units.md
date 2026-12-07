@@ -14,4 +14,4 @@
 
 - 新知识必须过 verifier 才能从 `conflict`/`candidate` 变为 `active`。
 - 能力上限仍由模型与工具决定；知识对象不改变权重。
-- 导出/导入与内容哈希尚未实现（见 `docs/knowledge-object-spec.md` 特征 4）。
+- 导出/导入与内容哈希尚未实现（见 `docs/agent/knowledge-object-spec.md` 特征 4）。

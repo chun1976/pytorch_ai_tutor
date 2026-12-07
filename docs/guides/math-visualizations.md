@@ -18,7 +18,7 @@ python mathviz/plots.py --only conv
 
 ## 1. 优化：损失地形与三种更新规则
 
-![loss landscape](figures/01-landscape-optimizers.png)
+![loss landscape](../figures/01-landscape-optimizers.png)
 
 - **原理**：`θ ← θ − η·∇L(θ)`；动量累积一阶矩，Adam 除以二阶矩的平方根。
 - **几何**：Rosenbrock 是细长弯曲的峡谷。SGD 沿最陡方向反复横跳；动量压平横向震荡；
@@ -29,7 +29,7 @@ python mathviz/plots.py --only conv
 
 ## 2. 注意力：内积是相似度，温度是锐度，RoPE 是旋转
 
-![attention](figures/02-attention-and-rope.png)
+![attention](../figures/02-attention-and-rope.png)
 
 - **原理**：`softmax(q·k / T)`。`q·k` 是余弦相似度（模长归一后）；`T` 控制分布熵。
 - **几何**：左图固定 8 个 key，只改温度：`T=0.5` 几乎 one-hot，`T=2` 接近均匀。
@@ -39,7 +39,7 @@ python mathviz/plots.py --only conv
 
 ## 3. 低秩：为什么 LoRA 只训一小块就够
 
-![low rank](figures/03-low-rank-lora.png)
+![low rank](../figures/03-low-rank-lora.png)
 
 - **原理**：SVD `W = UΣVᵀ`；若奇异值快速衰减，则 `W ≈ U_rΣ_rV_rᵀ`。
 - **几何**：左图纵轴是对数尺度——前 10 个奇异值占了绝大部分能量；
@@ -50,7 +50,7 @@ python mathviz/plots.py --only conv
 
 ## 4. 信息论：温度、熵与交叉熵
 
-![entropy](figures/04-entropy-temperature.png)
+![entropy](../figures/04-entropy-temperature.png)
 
 - **原理**：`H(p) = −Σp log p`；`CE = −log p_true`。
 - **几何**：左图随温度升高，熵上升、最大概率下降；右图是"越不自信，代价越大"的双曲线，
@@ -60,7 +60,7 @@ python mathviz/plots.py --only conv
 
 ## 5. 卷积：梯度算子就是几何导数
 
-![conv](figures/05-convolution-geometry.png)
+![conv](../figures/05-convolution-geometry.png)
 
 - **原理**：卷积是局部加权和；Sobel 核近似 ∂/∂x、∂/∂y。
 - **几何**：竖直边缘在 ∂x 上响应强，在 ∂y 上几乎为零；幅值是两者的欧氏范数，

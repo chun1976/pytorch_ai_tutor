@@ -45,5 +45,5 @@ H      假设（可测量的方向与量级）
 
 ## 5. 负结果登记
 
-历史负结果集中在 `docs/RESEARCH_LOG.md`，新结果按同一格式追加。
+历史负结果集中在 `docs/research/RESEARCH_LOG.md`，新结果按同一格式追加。
 报告与 README 引用结论时必须带上状态（confirmed/refuted/inconclusive）。

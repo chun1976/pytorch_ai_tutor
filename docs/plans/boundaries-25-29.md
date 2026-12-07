@@ -36,7 +36,7 @@
 ## 3. 数据边界
 
 - 存储：**SQLite 热索引 + 追加日志为真相**；文件只用于制品与审计导出。
-  （依据：`docs/memory-storage.md` 的 20k 条实测，纯文件查询线性退化到 248 ms/次。）
+  （依据：`docs/agent/memory-storage.md` 的 20k 条实测，纯文件查询线性退化到 248 ms/次。）
 - 作用域：`user|app|agent` 三档，等价 Google 的 `user:/app:/temp:`，但 `temp` 不入库。
 - 保留：记忆默认 TTL 90 天；`status=archived` 保留可追溯，不物理删除。
 - 隐私：仓库内只存合成数据；真实用户数据一律不落盘（课程演示用 mock）。

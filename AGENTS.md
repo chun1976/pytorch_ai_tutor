@@ -4,7 +4,7 @@ Instructions for AI coding assistants and developers working on the torch-ai-tut
 
 ## What This Project Is
 
-A **progressive PyTorch learning path** from zero to intermediate AI engineer. Eleven step-by-step modules plus one practical project (action/), designed so each step builds on the previous one. Steps 10–11 form the beginning of the **LLM track** (Scaling Laws → SFT + LoRA), with Steps 12–22 planned in `docs/大模型课程规划.md`.
+A **progressive PyTorch learning path** from zero to intermediate AI engineer. Eleven step-by-step modules plus one practical project (action/), designed so each step builds on the previous one. Steps 10–11 form the beginning of the **LLM track** (Scaling Laws → SFT + LoRA), with Steps 12–22 planned in `docs/plans/大模型课程规划.md`.
 
 **Core principle:** Every step must be **runnable, verifiable, and quantifiable**. No theory without code.
 

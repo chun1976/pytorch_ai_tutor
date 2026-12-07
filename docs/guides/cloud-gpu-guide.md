@@ -129,6 +129,6 @@ python qlora_nf4.py --steps 200 --device cuda
 
 ## 8. 与课程文档的关系
 
-- 规划：[docs/大模型课程规划.md](大模型课程规划.md)
-- 实施计划：[docs/完善实施计划.md](完善实施计划.md)
+- 规划：[docs/plans/大模型课程规划.md](../plans/大模型课程规划.md)
+- 实施计划：[docs/plans/完善实施计划.md](../plans/完善实施计划.md)
 - 各 Step 文档中的 CPU 数字仅作为**正确性基线**；正式训练以云端 GPU 为准。
