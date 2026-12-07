@@ -137,3 +137,20 @@ cd step08 && python benchmark_comparison.py --device cuda --mode all
 - `train-deepspeed.py` — DeepSpeed 训练（参考注释使用 LLaMA）
 - `train-fsdp.py` — FSDP 训练（参考注释使用 LLaMA）
 - `model.py` — 大 ViT 模型（统一模型定义，所有训练脚本共用）
+
+---
+
+## 数学视角：显存账本
+
+![budget](../docs/figures/13-memory-budget.png)
+
+| 项 | 量级 | 说明 |
+|---|---|---|
+| 权重 | `2P` 字节（bf16） | fsdp 分片后每卡 `2P/N` |
+| 梯度 | `2P` 字节（bf16） | 与权重量级相同 |
+| 优化器状态 | `8P` 字节（Adam，fp32 m+v） | 最容易忽视的一项 |
+| 激活 | `≈ k·B·T·d·L` | 与 batch、序列长度成正比 |
+
+- **几何**：柱状图里权重只占一半，Adam 状态和激活常常才是 OOM 主因。
+- **应用**：FSDP/ZeRO 分片的是权重+梯度+优化器状态；梯度检查点换的是激活。
+- **边界**：激活的 `k` 与模型结构强相关（注意力是否融合、是否重算），这里只给量级。

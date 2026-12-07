@@ -437,6 +437,33 @@ def token_lengths() -> Path:
     return _save(fig, "12-token-lengths.png")
 
 
+# ---------------------------------------------------------------------------
+# 13. Training memory budget (step08)
+# ---------------------------------------------------------------------------
+def memory_budget() -> Path:
+    params = np.array([10e6, 100e6, 1e9])
+    gb = 1024 ** 3
+    weights = params * 2 / gb              # bf16
+    grads = params * 2 / gb
+    adam = params * 8 / gb                 # fp32 m and v
+    # activations: batch*seq*d*layers*k, approximated as 0.5×params per sample batch
+    activations = params * 0.5 / gb * np.array([1.0, 1.0, 1.0])
+
+    labels = ["10M", "100M", "1B"]
+    x = np.arange(len(params))
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.bar(x, weights, label="weights (bf16)")
+    ax.bar(x, grads, bottom=weights, label="grads (bf16)")
+    ax.bar(x, adam, bottom=weights + grads, label="Adam states (fp32)")
+    ax.bar(x, activations, bottom=weights + grads + adam, label="activations (rough)")
+    for i, total in enumerate(weights + grads + adam + activations):
+        ax.text(i, total * 1.03, f"{total:.1f} GB", ha="center", fontsize=9)
+    ax.set_xticks(x); ax.set_xticklabels(labels)
+    ax.set_ylabel("GB"); ax.set_title("where training memory goes")
+    ax.legend(fontsize=8)
+    return _save(fig, "13-memory-budget.png")
+
+
 FIGURES = {
     "landscape": loss_landscape,
     "attention": attention_geometry,
@@ -450,6 +477,7 @@ FIGURES = {
     "mlp": mlp_decision_boundary,
     "attn_mem": attention_memory,
     "toklen": token_lengths,
+    "membudget": memory_budget,
 }
 
 
