@@ -20,6 +20,9 @@ import sqlite3
 import time
 from pathlib import Path
 
+from embed import embed
+from vector_index import VectorIndex, rrf
+
 SCOPES = ("user", "app", "agent")
 KINDS = ("fact", "preference", "procedure")
 STATUSES = ("active", "archived", "conflict", "superseded")
@@ -55,6 +58,7 @@ class MemoryStore:
         self.db = sqlite3.connect(self.root / "index.db")
         self.db.executescript(SCHEMA)
         self.db.commit()
+        self.vectors = VectorIndex(self.root)
 
     # ------------------------------------------------------------------ write
     def write(self, *, scope: str, kind: str, content: str, reason: str,
@@ -97,6 +101,8 @@ class MemoryStore:
         }
         self._append({"op": "write", "item": item, "at": _now()})
         self._upsert(item)
+        self.vectors.add(item["id"], embed(content))
+        self.vectors.save()
         return item
 
     # ------------------------------------------------------------------- read
@@ -136,6 +142,30 @@ class MemoryStore:
                 archived += 1
         return archived
 
+    def search_vector(self, query: str, *, scope: str | None = None,
+                      kind: str | None = None, limit: int = 5) -> list[dict]:
+        hits = self.vectors.search(embed(query), k=max(limit * 4, 20))
+        out = []
+        for item_id, _score in hits:
+            item = self.get(item_id)
+            if not item or item["status"] != "active":
+                continue
+            if scope and item["scope"] != scope:
+                continue
+            if kind and item["kind"] != kind:
+                continue
+            out.append(item)
+            if len(out) >= limit:
+                break
+        return out
+
+    def search_hybrid(self, query: str, *, scope: str | None = None,
+                      kind: str | None = None, limit: int = 5) -> list[dict]:
+        lexical = [item["id"] for item in self.search(query, scope=scope, kind=kind, limit=20)]
+        vector = [item["id"] for item in self.search_vector(query, scope=scope, kind=kind, limit=20)]
+        fused = rrf([lexical, vector])[:limit]
+        return [item for item in (self.get(i) for i in fused) if item]
+
     def rebuild_index(self) -> int:
         """Drop the index and replay the log; returns the item count."""
         self.db.execute("DELETE FROM items")
@@ -155,6 +185,10 @@ class MemoryStore:
                 self.db.execute("UPDATE items SET evidence=evidence+1 WHERE id=?",
                                 (record["id"],))
         self.db.commit()
+        self.vectors = VectorIndex(self.root)
+        for row in self.db.execute("SELECT id, content FROM items"):
+            self.vectors.add(row[0], embed(row[1]))
+        self.vectors.save()
         return count
 
     # ------------------------------------------------------------------ intern

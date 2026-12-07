@@ -1,0 +1,159 @@
+{
+  "rq": "RQ-02",
+  "corpus": 12,
+  "queries": 16,
+  "hit_at_3": {
+    "lexical": 0.688,
+    "vector": 0.812,
+    "hybrid": 0.812
+  },
+  "hybrid_minus_lexical": {
+    "mean": 0.125,
+    "ci95": [
+      0.0,
+      0.312
+    ]
+  },
+  "vector_minus_lexical": {
+    "mean": 0.125,
+    "ci95": [
+      0.0,
+      0.312
+    ]
+  },
+  "verdict": {
+    "hybrid": "inconclusive",
+    "vector": "inconclusive"
+  },
+  "rows": [
+    {
+      "query": "dark mode editor",
+      "target": "user prefers dark mode in the editor",
+      "paraphrase": false,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "Beijing remote",
+      "target": "user lives in Beijing and works remotely",
+      "paraphrase": false,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "Fridays deploys",
+      "target": "deploys happen on Fridays after 3pm",
+      "paraphrase": false,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "staging reset Monday",
+      "target": "the staging database is reset every Monday",
+      "paraphrase": false,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "compaction summarise",
+      "target": "compaction summarises older conversation turns",
+      "paraphrase": false,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "memory tool files",
+      "target": "memory tool stores facts in files across sessions",
+      "paraphrase": false,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "agent card a2a",
+      "target": "a2a exposes an agent card with capabilities",
+      "paraphrase": false,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "forgetting competency",
+      "target": "forgetting is benchmarked as a memory competency",
+      "paraphrase": false,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "night theme preference",
+      "target": "user prefers dark mode in the editor",
+      "paraphrase": true,
+      "lexical": 0,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "lives in China capital",
+      "target": "user lives in Beijing and works remotely",
+      "paraphrase": true,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "release schedule end of week",
+      "target": "deploys happen on Fridays after 3pm",
+      "paraphrase": true,
+      "lexical": 0,
+      "vector": 0,
+      "hybrid": 0
+    },
+    {
+      "query": "test db refreshed weekly",
+      "target": "the staging database is reset every Monday",
+      "paraphrase": true,
+      "lexical": 0,
+      "vector": 0,
+      "hybrid": 0
+    },
+    {
+      "query": "summarising long chats",
+      "target": "compaction summarises older conversation turns",
+      "paraphrase": true,
+      "lexical": 0,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "persistent notes across chats",
+      "target": "memory tool stores facts in files across sessions",
+      "paraphrase": true,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "agent capability descriptor",
+      "target": "a2a exposes an agent card with capabilities",
+      "paraphrase": true,
+      "lexical": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    {
+      "query": "ability to forget",
+      "target": "forgetting is benchmarked as a memory competency",
+      "paraphrase": true,
+      "lexical": 0,
+      "vector": 0,
+      "hybrid": 0
+    }
+  ],
+  "generated_at": "2026-12-07T08:14:41Z"
+}

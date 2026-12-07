@@ -11,7 +11,7 @@ _STEP26 = Path(__file__).parent.parent / "step26"
 if str(_STEP26) not in sys.path:
     sys.path.insert(0, str(_STEP26))
 
-from store import MARGIN, MemoryStore  # noqa: E402
+from memory_store import MARGIN, MemoryStore  # noqa: E402
 
 
 @pytest.fixture()
@@ -83,3 +83,18 @@ def test_rebuild_index_from_log(store):
     after = store.db.execute("SELECT COUNT(*) FROM items").fetchone()[0]
     assert count == before == after
     assert store.get(old["id"])["status"] == "superseded"
+
+
+def test_hybrid_search_finds_item(store):
+    item = store.write(scope="user", kind="fact", content="prefers dark mode", reason="stated")
+    hits = store.search_hybrid("dark mode")
+    assert hits and hits[0]["id"] == item["id"]
+
+
+def test_rebuild_index_rebuilds_vectors(store):
+    item = store.write(scope="user", kind="fact", content="prefers dark mode", reason="stated")
+    store.vectors.save()
+    (store.root / "vectors.npz").unlink()
+    store.rebuild_index()
+    assert len(store.vectors) == 1
+    assert store.search_vector("dark mode")[0]["id"] == item["id"]
