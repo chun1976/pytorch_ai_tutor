@@ -11,8 +11,8 @@ _STEP25 = Path(__file__).parent.parent / "step25"
 if str(_STEP25) not in sys.path:
     sys.path.insert(0, str(_STEP25))
 
-import tools  # noqa: E402
-from schema import ToolArgumentError, schema_for_prompt, validate  # noqa: E402
+import tool_runtime as tools  # noqa: E402
+from tool_schema import ToolArgumentError, schema_for_prompt, validate  # noqa: E402
 
 
 def test_validate_rejects_missing_and_wrong_type():
