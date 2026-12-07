@@ -1,0 +1,20 @@
+{
+  "command": {
+    "command": "/usr/bin/python3 /kaggle/working/repo/step12/train_pretrain.py --preset tiny --max-steps 400 --batch-size 16 --grad-accum 2 --seq-len 256 --device cuda --seed 42 --checkpoint-dir ../step23/checkpoints/pretrain --results-dir /kaggle/working/repo/step23/results/pretrain --val-every 200 --sample-every 200",
+    "seconds": 67.4,
+    "cpu_seconds": 61.4,
+    "log": "/kaggle/working/repo/step23/results/logs/stage_pretrain.log",
+    "stdout_tail": " 56288.9\n  step   395  loss=0.7755  z=0.009706  lr=2.23e-04  gnorm=1.440  tok/s= 56345.6\n  step   400  loss=0.7525  z=0.009794  lr=2.21e-04  gnorm=1.500  tok/s= 56396.6\n    val_loss=3.6353  ppl=37.91\n    sample: The quick brown fox lols avd to len production and \n[Epoch 4] step=400/400  loss=0.7525  lr=2.21e-04\n\nDone. 400 steps. Results → /kaggle/working/repo/step23/results/pretrain/pretrain.json\n"
+  },
+  "checkpoint": "/kaggle/working/repo/step23/checkpoints/pretrain/latest.pt",
+  "exists": true,
+  "step": 400,
+  "stage": "pretrain",
+  "seconds": 69.5,
+  "started_at": "2026-12-07T04:41:16Z",
+  "finished_at": "2026-12-07T04:42:26Z",
+  "device": "cuda",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "config_hash": "79ecf1ef2835"
+}

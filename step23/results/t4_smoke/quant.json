@@ -1,0 +1,33 @@
+{
+  "command": {
+    "command": "/usr/bin/python3 /kaggle/working/repo/step23/quant_gpt.py --checkpoint /kaggle/working/repo/step23/checkpoints/sft/sft.pt --device cuda --eval-samples 50 --seq-len 256 --out /kaggle/working/repo/step23/results/ptq.json",
+    "seconds": 3.7,
+    "cpu_seconds": 5.8,
+    "log": "/kaggle/working/repo/step23/results/logs/stage_quant.log",
+    "stdout_tail": "ep23/checkpoints/sft/sft.pt\",\n  \"quantized_linears\": 28,\n  \"ppl_fp32\": 54.8917,\n  \"ppl_int8\": 54.8093,\n  \"ppl_delta\": -0.0823,\n  \"storage_fp32_mb\": 11.8447,\n  \"storage_int8_mb\": 3.0072,\n  \"compression_ratio\": 3.9388,\n  \"latency_fp32_s\": 0.831,\n  \"latency_int8_s\": 0.829,\n  \"total_params\": 3105024,\n  \"eval_samples\": 50,\n  \"seq_len\": 256,\n  \"note\": \"PPL on Step 12 val, plain LM（非 completion-only）\"\n}\n"
+  },
+  "out": "/kaggle/working/repo/step23/results/ptq.json",
+  "method": "ptq_int8_per_channel",
+  "checkpoint": "/kaggle/working/repo/step23/checkpoints/sft/sft.pt",
+  "quantized_linears": 28,
+  "ppl_fp32": 54.8917,
+  "ppl_int8": 54.8093,
+  "ppl_delta": -0.0823,
+  "storage_fp32_mb": 11.8447,
+  "storage_int8_mb": 3.0072,
+  "compression_ratio": 3.9388,
+  "latency_fp32_s": 0.831,
+  "latency_int8_s": 0.829,
+  "total_params": 3105024,
+  "eval_samples": 50,
+  "seq_len": 256,
+  "note": "PPL on Step 12 val, plain LM（非 completion-only）",
+  "stage": "quant",
+  "seconds": 3.7,
+  "started_at": "2026-12-07T04:42:34Z",
+  "finished_at": "2026-12-07T04:42:38Z",
+  "device": "cuda",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "config_hash": "79ecf1ef2835"
+}

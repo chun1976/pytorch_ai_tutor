@@ -1,0 +1,35 @@
+{
+  "trained_len": 256,
+  "rows": [
+    {
+      "seq_len": 256,
+      "factor": 1.0,
+      "raw": 27.8329,
+      "pi": 27.8329,
+      "ntk": 27.8329
+    },
+    {
+      "seq_len": 512,
+      "factor": 2.0,
+      "raw": 61.7376,
+      "pi": 68.0173,
+      "ntk": 56.9215
+    },
+    {
+      "seq_len": 1024,
+      "factor": 4.0,
+      "raw": 73.9856,
+      "pi": 97.5443,
+      "ntk": 57.3841
+    }
+  ],
+  "metric": "plain LM PPL by RoPE method",
+  "stage": "extension",
+  "seconds": 0.4,
+  "started_at": "2026-12-07T04:42:40Z",
+  "finished_at": "2026-12-07T04:42:40Z",
+  "device": "cuda",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "config_hash": "79ecf1ef2835"
+}

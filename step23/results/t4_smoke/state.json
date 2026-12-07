@@ -1,0 +1,13 @@
+{
+  "completed": [
+    "eval",
+    "extension",
+    "prepare",
+    "pretrain",
+    "quant",
+    "serve",
+    "sft"
+  ],
+  "failed": null,
+  "config_hash": "79ecf1ef2835"
+}
