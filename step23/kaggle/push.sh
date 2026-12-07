@@ -94,6 +94,9 @@ echo "== 3. kernel =="
 rm -rf "$KERNEL_DIR" && mkdir -p "$KERNEL_DIR"
 cp "$KERNEL_SRC" "$KERNEL_DIR/kernel.py"
 sed -i "s|^DEFAULT_CONFIG = .*|DEFAULT_CONFIG = \"$CONFIG\"|" "$KERNEL_DIR/kernel.py"
+if [ -n "${SUITE_ONLY:-}" ]; then
+  sed -i "s|^ONLY = .*|ONLY = \"$SUITE_ONLY\"|" "$KERNEL_DIR/kernel.py"
+fi
 sed -e "s|__KERNEL_ID__|$KERNEL_ID|" \
     -e "s|__DATASET_ID__|$DATASET_ID|" \
     -e "s|__TITLE__|$TITLE|" \
