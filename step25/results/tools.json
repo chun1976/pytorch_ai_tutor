@@ -1,0 +1,183 @@
+{
+  "tasks": 20,
+  "policy": "scripted",
+  "validate_schema": true,
+  "completion_rate": 1.0,
+  "completion_ci95": [
+    0.839,
+    1.0
+  ],
+  "schema_compliance": 1.0,
+  "redundant_call_ratio": 0.0,
+  "p95_latency_ms": 0.9,
+  "errors": {
+    "invalid_arguments": 3,
+    "timeout": 0,
+    "not_found": 2,
+    "unavailable": 0,
+    "internal": 0
+  },
+  "rows": [
+    {
+      "id": "t01",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 1.1
+    },
+    {
+      "id": "t02",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.9
+    },
+    {
+      "id": "t03",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.9
+    },
+    {
+      "id": "t04",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.9
+    },
+    {
+      "id": "t05",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.8
+    },
+    {
+      "id": "t06",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.7
+    },
+    {
+      "id": "t07",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.8
+    },
+    {
+      "id": "t08",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.7
+    },
+    {
+      "id": "t09",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.7
+    },
+    {
+      "id": "t10",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.7
+    },
+    {
+      "id": "t11",
+      "tool": "read_file",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.8
+    },
+    {
+      "id": "t12",
+      "tool": "read_file",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.8
+    },
+    {
+      "id": "t13",
+      "tool": "read_file",
+      "ok": false,
+      "error": "not_found",
+      "completed": true,
+      "elapsed_ms": 0.7
+    },
+    {
+      "id": "t14",
+      "tool": "read_file",
+      "ok": false,
+      "error": "invalid_arguments",
+      "completed": true,
+      "elapsed_ms": 0.8
+    },
+    {
+      "id": "t15",
+      "tool": "weather",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.7
+    },
+    {
+      "id": "t16",
+      "tool": "weather",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.7
+    },
+    {
+      "id": "t17",
+      "tool": "weather",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.6
+    },
+    {
+      "id": "t18",
+      "tool": "kb_search",
+      "ok": false,
+      "error": "invalid_arguments",
+      "completed": true,
+      "elapsed_ms": 0.9
+    },
+    {
+      "id": "t19",
+      "tool": "calc",
+      "ok": false,
+      "error": "invalid_arguments",
+      "completed": true,
+      "elapsed_ms": 0.7
+    },
+    {
+      "id": "t20",
+      "tool": "read_file",
+      "ok": false,
+      "error": "not_found",
+      "completed": true,
+      "elapsed_ms": 0.7
+    }
+  ],
+  "generated_at": "2026-12-07T07:56:02Z"
+}
