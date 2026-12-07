@@ -205,6 +205,26 @@ torch-ai-tutor/
 │   ├── history.py             # 实测值序列（与预期窗口分开）
 │   ├── kaggle/                # 无交互驱动：push.sh + kernel.py + metadata
 │   └── step-23-capstone.md
+├── step24/                    # Step 24: knowledge distillation (index only)
+├── step25/                    # Step 25: tool contracts
+│   ├── tool_schema.py         # JSON Schema contracts + validation
+│   ├── tool_runtime.py        # closed error taxonomy, one retry, idempotency
+│   ├── eval_tools.py          # 20 tasks + control run
+│   └── README.md
+├── step26/                    # Step 26: long-term memory
+│   ├── memory_store.py        # scopes, dedup, conflict, TTL, log + index
+│   ├── embed.py               # offline hashing embedder (lexical)
+│   ├── vector_index.py        # vector index + RRF
+│   ├── eval_retrieval.py      # RQ-02 lexical vs vector vs hybrid
+│   └── README.md
+├── step27/                    # Step 27: knowledge objects
+│   ├── registry.py            # semver, resolve, execute, verifier
+│   ├── objects/               # two versions of one object
+│   └── README.md
+├── experiments/               # cross-step experiments
+│   ├── backfill/              # GPU backfill suite (Kaggle)
+│   └── memstore_bench.py      # storage benchmark (files vs index vs log)
+├── mathviz/plots.py           # math figures for docs/figures
 └── action/                    # Practical project: Motion Detection
     ├── motion_detector.py     # Main detector (312 lines, most complete)
     ├── auto_label_monitor.py  # Auto-labeling via file watch
@@ -352,4 +372,8 @@ For each step, verify:
 | 21 | 12 .py files | step-21-rag.md, README.md, qa/qa.jsonl, docs/siliconflow-rerank.md | 39 repo docs + 5 format fixtures + SciFact | 5 formats, 625 chunks, coverage 0; recall@5 1.00; **rerank proven only with a pretrained model**: local +0.3pp, API bge-reranker-v2-m3 +4.33pp recall@5 (CI [1.0, 8.0]) and +6.41pp MRR; citation 1.0; abstention 0.8. |
 | 22 | 11 .py files | step-22-agent.md, README.md | SiliconFlow chat + local SQLite | ReAct loop + 5 tools; 3-tier memory with char budget / usage_hint / support counting / decay; knowledge promotion with supersede margin and conflict rejection; CoT self-consistency; Agent-as-Tool; version gate; companion consent gate. Scripted 4/4, Qwen3-8B 2/2. 20 tests. |
 | 23 | 7 .py files + configs | step-23-capstone.md, README.md | step12 corpus + step11 SFT data | Pipeline: prepare→pretrain→sft→quant→eval→serve→extension(report). CPU tiny ~35s: val 5.30→4.80, int8 PPL Δ−0.02 @3.94x, serve p50 22ms, RoPE PPL 128/256/512. Resume skips completed stages; found step15↔step12 checkpoint incompatibility. run_and_record.sh records per-stage logs, CPU/wall time, nvidia-smi samples and a manifest (incl. checkpoint sha256); report has 运行证据 + 实测 vs 预期 (hard gate = 5x CPU baseline) + 同档位历史. Headless Kaggle driver (step23/kaggle): zip dataset + proxychains for blob PUT. T4 cloud_smoke: 53,726 tok/s, 105s, int8 Δ−0.08 @3.94x, p95 181ms, evidence in results/t4_smoke. 29 tests. |
+| 24 | 1 file | README only | none | Distillation index; merged into Step 29 plan. |
+| 25 | 4 .py files | README.md | local KB | Tool contracts: JSON Schema, closed error taxonomy (5 codes), one retry, idempotency; 20 tasks: completion 1.00 vs 0.95 without schema (CI 0.84–1.00). 9 tests. |
+| 26 | 4 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02: hit@3 0.6875 → 0.812, diff +0.125, CI [0.000, 0.312] = inconclusive. 15 tests. |
+| 27 | 1 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. 7 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

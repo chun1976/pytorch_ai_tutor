@@ -19,6 +19,7 @@
 |------|------|------|
 | 初级 → 中级 | 6-12 个月 | Step 01-09：MLP → ViT → 分布式训练 → 数据工程 |
 | 中级 → 高级 | 12-24 个月 | Transformer 深入、大模型训练（SFT/RLHF）、Diffusion、多模态 |
+| Agent 与知识工程 | 3-6 个月 | 工具协议、长期记忆、知识对象、多 Agent 与累积改进（Step 25–29） |
 | 高级科学家 | 2-5 年 | 架构创新、理论融合、大规模系统 |
 
 > 完整路线图和 36 步详细任务分解详见 [完整成长路径](ai_grow_path.md)
@@ -50,6 +51,12 @@ torch-ai-tutor/
 ├── step21/                 RAG（转换 / 切分 / BM25+dense / 引用 / 拒答 / 评测）
 ├── step22/                 Agent（ReAct / 三层记忆 / 记忆→知识 / 组合 / 版本门禁）
 ├── step23/                 Capstone（预训练→SFT→量化→评估→服务→扩展 + 报告）
+├── step24/                 知识蒸馏（可选，仅索引）
+├── step25/                 工具协议（JSON Schema / 错误分类 / 幂等 / 20 任务评测）
+├── step26/                 长期记忆（四层 + 索引与日志 + 冲突/遗忘 + RQ-02）
+├── step27/                 知识对象（思维链 → 版本化可调用单元，类 DLL 语义）
+├── experiments/            跨章节实验（GPU 回填套件、记忆存储基准）
+├── mathviz/                数学可视化生成器（13 张图 → docs/figures）
 ├── action/                 实战项目：运动检测与数据标注
 ├── ai_grow_path.md         📖 完整 AI 成长路径（36 步路线图）
 ├── docs/大模型课程规划.md    📖 大模型课程施工图（Step 10–24）
@@ -143,6 +150,15 @@ cd step22 && python agent_eval.py
 
 # Step 23: Capstone 全链路（tiny，CPU ~35s）
 cd step23 && python pipeline.py
+
+# Step 25: 工具协议（20 任务，含无校验对照）
+cd step25 && python eval_tools.py && python eval_tools.py --no-validate --out results/tools_no_schema.json
+
+# Step 26: 长期记忆检索评测（词法 vs 向量 vs 混合）
+cd step26 && python eval_retrieval.py
+
+# Step 27: 知识对象（版本解析 + 调用）
+cd step27 && python -m pytest ../tests/test_step27_registry.py -q
 ```
 
 ### 运行测试
@@ -162,6 +178,14 @@ cd step23 && python pipeline.py
 | [完整成长路径](ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
 | [大模型课程规划](docs/大模型课程规划.md) | Step 10–24 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
 | [云端 GPU 运行指南](docs/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
+| [研究协议](docs/research-protocol.md) | RQ 预注册、判据、停止条件；允许 inconclusive |
+| [研究日志](docs/RESEARCH_LOG.md) | 负结果优先的结论登记 |
+| [Step 25–29 规划](docs/steps-25-29-plan.md) | 记忆与累积改进段的规格与验收 |
+| [边界规划](docs/boundaries-25-29.md) | 接口/数据/评测/资源/失败边界 |
+| [知识对象规范](docs/knowledge-object-spec.md) | 六个特征与逐条验收状态 |
+| [记忆存储基准](docs/memory-storage.md) | 文件 vs 索引 vs 日志的 20k 条实测 |
+| [数学可视化](docs/math-visualizations.md) | 13 张图：原理 → 几何 → 应用 → 边界 |
+| [厂商事实基线](docs/labs/README.md) | Anthropic / OpenAI / Google 的记忆与 Agent 语义（带日期）|
 | [多硬件部署指南](docs/deployment-hardware.md) | Mini PC / Mac Studio / DGX Spark 上的 LLM + Agent 记忆体部署 |
 | [知识补充：哲学/逻辑/元认知](docs/knowledge-foundations.md) | Agent 知识体系的理论底座与练习 |
 | [PyTorch 数据结构与算法](ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
