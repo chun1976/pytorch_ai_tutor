@@ -29,18 +29,25 @@ def check_file(path: Path) -> list[str]:
 
     anchors = []
     figure = None
+    extra: list[str] = []
     for line in text.splitlines():
         if line.startswith("- 代码锚点:"):
             anchors = BACKTICK.findall(line)
         elif line.startswith("- 图:"):
             found = BACKTICK.findall(line)
             figure = found[0] if found else None
+        elif line.startswith("- 附加图:"):
+            extra = BACKTICK.findall(line)
 
     if not anchors:
         errors.append("no code anchor")
     for anchor in anchors:
         if not (ROOT / anchor).exists():
             errors.append(f"code anchor does not exist: {anchor}")
+
+    for item in extra:
+        if not (path.parent / item).exists():
+            errors.append(f"extra figure does not exist: {item}")
 
     if not figure:
         errors.append("no figure declared")

@@ -37,3 +37,17 @@ def test_every_declared_figure_exists_and_is_non_empty():
 def test_new_figures_are_registered_in_the_generator():
     import plots
     assert {"dpo", "gae", "moe", "decay"} <= set(plots.FIGURES)
+
+
+def test_no_orphan_figures():
+    """Every generated figure must be referenced by at least one math topic."""
+    referenced = set()
+    for md in MATH_DIR.glob("*.md"):
+        if md.name == "README.md":
+            continue
+        text = md.read_text(encoding="utf-8")
+        for name in __import__("re").findall(r"([0-9]{2}-[A-Za-z0-9\-]+\.png)", text):
+            referenced.add(name)
+    on_disk = {p.name for p in FIGURES.glob("*.png")}
+    orphans = on_disk - referenced
+    assert not orphans, f"figures never referenced: {sorted(orphans)}"
