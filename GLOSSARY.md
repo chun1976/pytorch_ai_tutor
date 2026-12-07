@@ -270,3 +270,31 @@ _Avoid_: 日志、元数据
 同一档位多次实测的序列（`results/measured_history.jsonl`），用于给出"这个平台通常多快"和运行间波动。
 与预期窗口并列，**不互相替换**。
 _Avoid_: 实测预期、历史预期
+
+---
+
+## Agent 记忆与知识（Step 25–29）
+
+**工作上下文（working context）**：
+单次调用里模型实际能看到的 token。压缩、清工具结果、摘要都作用于它。
+_Avoid_: 记忆、上下文窗口
+
+**会话状态（session state）**：
+一次任务/对话的持久化轨迹（含工具调用与结果），用于连续多轮，不等于跨会话知识。
+_Avoid_: 长期记忆、历史
+
+**持久记忆（durable memory）**：
+跨会话可检索、可失效的事实与经验条目；有作用域（user/app/agent）、证据计数与生命周期。
+_Avoid_: 数据库、向量库
+
+**陈述性知识（declarative knowledge）**：
+可被陈述、可被取代的事实；写入需要冲突消解（supersede margin），失效必须可追溯。
+_Avoid_: 知识库、事实库
+
+**程序性知识 / 技能（procedural knowledge / skill）**：
+可复用的工具或流程；只有通过对照验证才能入库，可回滚。
+_Avoid_: 提示词模板、工具
+
+**累积改进（cumulative improvement）**：
+带对照、可回滚的能力提升；没有对照组的"变强"不算累积改进。
+_Avoid_: 自我进化、自学习
