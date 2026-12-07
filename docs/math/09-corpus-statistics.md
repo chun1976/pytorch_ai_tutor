@@ -3,6 +3,8 @@
 - 代码锚点: `step09/data_dedup.py`, `step09/tokenizer_train.py`
 - 图: `../figures/09-corpus-zipf-minhash.png`
 
+- 附加图: `../figures/12-token-lengths.png`
+
 ## 原理
 
 词频与名次近似幂律（Zipf）：

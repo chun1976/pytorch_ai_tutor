@@ -3,6 +3,8 @@
 - 代码锚点: `step03/model.py`, `step03/train_transformer.py`
 - 图: `../figures/02-attention-and-rope.png`
 
+- 附加图: `../figures/07-attention-entropy.png`
+
 ## 原理
 
 ```

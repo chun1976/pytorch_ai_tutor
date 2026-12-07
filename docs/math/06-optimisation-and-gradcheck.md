@@ -3,6 +3,8 @@
 - 代码锚点: `step06/core_mechanics.py`, `step06/train.py`
 - 图: `../figures/01-landscape-optimizers.png`
 
+- 附加图: `../figures/14-gradient-check.png`
+
 ## 原理
 
 - SGD：`θ ← θ − η∇L`

@@ -3,6 +3,8 @@
 - 代码锚点: `step05/model_step5.py`, `step05/train_step5.py`
 - 图: `../figures/06-normalization-whitening.png`
 
+- 附加图: `../figures/11-attention-memory.png`
+
 ## 原理
 
 BatchNorm（跨样本、逐通道）与 LayerNorm（逐样本、跨特征）都在做同一件事：

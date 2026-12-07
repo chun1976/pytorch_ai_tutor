@@ -3,6 +3,8 @@
 - 代码锚点: `step08/train-amp.py`, `step08/train-fsdp.py`
 - 图: `../figures/13-memory-budget.png`
 
+- 附加图: `../figures/15-fp16-range.png`, `../figures/16-batch-memory.png`
+
 ## 原理
 
 训练显存四项：权重、梯度、优化器状态、激活。

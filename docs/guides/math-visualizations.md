@@ -1,74 +1,45 @@
-# 数学可视化：从原理到几何，再到可验证的应用
+# 数学可视化总览
 
-这份文档把 Step 1–9 里的数学拆成四层，并给出可复现的图：
-
-1. **原理**：公式在说什么（可推导）
-2. **几何**：它在空间里长什么样（可画出来）
-3. **应用**：代码里哪一行用到它（可定位）
-4. **边界**：类比在哪里失效（可证伪）
-
-所有图由 `mathviz/plots.py` 生成，固定随机种子，可重复：
+本页是**图的索引**；原理、推导与代码锚点在 `docs/math/`。
+所有图由 `mathviz/plots.py` 生成，固定种子，可复现：
 
 ```bash
 python mathviz/plots.py            # 全部
 python mathviz/plots.py --only conv
+python mathviz/check.py            # 结构校验（22 篇主题）
 ```
 
----
+## 图目录
 
-## 1. 优化：损失地形与三种更新规则
-
-![loss landscape](../figures/01-landscape-optimizers.png)
-
-- **原理**：`θ ← θ − η·∇L(θ)`；动量累积一阶矩，Adam 除以二阶矩的平方根。
-- **几何**：Rosenbrock 是细长弯曲的峡谷。SGD 沿最陡方向反复横跳；动量压平横向震荡；
-  Adam 对每个坐标单独缩放步长，因此能沿谷底推进。
-- **应用**：`step06/core_mechanics.py` 的优化器实现；`step05/train_step5.py` 的 lr/scheduler。
-- **边界**：二维图不能外推到百万维——高维里"局部极小"极少，鞍点才是常态。
-  这张图说明**更新规则的几何差异**，不代表真实训练动力学。
-
-## 2. 注意力：内积是相似度，温度是锐度，RoPE 是旋转
-
-![attention](../figures/02-attention-and-rope.png)
-
-- **原理**：`softmax(q·k / T)`。`q·k` 是余弦相似度（模长归一后）；`T` 控制分布熵。
-- **几何**：左图固定 8 个 key，只改温度：`T=0.5` 几乎 one-hot，`T=2` 接近均匀。
-  右图是 RoPE：位置 `pos` 变成角度 `pos·θ`，相对位移等价于夹角差。
-- **应用**：`step03/model.py` 的多头注意力、`step19/rope_ext.py` 的 PI/NTK/YaRN。
-- **边界**：二维旋转只展示一对维度；真实 RoPE 是 32/64 对频率不同的二维旋转叠加。
-
-## 3. 低秩：为什么 LoRA 只训一小块就够
-
-![low rank](../figures/03-low-rank-lora.png)
-
-- **原理**：SVD `W = UΣVᵀ`；若奇异值快速衰减，则 `W ≈ U_rΣ_rV_rᵀ`。
-- **几何**：左图纵轴是对数尺度——前 10 个奇异值占了绝大部分能量；
-  右图是 rank-r 重构的相对误差，rank 8 已把误差压到很低。
-- **应用**：`step11` 的 LoRA（ΔW = BA，秩 r）；`step15` 的量化误差分析。
-- **边界**：真实权重谱比这里更平（这里用 `logspace(0,-3)` 人为陡峭）。
-  **不要**用这张图论证"r=8 一定够"，它是机制示意，不是结论。
-
-## 4. 信息论：温度、熵与交叉熵
-
-![entropy](../figures/04-entropy-temperature.png)
-
-- **原理**：`H(p) = −Σp log p`；`CE = −log p_true`。
-- **几何**：左图随温度升高，熵上升、最大概率下降；右图是"越不自信，代价越大"的双曲线，
-  `p→0` 时发散。
-- **应用**：`step12` 的 CE 与 z-loss、`step13` 的 DPO/温度、`step16` 的 PPL 与 BPC 换算。
-- **边界**：CE 对错误标签同样惩罚，标签噪声会让它失真；PPL 跨分词器不可比（要换 BPC）。
-
-## 5. 卷积：梯度算子就是几何导数
-
-![conv](../figures/05-convolution-geometry.png)
-
-- **原理**：卷积是局部加权和；Sobel 核近似 ∂/∂x、∂/∂y。
-- **几何**：竖直边缘在 ∂x 上响应强，在 ∂y 上几乎为零；幅值是两者的欧氏范数，
-  与边缘方向无关。
-- **应用**：`step04` 的 transform/归一化、`step03` 的 patch embedding（等价于大步长卷积）。
-- **边界**：CNN 学到的核不一定是可解释的边缘检测器；这张图说明的是**线性算子的几何意义**。
-
----
+| # | 文件 | 主题 | 文档 |
+|---|---|---|---|
+| 01 | `01-landscape-optimizers.png` | 三种优化器的轨迹 | [06](../math/06-optimisation-and-gradcheck.md) |
+| 02 | `02-attention-and-rope.png` | 温度与 RoPE 旋转 | [03](../math/03-attention-geometry.md) |
+| 03 | `03-low-rank-lora.png` | 奇异值谱与秩误差 | [11](../math/11-lora-low-rank.md) |
+| 04 | `04-entropy-temperature.png` | 熵、交叉熵与温度 | [12](../math/12-entropy-temperature.md) |
+| 05 | `05-convolution-geometry.png` | 卷积=微分算子 | [04](../math/04-convolution-geometry.md) |
+| 06 | `06-normalization-whitening.png` | 白化前后点云 | [05](../math/05-normalisation-whitening.md) |
+| 07 | `07-attention-entropy.png` | 1/√d 与熵崩塌 | [03](../math/03-attention-geometry.md) |
+| 08 | `08-ddp-scaling.png` | 通信代价与加速比 | [07](../math/07-ddp-scaling.md) |
+| 09 | `09-corpus-zipf-minhash.png` | Zipf 与 MinHash | [09](../math/09-corpus-statistics.md) |
+| 10 | `10-mlp-decision-boundary.png` | 圆环决策边界 | [01](../math/01-mlp-decision-boundary.md) |
+| 11 | `11-attention-memory.png` | 注意力显存 O(n²)→O(n) | [05](../math/05-normalisation-whitening.md) |
+| 12 | `12-token-lengths.png` | token 长度分布 | [09](../math/09-corpus-statistics.md) |
+| 13 | `13-memory-budget.png` | 训练显存四项账本 | [02](../math/02-compute-and-memory.md) |
+| 14 | `14-gradient-check.png` | 有限差分校验 | [06](../math/06-optimisation-and-gradcheck.md) |
+| 15 | `15-fp16-range.png` | fp16/bf16 表示范围 | [08](../math/08-memory-and-dtype.md) |
+| 16 | `16-batch-memory.png` | batch→激活显存实测 | [08](../math/08-memory-and-dtype.md) |
+| 17 | `17-bradley-terry-dpo.png` | BT 概率与 DPO 损失 | [13](../math/13-bradley-terry-dpo.md) |
+| 18 | `18-gae-lambda.png` | GAE 的 λ 与信用分配 | [14](../math/14-policy-gradient-gae.md) |
+| 19 | `19-moe-routing.png` | 路由温度与负载均衡 | [18](../math/18-moe-routing.md) |
+| 20 | `20-discount-decay.png` | 折扣与记忆衰减 | [22](../math/22-mdp-memory-decay.md) |
+| 21 | `21-quantisation-error.png` | 舍入误差与 SNR | [15](../math/15-quantisation-error.md) |
+| 22 | `22-kv-cache-cost.png` | KV 显存与单步代价 | [17](../math/17-kv-cache.md) |
+| 23 | `23-rope-frequencies.png` | RoPE 频率阶梯 | [19](../math/19-rope-frequencies.md) |
+| 24 | `24-scaling-law-fit.png` | 幂律拟合的系统偏差 | [10](../math/10-scaling-law.md) |
+| 25 | `25-bootstrap-ci.png` | Bootstrap CI 与覆盖率 | [16](../math/16-bootstrap-ppl.md) |
+| 26 | `26-infonce-temperature.png` | InfoNCE 与温度 | [20](../math/20-infonce-temperature.md) |
+| 27 | `27-bm25-rrf.png` | BM25 饱和与 RRF | [21](../math/21-bm25-rrf.md) |
 
 ## 值得保留的物理/化学类比（并标明边界）
 
@@ -80,22 +51,3 @@ python mathviz/plots.py --only conv
 | 熵 = 混乱度 | 香农熵 | 数据多样性、标签噪声 | 热力学熵与信息熵量纲不同，只能类比 |
 
 > 原则：类比只用于**建立直觉**，不能当作推导依据。凡是类比进入结论的地方，必须补一个可测的数字。
-
----
-
-## Step 1–9 的覆盖与缺口
-
-| Step | 已讲数学 | 缺口 | 增强项 |
-|---|---|---|---|
-| 01 MLP | 线性层、激活、CE | ~~缺决策边界~~；梯度推导仍缺 | ✅ 图 10（圆环边界） |
-| 02 模块化 | 几乎无数理 | 参数/FLOPs 估算 | ✅ 图 13 + 图 16（batch 曲线） |
-| 03 ViT | 注意力、patch | ~~没有 attention 熵~~ | ✅ 图 2 + 图 7（1/√d 的熵效应） |
-| 04 预处理 | 归一化、增广 | ~~缺几何~~ | ✅ 图 5（卷积=微分算子） |
-| 05 归一化 | BN/LN、FlashAttention | ~~缺几何~~ | ✅ 图 6（白化）+ 图 11（O(n²) vs O(n) 显存） |
-| 06 autograd | 链式法则、计算图 | ✅ | 图 1（优化器）+ 图 14（有限差分校验） |
-| 07 DDP | all-reduce 概念 | ~~缺公式~~ | ✅ 图 8（ring all-reduce 代价模型）；实测吞吐仍缺 |
-| 08 AMP/FSDP | 混合精度、分片 | ✅ | 图 13（账本）+ 图 15（fp16 范围）+ 图 16（batch→显存实测） |
-| 09 数据 | tokenizer、去重 | ~~缺分布~~ | ✅ 图 9（Zipf+MinHash）+ 图 12（长度分布） |
-
-**结论**：1–9 的代码是可运行的，但数学是"讲结论"，不是"给推导 + 给图"。
-上表最后两列就是需要补的部分；图 1–5 已经覆盖了其中 5 个缺口，其余的按同样格式补。

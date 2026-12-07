@@ -182,7 +182,7 @@ cd step27 && python -m pytest ../tests/test_step27_registry.py -q
 | [边界规划](docs/plans/boundaries-25-29.md) | 接口/数据/评测/资源/失败边界 |
 | [知识对象规范](docs/agent/knowledge-object-spec.md) | 六个特征与逐条验收状态 |
 | [记忆存储基准](docs/agent/memory-storage.md) | 文件 vs 索引 vs 日志的 20k 条实测 |
-| [数学可视化](docs/guides/math-visualizations.md) | 16 张图：原理 → 几何 → 应用 → 边界 |
+| [数学可视化](docs/guides/math-visualizations.md) | 27 张图的索引：原理 → 几何 → 应用 → 边界 |
 | [数学知识图谱](docs/math/README.md) | 每主题：原理 → 推导 → 几何 → 代码锚点 → 教材来源 |
 | [厂商事实基线](docs/agent/labs/README.md) | Anthropic / OpenAI / Google 的记忆与 Agent 语义（带日期）|
 | [多硬件部署指南](docs/guides/deployment-hardware.md) | Mini PC / Mac Studio / DGX Spark 上的 LLM + Agent 记忆体部署 |
