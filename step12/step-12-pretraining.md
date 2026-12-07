@@ -288,11 +288,8 @@ SFT 之后的进一步对齐（DPO/RLHF）和量化（PTQ/QLoRA）分别由 Step
 
 ---
 
-## 数学视角：温度、熵与交叉熵
+---
 
-![entropy](../docs/figures/04-entropy-temperature.png)
+## 数学视角
 
-- **原理**：`H(p) = −Σ p log p`；`CE = −log p_true`；PPL = `exp(CE)`。
-- **几何**：温度升高 → 分布更平、熵更高；`p_true→0` 时交叉熵发散，这是训练早期 loss 很大的原因。
-- **应用**：训练目标的 CE + z-loss；采样温度；评估的 PPL/BPC 换算。
-- **边界**：PPL 跨分词器不可比，必须换成 BPC；低 PPL 不等于好回答（Step 16 的口径问题）。
+原理、推导、几何与来源见 [docs/math/12-entropy-temperature.md](../docs/math/12-entropy-temperature.md)。

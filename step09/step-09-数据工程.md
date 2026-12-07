@@ -152,11 +152,8 @@ python step09/data_mixture.py
 
 ---
 
-## 数学视角：语料是幂律的，去重是概率的
+---
 
-![zipf](../docs/figures/09-corpus-zipf-minhash.png)
+## 数学视角
 
-- **原理**：词频服从 Zipf（log-log 近似直线）；MinHash 用 `k` 个哈希把"相似度"变成"碰撞概率"。
-- **几何**：左图斜率就是幂指数，越陡说明越集中；右图 `P=1−(1−s)^k`，k 越大对高相似越敏感。
-- **应用**：`data_dedup.py`（MinHash）、`data_mixture.py`（配比）、`tokenizer_train.py`（词表大小 vs 覆盖）。
-- **边界**：Zipf 在图示语料上成立不代表所有语料成立；长尾截断会改变训练分布。
+原理、推导、几何与来源见 [docs/math/09-corpus-statistics.md](../docs/math/09-corpus-statistics.md)。

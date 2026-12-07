@@ -345,12 +345,8 @@ Test Accuracy: 97800/10000 (97.80%)
 
 ---
 
-## 数学视角：注意力是内积，温度是锐度
+---
 
-![attention](../docs/figures/02-attention-and-rope.png)
-![entropy](../docs/figures/07-attention-entropy.png)
+## 数学视角
 
-- **原理**：`softmax(q·k / √d / T)`。`q·k` 是相似度；`1/√d` 不是技巧，是**方差归一**：
-  `q·k` 的方差随维度线性增长，不除 `√d`，logits 会随维度爆炸，softmax 退化成 one-hot。
-- **几何**：左图固定 key，只改温度；右图显示不缩放时注意力熵随 `d` 崩塌，缩放后保持稳定。
-- **边界**：熵低不等于"专注"，也可能是"死掉"（所有 token 都看同一个位置）。熵要和注意力图一起看。
+原理、推导、几何与来源见 [docs/math/03-attention-geometry.md](../docs/math/03-attention-geometry.md)。

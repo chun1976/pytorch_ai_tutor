@@ -255,11 +255,8 @@ cd step04 && python analyze_cifar10.py --epochs 20 --batch-size 128
 
 ---
 
-## 数学视角：卷积是局部微分算子
+---
 
-![conv](../docs/figures/05-convolution-geometry.png)
+## 数学视角
 
-- **原理**：卷积是局部加权和；Sobel 核近似 ∂/∂x、∂/∂y。
-- **几何**：竖直边缘只对 ∂x 有强响应；幅值 `√(gx²+gy²)` 与边缘方向无关。
-- **应用**：`Normalize` 是把像素分布平移缩放到零均值单位方差；数据增广是在群作用下保持标签不变。
-- **边界**：CNN 学到的核未必可解释为边缘检测器，这里说明的是**线性算子**的几何意义。
+原理、推导、几何与来源见 [docs/math/04-convolution-geometry.md](../docs/math/04-convolution-geometry.md)。

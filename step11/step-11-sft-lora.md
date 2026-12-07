@@ -417,11 +417,8 @@ python sft_lora.py --lr 1e-2    # 较大学习率
 
 ---
 
-## 数学视角：LoRA 为什么只训一小块
+---
 
-![lowrank](../docs/figures/03-low-rank-lora.png)
+## 数学视角
 
-- **原理**：`W = UΣVᵀ`；若谱快速衰减，`W ≈ U_rΣ_rV_rᵀ`，即秩 r 的低秩近似。
-- **几何**：前若干奇异值占据大部分能量；rank-r 重构误差随 r 迅速下降。
-- **应用**：`model.py` 的 `LoRALinear`（ΔW = BA，r 远小于 d）。
-- **边界**：真实权重谱比示意更平；**不要**用这张图论证"r=8 一定够"，它只解释机制。
+原理、推导、几何与来源见 [docs/math/11-lora-low-rank.md](../docs/math/11-lora-low-rank.md)。

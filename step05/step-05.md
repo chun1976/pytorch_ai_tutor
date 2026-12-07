@@ -174,11 +174,8 @@ RoPE 通过对 Q/K 做旋转注入相对位置信息，使 attention score 与�
 
 ---
 
-## 数学视角：归一化 = 白化
+---
 
-![norm](../docs/figures/06-normalization-whitening.png)
+## 数学视角
 
-- **原理**：BatchNorm 对**每个通道跨样本**去均值除标准差；LayerNorm 对**每个样本跨特征**做同样的事。
-- **几何**：原始点云被平移、拉伸成椭圆；白化后变成各向同性的圆（协方差≈单位阵）。
-- **应用**：`model_step5.py` 的归一化层；残差连接保证白化不破坏恒等路径。
-- **边界**：BN 的统计量依赖 batch，小 batch 时估计噪声大；这正是 LayerNorm 在 LLM 里取代 BN 的原因。
+原理、推导、几何与来源见 [docs/math/05-normalisation-whitening.md](../docs/math/05-normalisation-whitening.md)。
