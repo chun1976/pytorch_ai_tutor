@@ -42,8 +42,8 @@ QUERIES = [
 ]
 
 
-def build(root: Path) -> tuple[MemoryStore, list[str]]:
-    store = MemoryStore(root)
+def build(root: Path, dim: int | None = None) -> tuple[MemoryStore, list[str]]:
+    store = MemoryStore(root, dim=dim)
     ids = []
     for content, scope, kind in CORPUS:
         item = store.write(scope=scope, kind=kind, content=content, reason="RQ-02 corpus")
@@ -70,13 +70,23 @@ def bootstrap_diff(a: list[int], b: list[int], rounds: int = 2000) -> tuple[floa
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=str(HERE / "results" / "retrieval.json"))
+    parser.add_argument("--embedder", choices=("hash", "api"), default="hash")
     args = parser.parse_args()
 
     root = Path("/tmp/opencode/rq02_mem")
     if root.exists():
         for path in root.iterdir():
             path.unlink()
-    store, ids = build(root)
+    dim = None
+    if args.embedder == "api":
+        import embed_api
+        import memory_store
+        texts = [content for content, _, _ in CORPUS] + [query for query, _ in QUERIES]
+        vectors = embed_api.embed_many(texts)
+        memory_store.embed = lambda text: vectors[text]      # same body, semantic vectors
+        dim = len(next(iter(vectors.values())))
+
+    store, ids = build(root, dim=dim)
 
     scores = {"lexical": [], "vector": [], "hybrid": []}
     rows = []

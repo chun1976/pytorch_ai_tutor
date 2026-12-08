@@ -58,14 +58,14 @@ def _tokens(text: str) -> set[str]:
 
 
 class MemoryStore:
-    def __init__(self, root: Path | str):
+    def __init__(self, root: Path | str, dim: int | None = None):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.log = self.root / "memory.jsonl"
         self.db = sqlite3.connect(self.root / "index.db")
         self.db.executescript(SCHEMA)
         self.db.commit()
-        self.vectors = VectorIndex(self.root)
+        self.vectors = VectorIndex(self.root, dim=dim) if dim else VectorIndex(self.root)
 
     # ------------------------------------------------------------------ write
     def write(self, *, scope: str, kind: str, content: str, reason: str,
@@ -194,7 +194,7 @@ class MemoryStore:
                 self.db.execute("UPDATE items SET evidence=evidence+1 WHERE id=?",
                                 (record["id"],))
         self.db.commit()
-        self.vectors = VectorIndex(self.root)
+        self.vectors = VectorIndex(self.root, dim=self.vectors.dim)
         for row in self.db.execute("SELECT id, content FROM items"):
             self.vectors.add(row[0], embed(row[1]))
         self.vectors.save()
