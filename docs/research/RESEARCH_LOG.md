@@ -21,10 +21,11 @@
 | 2026-12-08 | 回填：CLIP 训练 device | 训练循环与 evaluate 均有 CPU 张量 → RuntimeError | refuted（两处 bug，已修） |
 | 2026-12-08 | 回填 v4：对齐链路（T4） | RM acc 0.771；DPO 98 步；PPO/GRPO 各 40 步 | confirmed（机制可跑通） |
 | 2026-12-08 | 回填 v5：DDP（静态 rdzv + 禁用 libuv） | 仍连 localhost:12357 超时（两次 600s） | refuted（Kaggle 容器限制 c10d store，非代码） |
+| 2026-12-08 | RQ-01 结构化 vs 扁平记忆 | 0.90 vs 0.60，差值 +0.30，CI [0.00, 0.60] | inconclusive（方向为正，n=10） |
 
 ## 待登记
 
-- RQ-1 结构化记忆 A/B
+
 - RQ-3 知识对象留出增益
 - RQ-4 小设备执行预算
 - RQ-5 多 Agent 路由
