@@ -18,7 +18,9 @@
 | 2026-12-08 | 回填：RoPE 4096 外推 | 四种方法检索率全为 0（512/4096 同） | inconclusive（模型能力地板，非 RoPE 失效） |
 | 2026-12-08 | 回填：step13/14 检查点兼容 | step12 `model` 键 vs step13 `model_state_dict` | refuted（架构不同，不能通用） |
 | 2026-12-08 | 回填：2 卡 DDP（Kaggle） | TCPStore 连接 `localhost:12357` 超时 600s×2 | refuted（容器网络，需固定 rdzv 端点） |
-| 2026-12-08 | 回填：CLIP 训练 device | 输入在 CPU、权重在 CUDA → RuntimeError | refuted（代码 bug，已修） |
+| 2026-12-08 | 回填：CLIP 训练 device | 训练循环与 evaluate 均有 CPU 张量 → RuntimeError | refuted（两处 bug，已修） |
+| 2026-12-08 | 回填 v4：对齐链路（T4） | RM acc 0.771；DPO 98 步；PPO/GRPO 各 40 步 | confirmed（机制可跑通） |
+| 2026-12-08 | 回填 v5：DDP（静态 rdzv + 禁用 libuv） | 仍连 localhost:12357 超时（两次 600s） | refuted（Kaggle 容器限制 c10d store，非代码） |
 
 ## 待登记
 

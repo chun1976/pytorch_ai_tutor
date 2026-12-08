@@ -37,8 +37,9 @@ def evaluate(decoder: CaptionDecoder, clip: TinyCLIP, dataset: CaptionDataset,
              tokenizer, n_samples: int = 200) -> dict:
     clip.eval()
     decoder.eval()
-    images = dataset.images[:n_samples]
-    tokens = dataset.tokens[:n_samples]
+    device = next(decoder.parameters()).device
+    images = dataset.images[:n_samples].to(device)
+    tokens = dataset.tokens[:n_samples].to(device)
     texts = dataset.texts[:n_samples]
     emb = clip.embed_image(images)
     generated = decoder.generate(emb, max_new_tokens=tokens.size(1) - 1)
@@ -106,9 +107,10 @@ def main() -> None:
 
     for step in range(1, args.steps + 1):
         index = torch.randint(0, len(train_ds), (args.batch_size,), generator=generator)
+        device = next(decoder.parameters()).device
         with torch.no_grad():
-            emb = clip.embed_image(train_ds.images[index])
-        loss = decoder.loss(emb, train_ds.tokens[index])
+            emb = clip.embed_image(train_ds.images[index].to(device))
+        loss = decoder.loss(emb, train_ds.tokens[index].to(device))
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(decoder.parameters(), 1.0)

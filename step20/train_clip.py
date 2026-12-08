@@ -26,6 +26,9 @@ def evaluate(model: TinyCLIP, images: torch.Tensor, labels: torch.Tensor,
              bank_tokens: torch.Tensor, bank_labels: torch.Tensor,
              batch_size: int = 256) -> dict:
     model.eval()
+    device = next(model.parameters()).device
+    images, labels = images.to(device), labels.to(device)
+    bank_tokens, bank_labels = bank_tokens.to(device), bank_labels.to(device)
     bank_emb = model.embed_text(bank_tokens)                     # (30, d)
     correct_digit = correct_caption = total = 0
     own_index = labels * 3 + (torch.arange(len(labels)) % 3)
