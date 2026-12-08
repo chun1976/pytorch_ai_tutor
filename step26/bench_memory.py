@@ -20,6 +20,29 @@ from memory_store import MemoryStore
 HERE = Path(__file__).resolve().parent
 
 
+def scenario_b() -> list[dict]:
+    """30 independent facts for RQ-01b (none reused from RQ-01)."""
+    facts = []
+    for i in range(1, 31):
+        item = {"id": f"b{i}", "initial": f"project {i} uses framework alpha{i}",
+                "q": f"which framework does project {i} use?",
+                "stale": f"alpha{i}", "current": f"alpha{i}", "update": None}
+        if i <= 12:
+            item["update"] = f"project {i} now uses framework beta{i}"
+            item["current"] = f"beta{i}"
+        elif i <= 24:
+            pass
+        elif i <= 28:
+            item["expire"] = True
+            item["current"] = "unknown"
+        else:
+            item["weak"] = True
+            item["update"] = f"project {i} might use framework gamma{i}"
+            item["current"] = f"alpha{i}"          # conflict keeps the old value
+        facts.append(item)
+    return facts
+
+
 def scenario() -> list[dict]:
     """Ten facts; some are later updated, one expires, one conflicts weakly."""
     return [
@@ -88,6 +111,7 @@ def bootstrap_ci(a: list[int], b: list[int], rounds: int = 2000) -> tuple[float,
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=str(HERE / "results" / "rq01.json"))
+    parser.add_argument("--set", choices=("rq01", "rq01b"), default="rq01")
     args = parser.parse_args()
 
     root = Path("/tmp/opencode/rq01_mem")
@@ -98,22 +122,26 @@ def main() -> None:
     flat = FlatStore()
 
     ids = {}
-    for fact in scenario():
+    facts = scenario_b() if args.set == "rq01b" else scenario()
+    for fact in facts:
         ttl = 0 if fact.get("expire") else 90
         ids[fact["id"]] = structured.write(
             scope="user", kind="fact", content=fact["initial"],
             confidence=0.6, ttl_days=ttl, reason="RQ-01 initial")["id"]
         flat.write(fact["initial"])
         if fact["update"]:
+            confidence = 0.65 if fact.get("weak") else 0.9
             structured.write(scope="user", kind="fact", content=fact["update"],
-                             confidence=0.9, supersedes=ids[fact["id"]], reason="RQ-01 update")
+                             confidence=confidence, supersedes=ids[fact["id"]],
+                             reason="RQ-01 update")
             flat.write(fact["update"])
     # only the zero-TTL fact may expire
     structured.forget(now_ts=time.time() + 86_400)
 
     rows = []
     s_hits, f_hits = [], []
-    for fact in scenario():
+    facts = scenario_b() if args.set == "rq01b" else scenario()
+    for fact in facts:
         expected = fact["current"]
         if fact.get("expire"):
             expected = "unknown"

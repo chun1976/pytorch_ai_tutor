@@ -111,6 +111,11 @@ def specs(out: Path, device: str) -> list[dict]:
                         "--out", str(out / "rope.json")]],
              check=[str(out / "rope.json")]),
 
+        dict(name="parity", stage="parity", cwd=".", timeout=600,
+             commands=[[sys.executable, "experiments/parity.py",
+                        "--out", str(out / "parity.json")]],
+             check=[str(out / "parity.json")]),
+
         dict(name="ddp", stage="scale", cwd="step07", timeout=1800,
              # Kaggle 容器里 c10d 的 store 会落到 localhost:<random> 且连不上：
              # 用静态 rendezvous + 强制 IPv4 + 关闭 libuv
