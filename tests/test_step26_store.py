@@ -98,3 +98,8 @@ def test_rebuild_index_rebuilds_vectors(store):
     store.rebuild_index()
     assert len(store.vectors) == 1
     assert store.search_vector("dark mode")[0]["id"] == item["id"]
+
+
+def test_stopwords_do_not_create_matches(store):
+    store.write(scope="user", kind="fact", content="the retriever uses rrf", reason="rq01")
+    assert store.search("what is the") == []          # only stopwords: no match

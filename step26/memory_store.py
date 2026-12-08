@@ -46,8 +46,15 @@ def _hash(scope: str, content: str) -> str:
     return hashlib.sha256(f"{scope}:{content.strip().lower()}".encode()).hexdigest()[:16]
 
 
+_STOP = {"the", "is", "at", "in", "and", "of", "to", "a", "an", "for", "on", "with",
+         "what", "which", "do", "does", "did", "i", "my", "me", "it", "this", "that",
+         "are", "was", "were", "be", "by", "as", "or", "if", "then", "than", "so",
+         "he", "she", "they", "we", "you", "not", "no", "yes", "per", "now"}
+
+
 def _tokens(text: str) -> set[str]:
-    return {tok for tok in text.lower().replace("/", " ").split() if len(tok) > 1}
+    return {tok for tok in text.lower().replace("/", " ").split()
+            if len(tok) > 1 and tok not in _STOP}
 
 
 class MemoryStore:
@@ -119,6 +126,8 @@ class MemoryStore:
         if kind:
             sql += " AND kind=?"; params.append(kind)
         words = _tokens(query)
+        if not words:                 # a query made only of stopwords matches nothing
+            return []
         scored = []
         for row in self.db.execute(sql, params):
             item = self._row(row)
