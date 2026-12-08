@@ -31,7 +31,7 @@ def evaluate(model: TinyCLIP, images: torch.Tensor, labels: torch.Tensor,
     bank_tokens, bank_labels = bank_tokens.to(device), bank_labels.to(device)
     bank_emb = model.embed_text(bank_tokens)                     # (30, d)
     correct_digit = correct_caption = total = 0
-    own_index = labels * 3 + (torch.arange(len(labels)) % 3)
+    own_index = labels * 3 + (torch.arange(len(labels), device=device) % 3)
     for start in range(0, len(images), batch_size):
         chunk = images[start:start + batch_size]
         chunk_labels = labels[start:start + batch_size]
