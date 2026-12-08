@@ -22,6 +22,8 @@
 | 2026-12-08 | 回填 v4：对齐链路（T4） | RM acc 0.771；DPO 98 步；PPO/GRPO 各 40 步 | confirmed（机制可跑通） |
 | 2026-12-08 | 回填 v5：DDP（静态 rdzv + 禁用 libuv） | 仍连 localhost:12357 超时（两次 600s） | refuted（Kaggle 容器限制 c10d store，非代码） |
 | 2026-12-08 | RQ-01 结构化 vs 扁平记忆 | 0.90 vs 0.60，差值 +0.30，CI [0.00, 0.60] | inconclusive（方向为正，n=10） |
+| 2026-12-08 | 回填 v7：CLIP（T4，300 步） | digit acc 0.879，caption R@1 0.299，loss 4.884→3.016 | confirmed（可跑通） |
+| 2026-12-08 | 回填 v7：caption（冻结视觉，200 步） | exact-match 0.83，token acc 0.993，loss 1.997→0.021 | confirmed（可跑通） |
 
 ## 待登记
 

@@ -125,3 +125,18 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step20_multimodal.p
 - **batch 内负样本**：真实 CLIP 用上万级 batch；本实现 128，负样本多样性有限。
 - **没有图像增广 / 没有难负样本挖掘**，也没有多模板一致性训练（可用"三模板同图"做正样本）。
 - 文本编码器复用 Step 12 的 char-level 词表，不是多模态语料训练的子词表。
+
+---
+
+## GPU 实测（Kaggle T4，2026-12-08）
+
+在 `experiments/backfill` 套件里重跑（从头训练，非 CPU 结果）：
+
+| 任务 | 配置 | 结果 |
+|---|---|---|
+| CLIP | 300 步，batch 128，seq 32 | digit acc **0.879**；caption R@1 **0.299**；loss 4.884 → 3.016；30.5 s |
+| caption（冻结视觉） | 200 步 | exact-match **0.83**；token acc **0.993**；loss 1.997 → 0.021；58.8 s |
+
+两次都踩到同一类 bug：训练循环与 `evaluate()` 里的张量没有搬到模型所在设备
+（`images/tokens/labels/torch.arange`），修复后才有上述数字。CPU 与 GPU 的步数/初始化不同，
+**不要把这两行与 CPU 基准直接对比**。

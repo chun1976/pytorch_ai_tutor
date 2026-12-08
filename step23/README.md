@@ -107,7 +107,8 @@ step23/
 | int8 PTQ（small） | PPL **58.82 → 58.89**（Δ +0.07），**3.96x** | ✅ |
 | RoPE 4096 外推 | 四种方法检索率**全 0**（512 也全 0） | ⚠️ 地板效应，不可比 |
 | 2 卡 DDP | TCPStore 连 `localhost` 超时（两次 600s） | ❌ 容器限制 |
-| CLIP / caption | device 迁移问题，修复中 | ⏳ |
+| CLIP（300 步，从头） | digit acc **0.879**，caption R@1 **0.299** | ✅ |
+| caption（冻结视觉，200 步） | exact-match **0.83**，token acc **0.993** | ✅ |
 
 **读法**：前六行是"链路在 GPU 上可跑"的证据；RoPE 与 DDP 两行是负结果，
 分别对应"模型能力不足"与"平台限制"，不要混为一谈。
