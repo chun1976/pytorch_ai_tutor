@@ -103,11 +103,14 @@ class VisionTransformer(nn.Module):
 
 
 def setup(rank, world_size):
-    """初始化分布式环境。"""
-    os.environ["MASTER_ADDR"] = "localhost"
-    os.environ["MASTER_PORT"] = "12357"
-    dist.init_process_group("nccl", rank=rank, world_size=world_size)
-    torch.cuda.set_device(rank)
+    """初始化分布式环境；无 GPU 时回退到 gloo/CPU。"""
+    os.environ.setdefault("MASTER_ADDR", "127.0.0.1")
+    os.environ.setdefault("MASTER_PORT", "29501")
+    use_cuda = torch.cuda.is_available()
+    backend = "nccl" if use_cuda else "gloo"
+    dist.init_process_group(backend, rank=rank, world_size=world_size)
+    if use_cuda:
+        torch.cuda.set_device(rank)
 
 
 def cleanup():
@@ -127,7 +130,8 @@ def main():
     world_size = int(os.environ.get("LOCAL_WORLD_SIZE", 1))
 
     setup(rank, world_size)
-    device = torch.device(f"cuda:{rank}")
+    use_cuda = torch.cuda.is_available()
+    device = torch.device(f"cuda:{rank}" if use_cuda else "cpu")
 
     if rank == 0:
         print(f"DDP: world_size={world_size}, rank={rank}, device={device}")
@@ -168,7 +172,9 @@ def main():
 
     # 用 DDP 包装模型
     model = torch.nn.parallel.DistributedDataParallel(
-        model, device_ids=[rank], output_device=rank
+        model,
+        device_ids=[rank] if use_cuda else None,
+        output_device=rank if use_cuda else None,
     )
 
     criterion = nn.CrossEntropyLoss()
