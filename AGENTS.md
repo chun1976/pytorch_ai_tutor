@@ -293,6 +293,20 @@ cd action && python motion_detector.py      # Motion detection
 .env/bin/python -m pytest tests/test_step11_sft.py -q
 ```
 
+### README 冒烟（make smoke）
+
+README 里的 CPU smoke 命令由脚本自动解析并逐条执行，**不要手工维护第二份命令清单**：
+
+```bash
+make smoke                        # 全部章节（约 19 分钟）
+ONLY=step25 make smoke            # 只跑一章
+TIMEOUT=1800 make smoke           # 单条超时
+```
+
+- 最近一次全量：2026-12-09，22/22 通过；
+- 失败日志在 `smoke_logs/`；
+- 同时有 `scripts/check_readme.py` 校验 README 的章节数/图数/链接。
+
 ### TensorBoard
 
 All steps that use TensorBoard log to `runs/` or `logs/` subdirectories:
