@@ -36,14 +36,7 @@ test_set = torchvision.datasets.MNIST(
     './data', train=False, download=True, transform=transform
 )
 
-train_loader: DataLoader = DataLoader(
-    train_set, batch_size=256, shuffle=True,
-    num_workers=4, pin_memory=True,
-)
-test_loader: DataLoader = DataLoader(
-    test_set, batch_size=1000, shuffle=False,
-    num_workers=4, pin_memory=True,
-)
+# loaders are built in main() so --batch-size takes effect
 
 
 # ============================================================
@@ -56,9 +49,10 @@ def main() -> None:
     parser.add_argument('--batch-size', type=int, default=256)
     args: Any = parser.parse_args()
 
-    # Override batch_size from args
-    train_loader.batch_size = args.batch_size
-    test_loader.batch_size = 1000
+    train_loader = DataLoader(train_set, batch_size=args.batch_size, shuffle=True,
+                              num_workers=4, pin_memory=True)
+    test_loader = DataLoader(test_set, batch_size=1000, shuffle=False,
+                             num_workers=4, pin_memory=True)
 
     model = VisionTransformer(
         patch_size=7, d_model=384, num_heads=8, num_layers=6
