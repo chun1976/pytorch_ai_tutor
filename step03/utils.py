@@ -59,7 +59,7 @@ class Trainer:
             torch.save(state, Path("checkpoints/best.pt"))
 
     def load_checkpoint(self, path: Path | str) -> None:
-        state: dict[str, Any] = torch.load(path, weights_only=False)
+        state: dict[str, Any] = torch.load(path, map_location="cpu", weights_only=False)
         self.model.load_state_dict(state['model'])
         self.optimizer.load_state_dict(state['optimizer'])
         self.start_epoch = state['epoch'] + 1
