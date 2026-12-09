@@ -590,8 +590,8 @@ AI 技能体系概念图
 | Step 22 | 路由与级联 | 并入 `step28`（多 Agent 路由） | 与 MoE 内部路由不是同一层问题 |
 | Step 23 | 在线学习 | 并入 `step27`（技能库/回滚） | 已有版本门禁，缺的是归纳，不是新章节 |
 | Step 24 | 产品化闭环 | `step23` Capstone 已覆盖 | 再开一章会变成项目管理 |
-| Step 26 | 边缘部署（ONNX/TFLite/GGUF） | **选修** | 属于部署集成，不是模型能力 |
-| Step 28 | MLOps 集成 | **选修（基础设施）** | Kubeflow/MLflow 是平台工作，不是算法课内容 |
+| Step 26 | 边缘部署（ONNX/TFLite/GGUF） | **选修（文档）** | 属于部署集成；落点见 `docs/guides/edge-deploy.md` |
+| Step 28 | MLOps 集成 | **选修（文档）** | 平台工作；机制映射见 `docs/guides/mlops.md` |
 | Step 29 | 成本优化 | 用 `step17`/`step23` 的现成指标，不设章节 | 成本是度量，不是新知识 |
 | Step 30 | 行业垂直定制 | 案例（RAG + 蒸馏），不设章节 | 领域数据依赖强，无法通用验收 |
 | Step 35 | 安全与红队 | **不设章节，拆到三层**（见下） | "AI 安全"大多不是模型问题 |
