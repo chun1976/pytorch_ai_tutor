@@ -72,6 +72,7 @@ torch-ai-tutor/
 - Python 3.12
 - PyTorch 2.x
 - **训练/调优需要云端 CUDA GPU（最低 8GB 显存）**；本地 CPU 仅用于数据准备、smoke、推理
+- 课程验收环境为**单卡 T4 + 双卡上限**；更多卡与 7B+ 规模只作参考目标，不承诺验收
 - 云端环境与实例选择见 [云端 GPU 运行指南](docs/guides/cloud-gpu-guide.md)
 
 ### 安装
