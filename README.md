@@ -88,6 +88,8 @@ pip install ultralytics opencv-python Pillow
 ### 运行示例
 
 > 下列命令用 CPU smoke 验证流程；正式训练请改用云端 GPU（≥8GB）并把 `--device cpu` 换成 `--device cuda`。
+> 想一次性验证这些命令：`make smoke`（逐条执行 README 命令，日志在 `smoke_logs/`）；
+> 只跑一章：`ONLY=step25 make smoke`。
 
 ```bash
 # 所有命令都从仓库根目录执行；括号内切换到对应章节
@@ -100,10 +102,10 @@ pip install ultralytics opencv-python Pillow
 (cd step02 && python train.py --batch-size 128 --epochs 10 --lr 0.001)
 
 # Step 3: Vision Transformer
-(cd step03 && python train_transformer.py)
+(cd step03 && python train_transformer.py --epochs 1)
 
 # Step 7: DDP（必须用 train_ddp.py）
-(cd step07 && torchrun --standalone --nproc_per_node=2 train_ddp.py)
+(cd step07 && torchrun --standalone --nproc_per_node=2 train_ddp.py --epochs 1)
 
 # Step 9: 数据工程
 (cd step09 && python tokenizer_train.py --vocab-size 5000)
@@ -113,7 +115,7 @@ pip install ultralytics opencv-python Pillow
 
 # Step 11: 指令微调 + LoRA
 (cd step11 && python prepare_data.py --expand 330 \
-  && python sft_lora.py --epochs 20 --batch-size 4 --lora-rank 4)
+  && python sft_lora.py --epochs 1 --batch-size 4 --lora-rank 4)
 
 # Step 12: 预训练（tiny GPT）+ SFT（CPU smoke）
 (cd step12 && python prepare_corpus.py --chars 200000 \
@@ -124,12 +126,12 @@ pip install ultralytics opencv-python Pillow
 # Step 13: 奖励模型 + DPO
 # 注意：不要传 step11/step12 的检查点——它们与 step13 的模型架构不同
 (cd step13 && python make_preference_data.py \
-  && python train_rm.py --epochs 3 --device cpu \
-  && python dpo_train.py --max-steps 120 --device cpu)
+  && python train_rm.py --epochs 1 --device cpu \
+  && python dpo_train.py --max-steps 40 --device cpu)
 
 # Step 14: PPO / GRPO（读取 step13 生成的偏好数据）
-(cd step14 && python ppo_train.py --steps 40 --device cpu \
-  && python grpo_train.py --steps 20 --device cpu)
+(cd step14 && python ppo_train.py --steps 10 --device cpu \
+  && python grpo_train.py --steps 10 --device cpu)
 
 # Step 15: 量化对比
 (cd step15 && python benchmark.py --device cpu && python qlora_nf4.py --steps 20 --device cpu)
@@ -141,13 +143,13 @@ pip install ultralytics opencv-python Pillow
 (cd step17 && python kv_cache.py --seq-lens 64 96 && python bench.py --concurrency 1 2 4)
 
 # Step 18: MoE vs dense
-(cd step18 && python train_compare.py)
+(cd step18 && python train_compare.py --steps 40 --eval-batches 2)
 
 # Step 19: RoPE 长上下文（需要 step12 的检查点）
-(cd step19 && python compare_rope.py --checkpoint ../step12/checkpoints/latest.pt --target-len 2048)
+(cd step19 && python compare_rope.py --checkpoint ../step12/checkpoints/latest.pt --target-len 1024 --n-per-depth 5)
 
 # Step 20: 多模态
-(cd step20 && python train_clip.py && python train_caption.py)
+(cd step20 && python train_clip.py --steps 100 && python train_caption.py --steps 50)
 
 # Step 21: RAG 全链路
 (cd step21 && python prepare_docs.py --input ../docs ../step17 --out data/docs_md)
