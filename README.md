@@ -188,6 +188,7 @@ pip install ultralytics opencv-python Pillow
 |------|------|
 | [完整成长路径](docs/plans/ai_grow_path.md) | 36 步能力路线图（含与仓库章节的映射） |
 | [路线图审计](docs/plans/roadmap-audit.md) | 2026-12 校准：替换不可测条目及理由 |
+| [36 步决策矩阵](docs/plans/roadmap-matrix.md) | 章节/并入/选修/不设章节，及仅需补的两项规划 |
 | [大模型课程规划](docs/plans/大模型课程规划.md) | Step 10–29 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 → Agent |
 | [云端 GPU 运行指南](docs/guides/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
 | [研究协议](docs/research/research-protocol.md) | RQ 预注册、判据、停止条件；允许 inconclusive |
