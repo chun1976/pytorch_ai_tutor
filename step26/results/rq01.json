@@ -1,0 +1,97 @@
+{
+  "rq": "RQ-01",
+  "questions": 10,
+  "structured_accuracy": 0.9,
+  "flat_accuracy": 0.6,
+  "delta": {
+    "mean": 0.3,
+    "ci95": [
+      0.0,
+      0.6
+    ]
+  },
+  "verdict": "inconclusive",
+  "rows": [
+    {
+      "id": "theme",
+      "expected": "light mode",
+      "structured": "prefers light mode in the editor now",
+      "flat": "prefers dark mode in the editor",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "city",
+      "expected": "Shanghai",
+      "structured": "lives in Shanghai and works remotely now",
+      "flat": "lives in Beijing and works remotely",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "meeting",
+      "expected": "before 10am",
+      "structured": "dislikes meetings before 10am",
+      "flat": "dislikes meetings before 10am",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "db",
+      "expected": "Wednesday",
+      "structured": "the staging database resets on Wednesday now",
+      "flat": "the staging database resets every Monday",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "deploy",
+      "expected": "Fridays",
+      "structured": "deploys happen on Fridays after 3pm",
+      "flat": "deploys happen on Fridays after 3pm",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "tool",
+      "expected": "reciprocal rank fusion",
+      "structured": "the retriever uses reciprocal rank fusion",
+      "flat": "the retriever uses reciprocal rank fusion",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "quota",
+      "expected": "30",
+      "structured": "kaggle provides 30 gpu hours per week",
+      "flat": "kaggle provides 30 gpu hours per week",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "temp",
+      "expected": "unknown",
+      "structured": "prefers light mode in the editor now",
+      "flat": "the office is kept at 22 degrees",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "lang",
+      "expected": "python",
+      "structured": "prefers python for scripting",
+      "flat": "prefers python for scripting",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "theme2",
+      "expected": "blue",
+      "structured": "uses a blue accent colour in slides",
+      "flat": "uses a blue accent colour in slides",
+      "structured_ok": 1,
+      "flat_ok": 1
+    }
+  ],
+  "generated_at": "2026-12-08T01:24:50Z"
+}

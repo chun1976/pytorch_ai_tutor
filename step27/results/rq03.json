@@ -1,0 +1,391 @@
+{
+  "rq": "RQ-03",
+  "deep": {
+    "n": 20,
+    "baseline_success": 0.0,
+    "treatment_success": 1.0
+  },
+  "deep_delta": {
+    "mean": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ]
+  },
+  "shallow": {
+    "n": 20,
+    "baseline_success": 1.0,
+    "treatment_success": 1.0,
+    "delta": 0.0
+  },
+  "mean_calls": {
+    "deep_baseline_budget2": 2.0,
+    "deep_baseline_budget99": 4.0,
+    "deep_treatment": 1.0
+  },
+  "deep_unbounded_success": 1.0,
+  "verdict": "confirmed",
+  "rows": [
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 9.75,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 6.0,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 10.0,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 11.5,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 16.0,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 4.5,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 22.0,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 23.5,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 8.25,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 20.0,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 37.5,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 6.75,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 4.5,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 7.0,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 14.333333333333334,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 5.333333333333333,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 1.0,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 29.5,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 6.5,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "A",
+      "baseline_ok": false,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 1,
+      "expected": 6.75,
+      "baseline_unbounded_ok": true,
+      "baseline_unbounded_calls": 4
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 32
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 75
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 10
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 49
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 40
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 17
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 15
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 33
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 42
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 28
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 24
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 56
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 17
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 37
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 55
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 40
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 37
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 14
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 60
+    },
+    {
+      "family": "B",
+      "baseline_ok": true,
+      "baseline_calls": 2,
+      "treatment_ok": true,
+      "treatment_calls": 2,
+      "expected": 22
+    }
+  ],
+  "generated_at": "2026-12-08T08:27:52Z"
+}

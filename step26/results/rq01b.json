@@ -1,0 +1,257 @@
+{
+  "rq": "RQ-01",
+  "questions": 30,
+  "structured_accuracy": 0.7,
+  "flat_accuracy": 0.467,
+  "delta": {
+    "mean": 0.233,
+    "ci95": [
+      0.1,
+      0.4
+    ]
+  },
+  "verdict": "confirmed",
+  "rows": [
+    {
+      "id": "b1",
+      "expected": "beta1",
+      "structured": "project 1 now uses framework beta1",
+      "flat": "project 1 uses framework alpha1",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "b2",
+      "expected": "beta2",
+      "structured": "project 2 now uses framework beta2",
+      "flat": "project 2 uses framework alpha2",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "b3",
+      "expected": "beta3",
+      "structured": "project 3 now uses framework beta3",
+      "flat": "project 3 uses framework alpha3",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "b4",
+      "expected": "beta4",
+      "structured": "project 4 now uses framework beta4",
+      "flat": "project 4 uses framework alpha4",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "b5",
+      "expected": "beta5",
+      "structured": "project 3 now uses framework beta3",
+      "flat": "project 5 uses framework alpha5",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b6",
+      "expected": "beta6",
+      "structured": "project 1 now uses framework beta1",
+      "flat": "project 6 uses framework alpha6",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b7",
+      "expected": "beta7",
+      "structured": "project 1 now uses framework beta1",
+      "flat": "project 3 uses framework alpha3",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b8",
+      "expected": "beta8",
+      "structured": "project 1 now uses framework beta1",
+      "flat": "project 8 uses framework alpha8",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b9",
+      "expected": "beta9",
+      "structured": "project 2 now uses framework beta2",
+      "flat": "project 9 uses framework alpha9",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b10",
+      "expected": "beta10",
+      "structured": "project 10 now uses framework beta10",
+      "flat": "project 10 uses framework alpha10",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "b11",
+      "expected": "beta11",
+      "structured": "project 11 now uses framework beta11",
+      "flat": "project 11 uses framework alpha11",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "b12",
+      "expected": "beta12",
+      "structured": "project 12 now uses framework beta12",
+      "flat": "project 12 uses framework alpha12",
+      "structured_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "b13",
+      "expected": "alpha13",
+      "structured": "project 13 uses framework alpha13",
+      "flat": "project 13 uses framework alpha13",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b14",
+      "expected": "alpha14",
+      "structured": "project 14 uses framework alpha14",
+      "flat": "project 14 uses framework alpha14",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b15",
+      "expected": "alpha15",
+      "structured": "project 15 uses framework alpha15",
+      "flat": "project 15 uses framework alpha15",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b16",
+      "expected": "alpha16",
+      "structured": "project 16 uses framework alpha16",
+      "flat": "project 16 uses framework alpha16",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b17",
+      "expected": "alpha17",
+      "structured": "project 17 uses framework alpha17",
+      "flat": "project 17 uses framework alpha17",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b18",
+      "expected": "alpha18",
+      "structured": "project 18 uses framework alpha18",
+      "flat": "project 18 uses framework alpha18",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b19",
+      "expected": "alpha19",
+      "structured": "project 19 uses framework alpha19",
+      "flat": "project 19 uses framework alpha19",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b20",
+      "expected": "alpha20",
+      "structured": "project 20 uses framework alpha20",
+      "flat": "project 20 uses framework alpha20",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b21",
+      "expected": "alpha21",
+      "structured": "project 21 uses framework alpha21",
+      "flat": "project 21 uses framework alpha21",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b22",
+      "expected": "alpha22",
+      "structured": "project 22 uses framework alpha22",
+      "flat": "project 22 uses framework alpha22",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b23",
+      "expected": "alpha23",
+      "structured": "project 23 uses framework alpha23",
+      "flat": "project 23 uses framework alpha23",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b24",
+      "expected": "alpha24",
+      "structured": "project 24 uses framework alpha24",
+      "flat": "project 24 uses framework alpha24",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b25",
+      "expected": "unknown",
+      "structured": "project 3 now uses framework beta3",
+      "flat": "project 25 uses framework alpha25",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b26",
+      "expected": "unknown",
+      "structured": "project 3 now uses framework beta3",
+      "flat": "project 26 uses framework alpha26",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b27",
+      "expected": "unknown",
+      "structured": "project 3 now uses framework beta3",
+      "flat": "project 27 uses framework alpha27",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b28",
+      "expected": "unknown",
+      "structured": "project 3 now uses framework beta3",
+      "flat": "project 28 uses framework alpha28",
+      "structured_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "b29",
+      "expected": "alpha29",
+      "structured": "project 29 uses framework alpha29",
+      "flat": "project 29 uses framework alpha29",
+      "structured_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "b30",
+      "expected": "alpha30",
+      "structured": "project 30 uses framework alpha30",
+      "flat": "project 30 uses framework alpha30",
+      "structured_ok": 1,
+      "flat_ok": 1
+    }
+  ],
+  "generated_at": "2026-12-08T01:47:17Z"
+}
