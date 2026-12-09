@@ -111,7 +111,7 @@ pip install ultralytics opencv-python Pillow
 (cd step09 && python tokenizer_train.py --vocab-size 5000)
 
 # Step 10: Scaling Laws（快速验证）
-(cd step10 && python scaling_laws.py --config minimal --epochs 3)
+(cd step10 && python scaling_laws.py --config minimal --epochs 3 --device cpu)
 
 # Step 11: 指令微调 + LoRA
 (cd step11 && python prepare_data.py --expand 330 \

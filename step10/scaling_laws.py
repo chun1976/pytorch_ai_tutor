@@ -286,13 +286,17 @@ def evaluate(
 # 6. Main Experiment Runner
 # ============================================================
 
-def run_experiment(cfg: ExperimentConfig) -> dict[str, Any]:
+def run_experiment(cfg: ExperimentConfig, device_override: str = "auto") -> dict[str, Any]:
     """
     Run a single scaling law experiment configuration.
 
     Returns a dict with all metrics for logging.
     """
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    requested = device_override
+    if requested == "auto":
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    else:
+        device = torch.device(requested)
     torch.manual_seed(cfg.seed)
 
     print(f"\n{'='*60}")
@@ -388,6 +392,8 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=5, help="Epochs per experiment")
     parser.add_argument("--batch-size", type=int, default=256, help="Batch size")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    parser.add_argument("--device", default="auto", choices=["auto", "cpu", "cuda"],
+                        help="Device override (auto picks CUDA when available)")
     args = parser.parse_args()
 
     # Create output directories
@@ -402,7 +408,7 @@ def main() -> None:
     all_results: list[dict[str, Any]] = []
     for i, cfg in enumerate(configs):
         print(f"\n[{i+1}/{len(configs)}] {cfg.name}")
-        result = run_experiment(cfg)
+        result = run_experiment(cfg, args.device)
         all_results.append(result)
 
     # Save results to CSV

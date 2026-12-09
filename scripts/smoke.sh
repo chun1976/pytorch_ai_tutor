@@ -13,6 +13,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 LOG_DIR="$ROOT/smoke_logs"
 mkdir -p "$LOG_DIR"
+if [ -z "${SMOKE_GPU:-}" ]; then
+  export CUDA_VISIBLE_DEVICES=""      # "CPU smoke" means CPU
+fi
 TIMEOUT="${TIMEOUT:-900}"
 ONLY="${ONLY:-}"
 
