@@ -4,25 +4,27 @@
 
 ## 📚 项目简介
 
-本项目提供**可执行、可验证、可量化**的 AI 学习路径，通过 23 个可运行章节 + 36 步能力路线图（含 Agent 与知识工程专题），帮助学习者逐步掌握 PyTorch 与大模型工程。
+本项目提供**可执行、可验证、可量化**的 AI 学习路径，通过 26 个可运行章节（step01–23、25–27；step24 为索引）+ 36 步能力路线图，帮助学习者逐步掌握 PyTorch 与大模型工程。
 
 ### 核心特点
 
 - **渐进式学习**：从 MLP 到 Vision Transformer，每步独立完整
 - **工程化实践**：理论 + 可运行代码 + 训练框架
 - **实战导向**：包含运动检测等真实应用场景
-- **完整路线图**：36 步任务分解，并与仓库章节双向对应（含 step25–29）
+- **完整路线图**：36 步职业能力分解（与仓库 `stepNN` 编号不同），附章节映射表
 
 ### 🎯 学习路径概览
 
-| 阶段 | 周期 | 内容 |
-|------|------|------|
-| 初级 → 中级 | 6-12 个月 | Step 01-09：MLP → ViT → 分布式训练 → 数据工程 |
-| 中级 → 高级 | 12-24 个月 | Transformer 深入、大模型训练（SFT/RLHF）、Diffusion、多模态 |
-| Agent 与知识工程 | 3-6 个月 | 工具协议、长期记忆、知识对象、多 Agent 与累积改进（Step 25–29） |
-| 高级科学家 | 2-5 年 | 架构创新、理论融合、大规模系统 |
+| 轨道 | 章节 | 建议周期 | 内容 |
+|------|------|---------|------|
+| 基础 | `step01`–`step09` | 6–12 个月 | MLP → ViT → DDP → 数据工程 |
+| 大模型 | `step10`–`step23` | 6–12 个月 | 缩放律 → 预训练 → 对齐 → 量化 → 评估 → 服务 → Capstone |
+| Agent 与知识 | `step25`–`step29` | 3–6 个月（可与上一行并行） | 工具协议 → 记忆 → 知识对象 → 多 Agent → Capstone II |
+| 研究与系统 | 路线图后半段（不含章节号） | 2–5 年 | 理论融合、架构创新、大规模系统 |
 
-> 完整路线图和 36 步详细任务分解详见 [完整成长路径](docs/plans/ai_grow_path.md)
+> **两种编号不是一回事**：`stepNN/` 是可运行章节；路线图的 Step 01–36 是职业能力分解。
+> 映射表见 [完整成长路径](docs/plans/ai_grow_path.md) 末尾。
+> `step24` 为知识蒸馏索引（内容并入 `step29`）。
 
 ### 📁 项目结构
 
@@ -56,7 +58,8 @@ torch-ai-tutor/
 ├── step26/                 长期记忆（四层 + 索引与日志 + 冲突/遗忘 + RQ-02）
 ├── step27/                 知识对象（思维链 → 版本化可调用单元，类 DLL 语义）
 ├── experiments/            跨章节实验（GPU 回填套件、记忆存储基准）
-├── mathviz/                数学可视化生成器（13 张图 → docs/figures）
+├── mathviz/                数学可视化生成器（27 张图 → docs/figures）
+├── tests/                  全库测试（pytest，26 章共用）
 ├── action/                 实战项目：运动检测与数据标注
 ├── docs/                    📖 路线图、课程规划、研究协议、数学可视化、厂商基线
 └── README.md               本文件
@@ -74,7 +77,11 @@ torch-ai-tutor/
 ### 安装
 
 ```bash
-pip install torch torchvision tensorboard
+python3.12 -m venv .env            # 仓库测试默认使用 .env/bin/python
+source .env/bin/activate
+pip install torch torchvision tensorboard numpy matplotlib
+pip install pyyaml jsonschema fastapi uvicorn httpx pytest
+# 仅实战项目（action/）需要：
 pip install ultralytics opencv-python Pillow
 ```
 
@@ -83,80 +90,82 @@ pip install ultralytics opencv-python Pillow
 > 下列命令用 CPU smoke 验证流程；正式训练请改用云端 GPU（≥8GB）并把 `--device cpu` 换成 `--device cuda`。
 
 ```bash
-# Step 1: MLP 训练
-cd step01 && python mlp_tutorial.py --epochs 15 --lr 1e-3
+# 所有命令都从仓库根目录执行；括号内切换到对应章节
+# 下列命令为 CPU smoke；正式训练请换 --device cuda（云端 GPU ≥8GB）
+
+# Step 1: MLP
+(cd step01 && python mlp_tutorial.py --epochs 15 --lr 1e-3)
 
 # Step 2: 模块化训练框架
-cd step02 && python train.py --batch-size 128 --epochs 10 --lr 0.001
+(cd step02 && python train.py --batch-size 128 --epochs 10 --lr 0.001)
 
 # Step 3: Vision Transformer
-cd step03 && python train_transformer.py
+(cd step03 && python train_transformer.py)
 
-# Step 7: DDP 分布式训练
-torchrun --standalone --nproc_per_node=2 step07/train.py
+# Step 7: DDP（必须用 train_ddp.py）
+(cd step07 && torchrun --standalone --nproc_per_node=2 train_ddp.py)
 
 # Step 9: 数据工程
-cd step09 && python tokenizer_train.py --vocab-size 5000
+(cd step09 && python tokenizer_train.py --vocab-size 5000)
 
 # Step 10: Scaling Laws（快速验证）
-cd step10 && python scaling_laws.py --config minimal --epochs 3
+(cd step10 && python scaling_laws.py --config minimal --epochs 3)
 
 # Step 11: 指令微调 + LoRA
-cd step11 && python prepare_data.py --expand 330
-cd step11 && python sft_lora.py --epochs 20 --batch-size 4 --lora-rank 4
+(cd step11 && python prepare_data.py --expand 330 \
+  && python sft_lora.py --epochs 20 --batch-size 4 --lora-rank 4)
 
-# Step 12: 预训练（tiny GPT）
-cd step12 && python prepare_corpus.py --chars 200000
-cd step12 && python tokenizer.py --corpus data/train.txt --vocab-size 1024 --out data/tokenizer.json
-cd step12 && python train_pretrain.py --preset tiny --max-steps 200 --device cpu
-cd step12 && python sft_from_base.py --max-steps 100 --device cpu
+# Step 12: 预训练（tiny GPT）+ SFT（CPU smoke）
+(cd step12 && python prepare_corpus.py --chars 200000 \
+  && python tokenizer.py --corpus data/train.txt --vocab-size 1024 --out data/tokenizer.json \
+  && python train_pretrain.py --preset tiny --max-steps 200 --device cpu \
+  && python sft_from_base.py --max-steps 100 --device cpu)
 
 # Step 13: 奖励模型 + DPO
-cd step13 && python make_preference_data.py
-cd step13 && python train_rm.py --epochs 3 --device cpu
-cd step13 && python dpo_train.py --sft-checkpoint ../step11/checkpoints/latest.pt --max-steps 120 --device cpu
+# 注意：不要传 step11/step12 的检查点——它们与 step13 的模型架构不同
+(cd step13 && python make_preference_data.py \
+  && python train_rm.py --epochs 3 --device cpu \
+  && python dpo_train.py --max-steps 120 --device cpu)
 
-# Step 14: PPO / GRPO
-cd step14 && python ppo_train.py --steps 40 --device cpu
-cd step14 && python grpo_train.py --steps 20 --device cpu
+# Step 14: PPO / GRPO（读取 step13 生成的偏好数据）
+(cd step14 && python ppo_train.py --steps 40 --device cpu \
+  && python grpo_train.py --steps 20 --device cpu)
 
 # Step 15: 量化对比
-cd step15 && python benchmark.py --device cpu
-cd step15 && python qlora_nf4.py --steps 20 --device cpu
+(cd step15 && python benchmark.py --device cpu && python qlora_nf4.py --steps 20 --device cpu)
 
 # Step 16: 统一评估
-cd step16 && python eval_harness.py --config configs/default.yaml
+(cd step16 && python eval_harness.py --config configs/default.yaml)
 
-# Step 17: 推理与服务（KV cache / 连续批处理 / 投机解码 / FastAPI）
-cd step17 && python kv_cache.py --seq-lens 64 96
-cd step17 && python bench.py --concurrency 1 2 4
+# Step 17: 推理与服务（自带 uvicorn 探针）
+(cd step17 && python kv_cache.py --seq-lens 64 96 && python bench.py --concurrency 1 2 4)
 
-# Step 18: MoE vs dense（同激活参数对比）
-cd step18 && python train_compare.py
+# Step 18: MoE vs dense
+(cd step18 && python train_compare.py)
 
-# Step 19: RoPE 长上下文扩展（课程微调 + 四种 RoPE 对比）
-cd step19 && python compare_rope.py --target-len 2048
+# Step 19: RoPE 长上下文（需要 step12 的检查点）
+(cd step19 && python compare_rope.py --checkpoint ../step12/checkpoints/latest.pt --target-len 2048)
 
-# Step 20: 多模态（CLIP 检索 + 图像描述）
-cd step20 && python train_clip.py && python train_caption.py
+# Step 20: 多模态
+(cd step20 && python train_clip.py && python train_caption.py)
 
-# Step 21: RAG 全链路（转换→切分→索引→检索→回答→评测）
-cd step21 && python prepare_docs.py --input ../docs ../step17 --out data/docs_md
+# Step 21: RAG 全链路
+(cd step21 && python prepare_docs.py --input ../docs ../step17 --out data/docs_md)
 
-# Step 22: Agent（离线评测 + 可选 LLM policy）
-cd step22 && python agent_eval.py
+# Step 22: Agent
+(cd step22 && python agent_eval.py)
 
-# Step 23: Capstone 全链路（tiny，CPU ~35s）
-cd step23 && python pipeline.py
+# Step 23: Capstone（前置：step12/data/tokenizer.json 与 step11/data/alpaca_style.jsonl）
+(cd step23 && python pipeline.py)
 
-# Step 25: 工具协议（20 任务，含无校验对照）
-cd step25 && python eval_tools.py && python eval_tools.py --no-validate --out results/tools_no_schema.json
+# Step 25: 工具协议（含无校验对照）
+(cd step25 && python eval_tools.py && python eval_tools.py --no-validate --out results/tools_no_schema.json)
 
 # Step 26: 长期记忆检索评测（词法 vs 向量 vs 混合）
-cd step26 && python eval_retrieval.py
+(cd step26 && python eval_retrieval.py)
 
-# Step 27: 知识对象（版本解析 + 调用）
-cd step27 && python -m pytest ../tests/test_step27_registry.py -q
+# Step 27: 知识对象（版本解析）
+(cd step27 && python -c "from registry import Registry; print(Registry('objects').resolve('add_2_3').version)")
 ```
 
 ### 运行测试
@@ -173,11 +182,14 @@ cd step27 && python -m pytest ../tests/test_step27_registry.py -q
 
 | 文档 | 说明 |
 |------|------|
-| [完整成长路径](docs/plans/ai_grow_path.md) | 36 步详细路线图、三级任务分解、工程化项目推荐 |
-| [大模型课程规划](docs/plans/大模型课程规划.md) | Step 10–24 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 |
+| [完整成长路径](docs/plans/ai_grow_path.md) | 36 步能力路线图（含与仓库章节的映射） |
+| [路线图审计](docs/plans/roadmap-audit.md) | 2026-12 校准：替换不可测条目及理由 |
+| [大模型课程规划](docs/plans/大模型课程规划.md) | Step 10–29 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 → Agent |
 | [云端 GPU 运行指南](docs/guides/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
 | [研究协议](docs/research/research-protocol.md) | RQ 预注册、判据、停止条件；允许 inconclusive |
 | [研究日志](docs/research/RESEARCH_LOG.md) | 负结果优先的结论登记 |
+| [RQ 预注册](docs/research/RQ-01.md) | RQ-01 / 01b / 02 / 02b / 03 / 03b 的判据与结果 |
+| [设备一致性](docs/research/device-parity.md) | 同权重 CPU/GPU 数值差（fp32 3.7e-06） |
 | [Step 25–29 规划](docs/plans/steps-25-29-plan.md) | 记忆与累积改进段的规格与验收 |
 | [边界规划](docs/plans/boundaries-25-29.md) | 接口/数据/评测/资源/失败边界 |
 | [知识对象规范](docs/agent/knowledge-object-spec.md) | 六个特征与逐条验收状态 |
@@ -192,7 +204,7 @@ cd step27 && python -m pytest ../tests/test_step27_registry.py -q
 
 ## 🔧 技术栈
 
-PyTorch · torchvision · OpenCV · YOLO · TensorBoard
+PyTorch · torchvision · NumPy/Matplotlib · FastAPI/uvicorn · jsonschema · TensorBoard · OpenCV/YOLO（实战项目）
 
 ## 🤝 贡献
 
