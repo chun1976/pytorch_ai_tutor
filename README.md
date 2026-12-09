@@ -199,6 +199,7 @@ pip install ultralytics opencv-python Pillow
 | [数学可视化](docs/guides/math-visualizations.md) | 27 张图的索引：原理 → 几何 → 应用 → 边界 |
 | [数学知识图谱](docs/math/README.md) | 每主题：原理 → 推导 → 几何 → 代码锚点 → 教材来源 |
 | [厂商事实基线](docs/agent/labs/README.md) | Anthropic / OpenAI / Google 的记忆与 Agent 语义（带日期）|
+| [安全基线](docs/guides/security-baseline.md) | 密钥与数据属于基础设施；模型侧只有三类问题面 |
 | [多硬件部署指南](docs/guides/deployment-hardware.md) | Mini PC / Mac Studio / DGX Spark 上的 LLM + Agent 记忆体部署 |
 | [知识补充：哲学/逻辑/元认知](docs/guides/knowledge-foundations.md) | Agent 知识体系的理论底座与练习 |
 | [PyTorch 数据结构与算法](docs/guides/ai训练相关的数据结构和算法.md) | Tensor、Autograd、nn.Module、优化器等核心技术参考 |
