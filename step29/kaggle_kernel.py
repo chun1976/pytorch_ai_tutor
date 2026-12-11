@@ -37,6 +37,12 @@ def main() -> int:
         subprocess.run([sys.executable, "tokenizer.py", "--corpus", "data/train.txt",
                         "--vocab-size", "1024", "--mode", "char",
                         "--out", "data/tokenizer.json"], cwd=step12, check=True)
+    if not (step12 / "checkpoints" / "latest.pt").exists():
+        subprocess.run([sys.executable, "train_pretrain.py", "--preset", "tiny",
+                        "--max-steps", "100", "--batch-size", "8", "--seq-len", "256",
+                        "--device", "cuda", "--checkpoint-dir", "checkpoints",
+                        "--results-dir", "results/pretrain"], cwd=step12, check=True)
+
     out = WORK / "step29_results"
     proc = subprocess.run([sys.executable, "capstone2_pipeline.py", "--config", "configs/cloud.yaml",
                            "--out", str(out)], cwd=REPO / "step29")
