@@ -1,0 +1,74 @@
+{
+  "criteria": {
+    "completion_lift": true,
+    "cost_not_worse_20pct": true,
+    "one_accepted_one_rejected": true,
+    "rollback_returns": true
+  },
+  "arms": {
+    "baseline": {
+      "completion": 0.0,
+      "by_group": {
+        "memory": 0.0,
+        "skill": 0.0,
+        "both": 0.0
+      },
+      "calls": 1.75,
+      "p95_ms": 0.0
+    },
+    "memory": {
+      "completion": 0.25,
+      "by_group": {
+        "memory": 1.0,
+        "skill": 0.0,
+        "both": 0.0
+      },
+      "calls": 2.25,
+      "p95_ms": 0.19
+    },
+    "skills": {
+      "completion": 0.75,
+      "by_group": {
+        "memory": 0.0,
+        "skill": 1.0,
+        "both": 1.0
+      },
+      "calls": 1.0,
+      "p95_ms": 0.77
+    },
+    "both": {
+      "completion": 0.975,
+      "by_group": {
+        "memory": 1.0,
+        "skill": 1.0,
+        "both": 0.95
+      },
+      "calls": 1.52,
+      "p95_ms": 0.14
+    }
+  },
+  "delta": {
+    "mean": 0.975,
+    "ci95": [
+      0.925,
+      1.0
+    ]
+  },
+  "calls": {
+    "mean": -0.225,
+    "ci95": [
+      -0.375,
+      -0.075
+    ]
+  },
+  "rollback": {
+    "completion": 0.0,
+    "delta_vs_baseline": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

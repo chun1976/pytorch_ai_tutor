@@ -1,0 +1,1243 @@
+{
+  "stages": {
+    "prepare": {
+      "memory_items": 30,
+      "skills_gate": {
+        "accepted": [
+          {
+            "name": "chain_three",
+            "passed": 5,
+            "total": 5
+          }
+        ],
+        "rejected": [
+          {
+            "name": "chain_three_wrong",
+            "passed": 0,
+            "total": 5
+          }
+        ]
+      },
+      "seconds": 0.2,
+      "finished_at": "2026-12-11T08:18:01Z"
+    },
+    "train": {
+      "skipped": true,
+      "reason": "--skip-train",
+      "seconds": 0.0,
+      "finished_at": "2026-12-11T08:18:01Z"
+    },
+    "eval": {
+      "arms": {
+        "baseline": {
+          "completion": 0.0,
+          "by_group": {
+            "memory": 0.0,
+            "skill": 0.0,
+            "both": 0.0
+          },
+          "calls": 1.75,
+          "p95_ms": 0.0
+        },
+        "memory": {
+          "completion": 0.25,
+          "by_group": {
+            "memory": 1.0,
+            "skill": 0.0,
+            "both": 0.0
+          },
+          "calls": 2.25,
+          "p95_ms": 0.19
+        },
+        "skills": {
+          "completion": 0.75,
+          "by_group": {
+            "memory": 0.0,
+            "skill": 1.0,
+            "both": 1.0
+          },
+          "calls": 1.0,
+          "p95_ms": 0.77
+        },
+        "both": {
+          "completion": 0.975,
+          "by_group": {
+            "memory": 1.0,
+            "skill": 1.0,
+            "both": 0.95
+          },
+          "calls": 1.52,
+          "p95_ms": 0.14
+        }
+      },
+      "delta_both_vs_baseline": {
+        "mean": 0.975,
+        "ci95": [
+          0.925,
+          1.0
+        ]
+      },
+      "calls_delta": {
+        "mean": -0.225,
+        "ci95": [
+          -0.375,
+          -0.075
+        ]
+      },
+      "rollback": {
+        "completion": 0.0,
+        "delta_vs_baseline": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "rows": {
+        "baseline": [
+          {
+            "id": "m00",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m01",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m02",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m03",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m04",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m05",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m06",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m07",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m08",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m09",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "s00",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s01",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s02",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s03",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s04",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s05",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s06",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s07",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s08",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s09",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b00",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b01",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b02",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b03",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b04",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b05",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b06",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b07",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b08",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b09",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b10",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b11",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b12",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b13",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b14",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b15",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b16",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b17",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b18",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b19",
+            "group": "both",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          }
+        ],
+        "memory": [
+          {
+            "id": "m00",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.17
+          },
+          {
+            "id": "m01",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.12
+          },
+          {
+            "id": "m02",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.24
+          },
+          {
+            "id": "m03",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.13
+          },
+          {
+            "id": "m04",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "m05",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.12
+          },
+          {
+            "id": "m06",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.12
+          },
+          {
+            "id": "m07",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.12
+          },
+          {
+            "id": "m08",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "m09",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "s00",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s01",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s02",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s03",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s04",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s05",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s06",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s07",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s08",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "s09",
+            "group": "skill",
+            "ok": 0,
+            "calls": 2,
+            "ms": 0.0
+          },
+          {
+            "id": "b00",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.2
+          },
+          {
+            "id": "b01",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.12
+          },
+          {
+            "id": "b02",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.12
+          },
+          {
+            "id": "b03",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.12
+          },
+          {
+            "id": "b04",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.12
+          },
+          {
+            "id": "b05",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.18
+          },
+          {
+            "id": "b06",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.19
+          },
+          {
+            "id": "b07",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.19
+          },
+          {
+            "id": "b08",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.19
+          },
+          {
+            "id": "b09",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.18
+          },
+          {
+            "id": "b10",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.19
+          },
+          {
+            "id": "b11",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.19
+          },
+          {
+            "id": "b12",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.15
+          },
+          {
+            "id": "b13",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.13
+          },
+          {
+            "id": "b14",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.12
+          },
+          {
+            "id": "b15",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.11
+          },
+          {
+            "id": "b16",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.11
+          },
+          {
+            "id": "b17",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.11
+          },
+          {
+            "id": "b18",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.11
+          },
+          {
+            "id": "b19",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.11
+          }
+        ],
+        "skills": [
+          {
+            "id": "m00",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m01",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m02",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m03",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m04",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m05",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m06",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m07",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m08",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "m09",
+            "group": "memory",
+            "ok": 0,
+            "calls": 1,
+            "ms": 0.0
+          },
+          {
+            "id": "s00",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.88
+          },
+          {
+            "id": "s01",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.77
+          },
+          {
+            "id": "s02",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.74
+          },
+          {
+            "id": "s03",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.75
+          },
+          {
+            "id": "s04",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.74
+          },
+          {
+            "id": "s05",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.73
+          },
+          {
+            "id": "s06",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.73
+          },
+          {
+            "id": "s07",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.71
+          },
+          {
+            "id": "s08",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.73
+          },
+          {
+            "id": "s09",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.76
+          },
+          {
+            "id": "b00",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.75
+          },
+          {
+            "id": "b01",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.7
+          },
+          {
+            "id": "b02",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.71
+          },
+          {
+            "id": "b03",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.72
+          },
+          {
+            "id": "b04",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.77
+          },
+          {
+            "id": "b05",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.72
+          },
+          {
+            "id": "b06",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.71
+          },
+          {
+            "id": "b07",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.73
+          },
+          {
+            "id": "b08",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.75
+          },
+          {
+            "id": "b09",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.74
+          },
+          {
+            "id": "b10",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.73
+          },
+          {
+            "id": "b11",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.72
+          },
+          {
+            "id": "b12",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.75
+          },
+          {
+            "id": "b13",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.02
+          },
+          {
+            "id": "b14",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.71
+          },
+          {
+            "id": "b15",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.7
+          },
+          {
+            "id": "b16",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.72
+          },
+          {
+            "id": "b17",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.78
+          },
+          {
+            "id": "b18",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.71
+          },
+          {
+            "id": "b19",
+            "group": "both",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.71
+          }
+        ],
+        "both": [
+          {
+            "id": "m00",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.19
+          },
+          {
+            "id": "m01",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.12
+          },
+          {
+            "id": "m02",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "m03",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "m04",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "m05",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.12
+          },
+          {
+            "id": "m06",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "m07",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "m08",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "m09",
+            "group": "memory",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.11
+          },
+          {
+            "id": "s00",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.03
+          },
+          {
+            "id": "s01",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "s02",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "s03",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "s04",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "s05",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "s06",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "s07",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "s08",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "s09",
+            "group": "skill",
+            "ok": 1,
+            "calls": 1,
+            "ms": 0.01
+          },
+          {
+            "id": "b00",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b01",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b02",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.14
+          },
+          {
+            "id": "b03",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.14
+          },
+          {
+            "id": "b04",
+            "group": "both",
+            "ok": 0,
+            "calls": 3,
+            "ms": 0.12
+          },
+          {
+            "id": "b05",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b06",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b07",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b08",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b09",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b10",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b11",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b12",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b13",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b14",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b15",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b16",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b17",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b18",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          },
+          {
+            "id": "b19",
+            "group": "both",
+            "ok": 1,
+            "calls": 2,
+            "ms": 0.13
+          }
+        ]
+      },
+      "seconds": 0.1,
+      "finished_at": "2026-12-11T08:18:01Z"
+    },
+    "report": {
+      "criteria": {
+        "completion_lift": true,
+        "cost_not_worse_20pct": true,
+        "one_accepted_one_rejected": true,
+        "rollback_returns": true
+      },
+      "report": "results/report.md",
+      "passed": true,
+      "seconds": 0.0,
+      "finished_at": "2026-12-11T08:18:01Z"
+    }
+  }
+}

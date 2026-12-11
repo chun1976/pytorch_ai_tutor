@@ -1,0 +1,5 @@
+device: cpu
+train:
+  steps: 20
+  batch_size: 4
+  seq_len: 128
