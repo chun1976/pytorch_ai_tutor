@@ -221,6 +221,14 @@ torch-ai-tutor/
 │   ├── registry.py            # semver, resolve, execute, verifier
 │   ├── objects/               # two versions of one object
 │   └── README.md
+├── step28/                    # Step 28: multi-agent routing
+│   ├── agent_card.py          # capability card + validation
+│   ├── protocol.py            # task state machine, cooperative cancel
+│   ├── budget.py              # calls / tokens / wall clock
+│   ├── router.py              # small -> planner escalation (once)
+│   ├── serve.py               # A2A subset peer (FastAPI)
+│   ├── eval_multi.py          # 40 tasks: single vs routed
+│   └── README.md
 ├── experiments/               # cross-step experiments
 │   ├── backfill/              # GPU backfill suite (Kaggle)
 │   └── memstore_bench.py      # storage benchmark (files vs index vs log)
@@ -390,4 +398,5 @@ For each step, verify:
 | 25 | 4 .py files | README.md | local KB | Tool contracts: JSON Schema, closed error taxonomy (5 codes), one retry, idempotency; 20 tasks: completion 1.00 vs 0.95 without schema (CI 0.84–1.00). 9 tests. |
 | 26 | 4 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02: hit@3 0.6875 → 0.812, diff +0.125, CI [0.000, 0.312] = inconclusive. 15 tests. |
 | 27 | 1 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. 7 tests. |
+| 28 | 6 .py files | README.md | local KB | Two-level routing: small executor handles 75% of tasks, `unavailable` escalates once; hard errors never retry; cooperative cancel; A2A-subset peer. 40 tasks: completion 1.00 = 1.00, cost 3.00 → 1.75 (CI excludes 0), escalation 0.25. 8 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |
