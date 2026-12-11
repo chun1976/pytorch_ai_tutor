@@ -17,9 +17,10 @@ REPO = WORK / "repo"
 def find_repo(timeout_s: int = 300) -> Path:
     deadline = time.time() + timeout_s
     while True:
-        for pattern in ("/kaggle/input/*/step29", "/kaggle/input/*/*/step29"):
-            for hit in sorted(glob.glob(pattern)):
-                return Path(hit).parent
+        # Kaggle has used several mount layouts; search recursively instead of
+        # hard-coding depths (observed: /kaggle/input/datasets/<owner>/<slug>/...).
+        for hit in sorted(glob.glob("/kaggle/input/**/step29", recursive=True)):
+            return Path(hit).parent
 
         # datasets uploaded with --dir-mode zip may arrive as a single archive
         for archive in sorted(glob.glob("/kaggle/input/*/*.zip")):
