@@ -230,12 +230,12 @@ torch-ai-tutor/
 │   ├── eval_multi.py          # 40 tasks: single vs routed
 │   └── README.md
 ├── step29/                    # Step 29: capstone II
-│   ├── pipeline.py            # prepare → train → eval → report (resume)
-│   ├── tasks.py               # 40 tasks: 10 memory / 10 skill / 20 both
-│   ├── agent.py               # four arms, nothing else
-│   ├── skills.py              # two candidates + verifier gate
+│   ├── capstone2_pipeline.py  # prepare → train → eval → report (resume)
+│   ├── task_set.py            # 40 tasks: 10 memory / 10 skill / 20 both
+│   ├── arms.py                # four arms, nothing else
+│   ├── skill_gate.py          # two candidates + verifier gate
 │   ├── eval_suite.py          # bootstrap CIs + rollback
-│   ├── report.py              # four acceptance criteria
+│   ├── capstone2_report.py    # four acceptance criteria
 │   ├── kaggle_kernel.py       # GPU run entry
 │   └── README.md
 ├── experiments/               # cross-step experiments

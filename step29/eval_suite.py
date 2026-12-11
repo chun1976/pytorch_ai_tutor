@@ -7,8 +7,8 @@ import statistics
 import time
 from pathlib import Path
 
-from agent import Agent
-from tasks import build_tasks
+from arms import Agent
+from task_set import build_tasks
 
 
 def _bootstrap(a: list[int], b: list[int], rounds: int = 2000):

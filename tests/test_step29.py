@@ -11,12 +11,12 @@ for folder in ("step29", "step25", "step26", "step27"):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-from agent import Agent  # noqa: E402
+from arms import Agent  # noqa: E402
 from eval_suite import evaluate  # noqa: E402
 from memory_store import MemoryStore  # noqa: E402
-from report import write_report  # noqa: E402
-from skills import build as build_skills  # noqa: E402
-from tasks import build_tasks  # noqa: E402
+from capstone2_report import write_report  # noqa: E402
+from skill_gate import build as build_skills  # noqa: E402
+from task_set import build_tasks  # noqa: E402
 
 
 def _seeded(tmp_path):

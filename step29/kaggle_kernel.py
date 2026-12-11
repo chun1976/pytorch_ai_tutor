@@ -38,7 +38,7 @@ def main() -> int:
                         "--vocab-size", "1024", "--mode", "char",
                         "--out", "data/tokenizer.json"], cwd=step12, check=True)
     out = WORK / "step29_results"
-    proc = subprocess.run([sys.executable, "pipeline.py", "--config", "configs/cloud.yaml",
+    proc = subprocess.run([sys.executable, "capstone2_pipeline.py", "--config", "configs/cloud.yaml",
                            "--out", str(out)], cwd=REPO / "step29")
     report = out / "report.md"
     if report.exists():

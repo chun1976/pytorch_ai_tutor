@@ -16,8 +16,8 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from eval_suite import evaluate  # noqa: E402
-from skills import build as build_skills  # noqa: E402
-from tasks import build_tasks  # noqa: E402
+from skill_gate import build as build_skills  # noqa: E402
+from task_set import build_tasks  # noqa: E402
 
 
 def utcnow() -> str:
@@ -71,7 +71,7 @@ def stage_eval(cfg: dict, out: Path) -> dict:
 
 
 def stage_report(cfg: dict, out: Path, payload: dict) -> dict:
-    from report import write_report
+    from capstone2_report import write_report
 
     gate = json.loads((out / "state.json").read_text())["stages"].get("prepare", {}).get("skills_gate", {})
     return write_report(out, payload, gate=gate)

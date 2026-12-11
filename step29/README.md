@@ -10,8 +10,8 @@ prepare（种子记忆 + 技能门禁）→ train（SFT 或蒸馏）→ eval（�
 
 ```bash
 cd step29
-python pipeline.py --config configs/tiny.yaml --skip-train   # CPU，约 1 秒
-python pipeline.py --config configs/cloud.yaml               # GPU（Kaggle）
+python capstone2_pipeline.py --config configs/tiny.yaml --skip-train   # CPU，约 1 秒
+python capstone2_pipeline.py --config configs/cloud.yaml               # GPU（Kaggle）
 ```
 
 `--only/--force` 与 `state.json` 支持续跑；`--skip-train` 复用已有 checkpoint。

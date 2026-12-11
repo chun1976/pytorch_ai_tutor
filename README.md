@@ -175,7 +175,7 @@ pip install ultralytics opencv-python Pillow
 (cd step28 && python eval_multi.py)
 
 # Step 29: Capstone II（40 题四臂消融 + 回滚）
-(cd step29 && python pipeline.py --config configs/tiny.yaml --skip-train)
+(cd step29 && python capstone2_pipeline.py --config configs/tiny.yaml --skip-train)
 ```
 
 ### 运行测试
