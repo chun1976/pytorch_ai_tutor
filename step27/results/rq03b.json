@@ -1,0 +1,93 @@
+{
+  "template": [
+    [
+      "+",
+      "a",
+      "b"
+    ],
+    [
+      "*",
+      "prev",
+      "c"
+    ],
+    [
+      "-",
+      "prev",
+      "a"
+    ]
+  ],
+  "object": {
+    "name": "induced_sum_mul",
+    "version": "1.0.0",
+    "signature": {
+      "inputs": {
+        "a": "num",
+        "b": "num",
+        "c": "num"
+      },
+      "outputs": {
+        "value": "num"
+      }
+    },
+    "steps": [
+      {
+        "tool": "calc",
+        "args": {
+          "expression": "{a}+{b}"
+        }
+      },
+      {
+        "tool": "calc",
+        "args": {
+          "expression": "{s0.value}*{c}"
+        }
+      },
+      {
+        "tool": "calc",
+        "args": {
+          "expression": "{s1.value}-{a}"
+        }
+      }
+    ],
+    "requires": [
+      "calc"
+    ]
+  },
+  "induction_ok": true,
+  "valid_trace_rate": 0.667,
+  "verifier_pass": "5/5",
+  "holdout": {
+    "baseline": 0.0,
+    "object": 1.0
+  },
+  "ood": {
+    "baseline": 0.0,
+    "object": 1.0
+  },
+  "ood_delta": {
+    "mean": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ]
+  },
+  "truth_template": [
+    [
+      "+",
+      "a",
+      "b"
+    ],
+    [
+      "*",
+      "prev",
+      "c"
+    ],
+    [
+      "-",
+      "prev",
+      "a"
+    ]
+  ],
+  "template_matches_truth": true,
+  "verdict": "confirmed"
+}

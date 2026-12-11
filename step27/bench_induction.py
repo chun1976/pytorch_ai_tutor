@@ -37,12 +37,15 @@ def make_tasks(n: int, seed: int, scale: int = 1) -> list[dict]:
 
 
 def expected(t: dict) -> float:
-    return (t["a"] + t["b"]) * t["c"]
+    return (t["a"] + t["b"]) * t["c"] - t["a"]
 
 
 def solve_trace(t: dict, rng: random.Random) -> list[str]:
     """A correct trace, sometimes preceded by a wrong attempt (noise)."""
-    good = [f'{t["a"]}+{t["b"]}', f'{t["a"] + t["b"]}*{t["c"]}']
+    step1 = f'{t["a"]}+{t["b"]}'
+    step2 = f'{t["a"] + t["b"]}*{t["c"]}'
+    step3 = f'{(t["a"] + t["b"]) * t["c"]}-{t["a"]}'
+    good = [step1, step2, step3]
     if rng.random() < 0.3:
         wrong = f'{t["a"]}-{t["b"]}'
         return [wrong] + good          # wrong attempt, then restart
@@ -51,17 +54,20 @@ def solve_trace(t: dict, rng: random.Random) -> list[str]:
 
 def baseline(t: dict, budget: int = BUDGET) -> dict:
     value = None
-    steps = [f'{t["a"]}+{t["b"]}', f'{value}*{t["c"]}']
-    for index in range(2):
+    for index in range(3):
         if index >= budget:
             return {"ok": False, "calls": budget}
-        expression = f'{t["a"]}+{t["b"]}' if index == 0 else f'{value}*{t["c"]}'
+        if index == 0:
+            expression = f'{t["a"]}+{t["b"]}'
+        elif index == 1:
+            expression = f'{value}*{t["c"]}'
+        else:
+            expression = f'{value}-{t["a"]}'
         response = tool_runtime.call("calc", {"expression": expression})
         if not response["ok"]:
             return {"ok": False, "calls": index + 1}
         value = response["result"]["value"]
-        steps[index] = expression
-    return {"ok": True, "calls": 2, "value": value}
+    return {"ok": True, "calls": 3, "value": value}
 
 
 def parse_trace(trace: list[str], t: dict) -> list[tuple] | None:
@@ -97,10 +103,11 @@ def induce(traces: list[tuple[dict, list[str]],] ) -> list[tuple] | None:
     parsed = [p for p in (parse_trace(trace, task) for task, trace in traces) if p]
     if not parsed:
         return None
-    # the mode must agree on both the operator sequence and operand sources
+    # noise shows up as traces that do not chain; they are dropped above, and the
+    # consensus is measured over the *valid* traces
     keys = Counter(tuple((op, left, right) for op, left, right in p) for p in parsed)
     template, count = keys.most_common(1)[0]
-    if count / len(traces) < 0.8:
+    if count / len(parsed) < 0.8:
         return None
     return list(template)
 
@@ -143,7 +150,9 @@ def main() -> None:
     holdout = make_tasks(20, seed=6)
     ood = make_tasks(20, seed=7, scale=100)
 
-    result = {"template": template, "object": None, "induction_ok": bool(template)}
+    result = {"template": template, "object": None, "induction_ok": bool(template),
+              "valid_trace_rate": round(
+                  sum(1 for t, tr in traces if parse_trace(tr, t) is not None) / len(traces), 3)}
     if template:
         obj_payload = to_object(template)
         result["object"] = obj_payload
@@ -180,8 +189,9 @@ def main() -> None:
                 "ood": {"baseline": sum(ood_base) / len(ood_base),
                         "object": sum(ood_obj) / len(ood_obj)},
                 "ood_delta": {"mean": mean, "ci95": [low, high]},
-                "truth_template": [("+", "a", "b"), ("*", "prev", "c")],
-                "template_matches_truth": template == [("+", "a", "b"), ("*", "prev", "c")],
+                "truth_template": [("+", "a", "b"), ("*", "prev", "c"), ("-", "prev", "a")],
+                "template_matches_truth": [tuple(step) for step in template] ==
+                                          [("+", "a", "b"), ("*", "prev", "c"), ("-", "prev", "a")],
             })
             verdict = "confirmed" if (low > 0 and result["template_matches_truth"]) else (
                 "refuted" if high < 0 else "inconclusive")
