@@ -20,7 +20,19 @@ def find_repo(timeout_s: int = 300) -> Path:
         for pattern in ("/kaggle/input/*/step29", "/kaggle/input/*/*/step29"):
             for hit in sorted(glob.glob(pattern)):
                 return Path(hit).parent
+
+        # datasets uploaded with --dir-mode zip may arrive as a single archive
+        for archive in sorted(glob.glob("/kaggle/input/*/*.zip")):
+            target = WORK / "dataset"
+            target.mkdir(parents=True, exist_ok=True)
+            shutil.unpack_archive(archive, target)
+            for hit in sorted(glob.glob(str(target / "**/step29"), recursive=True)):
+                return Path(hit).parent
+
         if time.time() > deadline:
+            print("[diag] /kaggle/input contents:")
+            for entry in sorted(glob.glob("/kaggle/input/*")):
+                print("  ", entry, os.listdir(entry)[:8] if os.path.isdir(entry) else "(file)")
             raise SystemExit("[fail] no step29/ under /kaggle/input")
         time.sleep(15)
 
