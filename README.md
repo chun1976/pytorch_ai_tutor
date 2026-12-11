@@ -4,7 +4,7 @@
 
 ## 📚 项目简介
 
-本项目提供**可执行、可验证、可量化**的 AI 学习路径，通过 27 个可运行章节（step01–23、25–28；step24 为索引）+ 36 项能力路线图（不是 36 个章节），帮助学习者逐步掌握 PyTorch 与大模型工程。
+本项目提供**可执行、可验证、可量化**的 AI 学习路径，通过 28 个可运行章节（step01–23、25–29；step24 为索引）+ 36 项能力路线图（不是 36 个章节），帮助学习者逐步掌握 PyTorch 与大模型工程。
 
 ### 核心特点
 
@@ -173,6 +173,9 @@ pip install ultralytics opencv-python Pillow
 
 # Step 28: 多 Agent 路由（单 Agent vs 路由）
 (cd step28 && python eval_multi.py)
+
+# Step 29: Capstone II（40 题四臂消融 + 回滚）
+(cd step29 && python pipeline.py --config configs/tiny.yaml --skip-train)
 ```
 
 ### 运行测试

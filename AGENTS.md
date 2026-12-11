@@ -229,6 +229,15 @@ torch-ai-tutor/
 │   ├── serve.py               # A2A subset peer (FastAPI)
 │   ├── eval_multi.py          # 40 tasks: single vs routed
 │   └── README.md
+├── step29/                    # Step 29: capstone II
+│   ├── pipeline.py            # prepare → train → eval → report (resume)
+│   ├── tasks.py               # 40 tasks: 10 memory / 10 skill / 20 both
+│   ├── agent.py               # four arms, nothing else
+│   ├── skills.py              # two candidates + verifier gate
+│   ├── eval_suite.py          # bootstrap CIs + rollback
+│   ├── report.py              # four acceptance criteria
+│   ├── kaggle_kernel.py       # GPU run entry
+│   └── README.md
 ├── experiments/               # cross-step experiments
 │   ├── backfill/              # GPU backfill suite (Kaggle)
 │   └── memstore_bench.py      # storage benchmark (files vs index vs log)
@@ -399,4 +408,5 @@ For each step, verify:
 | 26 | 4 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02: hit@3 0.6875 → 0.812, diff +0.125, CI [0.000, 0.312] = inconclusive. 15 tests. |
 | 27 | 1 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. 7 tests. |
 | 28 | 6 .py files | README.md | local KB | Two-level routing: small executor handles 75% of tasks, `unavailable` escalates once; hard errors never retry; cooperative cancel; A2A-subset peer. 40 tasks: completion 1.00 = 1.00, cost 3.00 → 1.75 (CI excludes 0), escalation 0.25. 8 tests. |
+| 29 | 6 .py files + configs | README.md | synthetic tasks + step27 objects | Four arms x 40 tasks: baseline 0.00, memory 0.25, skills 0.75, both 0.975 (CI [0.925, 1.0]); calls 1.75 → 1.52; one skill accepted / one rejected; rollback to 0.00. 4 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |
