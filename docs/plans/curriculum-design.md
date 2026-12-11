@@ -64,7 +64,7 @@
 
 ## 4. 尚未设计完成的两章（28/29）
 
-### Step 28 多 Agent 编排（设计稿）
+### Step 28 多 Agent 编排（详细规格见 `steps-28-29-spec.md`）
 
 - 协议：A2A 子集（AgentCard、任务状态 submitted/working/completed/failed/canceled、取消）；
 - 路由：planner（强模型）→ executor（小模型/工具），预算（token/调用/墙钟）；
@@ -72,7 +72,7 @@
 - 对照：单 Agent 完成同样任务；
 - 验收：完成率不降且成本可解释；否则记录负结果。
 
-### Step 29 Capstone II（设计稿）
+### Step 29 Capstone II（详细规格见 `steps-28-29-spec.md`）
 
 - 链路：数据 → T4 小模型（SFT/蒸馏）→ 服务 → Agent（工具 25 + 记忆 26 + 技能 27）→ 评测 → 报告；
 - 四项验收：完成率提升（CI 下界 >0）、成本/延迟不劣化 >20%、一进一拒（技能入库/拒绝）、回滚演练；

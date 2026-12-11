@@ -188,6 +188,7 @@ pip install ultralytics opencv-python Pillow
 |------|------|
 | [完整成长路径](docs/plans/ai_grow_path.md) | 36 步能力路线图（含与仓库章节的映射） |
 | [路线图审计](docs/plans/roadmap-audit.md) | 2026-12 校准：替换不可测条目及理由 |
+| [Step 28/29 详细规格](docs/plans/steps-28-29-spec.md) | 协议/文件/指标/验收/失败边界/预算 |
 | [课程设计](docs/plans/curriculum-design.md) | 理论地图 M1–M10 → 章节 → 实验（含待设计规格） |
 | [36 步决策矩阵](docs/plans/roadmap-matrix.md) | 章节/并入/选修/不设章节，及仅需补的两项规划 |
 | [大模型课程规划](docs/plans/大模型课程规划.md) | Step 10–29 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 → Agent |
