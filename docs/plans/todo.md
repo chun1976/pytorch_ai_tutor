@@ -51,20 +51,20 @@
 - [x] 新增 `evaluate.py`（PPL + LoRA/全参对比）+ 6 项测试
 - [x] `sft_lora-explain.py` Trainer 逻辑同步（冻结 / checkpoint_dir / device auto）
 
-## Phase 4：大模型课程（Step 12–22）
+## Phase 4：大模型课程（Step 12–24）
 
 - [x] Step 12：预训练（tiny GPT + packing + z-loss + 续训）
 - [x] Step 13：奖励模型（Bradley-Terry）+ DPO
 - [x] Step 14：PPO / GRPO
 - [x] Step 15：量化（PTQ / QAT / GPTQ-lite / NF4）
 - [x] Step 16：评估体系（adapters / datasets / metrics / 生成式 judge / 污染检测 / report）
-- [ ] Step 17：推理与服务（KV cache / GQA / batching / FastAPI；可选 ONNX/TensorRT；Mini PC / Mac Studio / DGX Spark 部署）
-- [ ] Step 18：MoE（路由 + 负载均衡）
-- [ ] Step 19：长上下文（RoPE 插值 / NTK / YaRN）
-- [ ] Step 20：多模态（tiny CLIP + 投影层）
-- [ ] Step 21：RAG 工程化（文档转 MD / 标签化 / 切分 / 向量化 / 混合召回 / 引用 / 评测）
-- [ ] Step 22：Agent 工程化（从 0 / 基于 π / 嵌套 / 记忆管理 / 持续开发 / 伴生共生 / 知识·CoT / 哲学逻辑·元认知）
-- [ ] Step 23：Capstone（端到端 pipeline + 报告）
+- [x] Step {step}：推理与服务（KV cache / GQA / batching / FastAPI；可选 ONNX/TensorRT；Mini PC / Mac Studio / DGX Spark 部署）
+- [x] Step {step}：MoE（路由 + 负载均衡）
+- [x] Step {step}：长上下文（RoPE 插值 / NTK / YaRN）
+- [x] Step {step}：多模态（tiny CLIP + 投影层）
+- [x] Step {step}：RAG 工程化（文档转 MD / 标签化 / 切分 / 向量化 / 混合召回 / 引用 / 评测）
+- [x] Step {step}：Agent 工程化（从 0 / 基于 π / 嵌套 / 记忆管理 / 持续开发 / 伴生共生 / 知识·CoT / 哲学逻辑·元认知）
+- [x] Step {step}：Capstone（端到端 pipeline + 报告）
 - [ ] Step 24（可选）：知识蒸馏
 
 ## Phase 5：质量保障
