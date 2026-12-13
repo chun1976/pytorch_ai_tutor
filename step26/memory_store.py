@@ -54,7 +54,7 @@ _STOP = {"the", "is", "at", "in", "and", "of", "to", "a", "an", "for", "on", "wi
 
 def _tokens(text: str) -> set[str]:
     return {tok for tok in text.lower().replace("/", " ").split()
-            if len(tok) > 1 and tok not in _STOP}
+            if (len(tok) > 1 or tok.isdigit()) and tok not in _STOP}
 
 
 class MemoryStore:
