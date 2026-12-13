@@ -51,6 +51,20 @@ python capstone2_pipeline.py --config configs/cloud.yaml               # GPU（K
 - 技能门禁只验证 5 个样本，门槛低；
 - `--skip-train` 下训练阶段为空，报告中会标注 `skipped`。
 
+## GPU 实测（Kaggle T4，2026-12-14）
+
+| 项 | 值 |
+|---|---|
+| 预训练（100 步，tiny） | 末段 **44,597 tok/s**；val_loss 6.54 → **4.07** |
+| SFT（300 步） | **11.4 秒** |
+| 四臂（GPU） | baseline 0.000 / memory 0.250 / skills 0.750 / both **0.975** |
+| 四条验收 | 全部通过（与 CPU 一致） |
+| 代码指纹 | `arms.py ab9035969c`、`memory_store.py bcab437389`（与 HEAD 一致） |
+| 产物 | `memory/ skills/ train/ results/ report.md` 均已归档 |
+
+**读法**：GPU 与 CPU 的评测数字一致，说明 Step 29 的验收不依赖设备；
+训练阶段只在 GPU 上补了吞吐与耗时，不改变四臂结论。
+
 ## Kaggle 运行
 
 ```bash
