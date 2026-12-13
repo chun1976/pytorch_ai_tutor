@@ -95,7 +95,7 @@ pip install ultralytics opencv-python Pillow
 > 下列命令用 CPU smoke 验证流程；正式训练请改用云端 GPU（≥8GB）并把 `--device cpu` 换成 `--device cuda`。
 > 想一次性验证这些命令：`make smoke`（逐条执行 README 命令，日志在 `smoke_logs/`）；
 > 只跑一章：`ONLY=step25 make smoke`。
-> 最近一次全量：**2026-12-09，22/22 通过，CPU 约 19 分钟**（日志在 `smoke_logs/`）。
+> 最近一次全量：**2026-12-14，24/24 通过，CPU 约 24 分钟**（日志在 `smoke_logs/`）。
 
 ```bash
 # 所有命令都从仓库根目录执行；括号内切换到对应章节
