@@ -57,11 +57,15 @@ torch-ai-tutor/
 ├── step25/                 工具协议（JSON Schema / 错误分类 / 幂等 / 20 任务评测）
 ├── step26/                 长期记忆（四层 + 索引与日志 + 冲突/遗忘 + RQ-02）
 ├── step27/                 知识对象（思维链 → 版本化可调用单元，类 DLL 语义）
-├── experiments/            跨章节实验（GPU 回填套件、记忆存储基准）
+├── step28/                 多 Agent 路由（A2A 子集 / 预算 / 协作取消）
+├── step29/                 Capstone II（四臂消融 / 回滚 / 四类验收）
+├── experiments/            跨章节实验（GPU 回填、存储基准、设备一致性）
 ├── mathviz/                数学可视化生成器（27 张图 → docs/figures）
-├── tests/                  全库测试（pytest，26 章共用）
+├── scripts/                冒烟与 README 一致性检查（smoke.sh / check_readme.py）
+├── Makefile                make smoke / make test
+├── tests/                  全库测试（pytest，28 章共用）
 ├── action/                 实战项目：运动检测与数据标注
-├── docs/                    📖 路线图、课程规划、研究协议、数学可视化、厂商基线
+├── docs/                    📖 路线图、课程设计、研究协议、数学图谱、厂商基线
 └── README.md               本文件
 ```
 
