@@ -17,10 +17,12 @@ REPO = WORK / "repo"
 def find_repo(timeout_s: int = 300) -> Path:
     deadline = time.time() + timeout_s
     while True:
-        # Kaggle has used several mount layouts; search recursively instead of
-        # hard-coding depths (observed: /kaggle/input/datasets/<owner>/<slug>/...).
-        for hit in sorted(glob.glob("/kaggle/input/**/step29", recursive=True)):
-            return Path(hit).parent
+        # Kaggle has used several mount layouts; search recursively. Pick the
+        # NEWEST copy when several versions are mounted at once.
+        hits = glob.glob("/kaggle/input/**/step29", recursive=True)
+        if hits:
+            newest = max(hits, key=lambda hit: os.path.getmtime(hit))
+            return Path(newest).parent
 
         # datasets uploaded with --dir-mode zip may arrive as a single archive
         for archive in sorted(glob.glob("/kaggle/input/*/*.zip")):
@@ -40,6 +42,11 @@ def find_repo(timeout_s: int = 300) -> Path:
 
 def main() -> int:
     repo = find_repo()
+    import hashlib
+    for probe in ("step29/arms.py", "step26/memory_store.py"):
+        target = Path(repo) / probe
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()[:10] if target.exists() else "missing"
+        print(f"[fingerprint] {probe} {digest}")
     if REPO.exists():
         shutil.rmtree(REPO)
     shutil.copytree(repo, REPO, symlinks=True)
@@ -59,7 +66,14 @@ def main() -> int:
     out = WORK / "step29_results"
     proc = subprocess.run([sys.executable, "capstone2_pipeline.py", "--config", "configs/cloud.yaml",
                            "--out", str(out)], cwd=REPO / "step29")
-    report = out / "report.md"
+    # keep the results inside the repo copy so they are captured even if the
+    # top-level working directory is not archived
+    target = REPO / "step29" / "results"
+    if out.exists():
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(out, target)
+    report = target / "report.md"
     if report.exists():
         print(report.read_text(encoding="utf-8")[:4000])
     return proc.returncode
