@@ -1,0 +1,24 @@
+{
+  "domain_lines": {
+    "train": 239,
+    "holdout": 60
+  },
+  "general_lines": 218,
+  "steps": 200,
+  "seconds": 54.0,
+  "lr": 0.0001,
+  "ppl": {
+    "domain_before": 793.674,
+    "general_before": 235.459,
+    "domain_after_domain_arm": 262.134,
+    "domain_after_general_arm": 367.94,
+    "general_after_domain_arm": 58.829,
+    "general_after_general_arm": 14.645
+  },
+  "domain_gain_domain_arm": 0.67,
+  "domain_gain_general_arm": 0.536,
+  "differential_gain": 0.133,
+  "general_drift_domain_arm": -0.75,
+  "accept": true,
+  "generated_at": "2026-12-14T01:04:52Z"
+}
