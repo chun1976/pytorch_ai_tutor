@@ -1,0 +1,20 @@
+{
+  "teacher_params": 3105536,
+  "student_params": 511872,
+  "steps": 200,
+  "seconds": 24.3,
+  "val_chunks": 24,
+  "ppl": {
+    "distilled": 154.514,
+    "baseline": 101.236
+  },
+  "ce_delta_distill_minus_base": {
+    "mean": -0.4228,
+    "ci95": [
+      -0.4498,
+      -0.3979
+    ]
+  },
+  "accept": false,
+  "generated_at": "2026-12-14T01:06:22Z"
+}
