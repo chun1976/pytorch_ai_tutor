@@ -37,9 +37,11 @@ def find_repo(timeout_s: int = 300) -> Path:
 
 
 def _find_repo_once() -> Path:
-    for pattern in DATASET_GLOBS:
-        for hit in sorted(glob.glob(pattern)):
-            return Path(hit).parent
+    # mount layouts have varied (observed: /kaggle/input/datasets/<owner>/<slug>/);
+    # search recursively and pick the newest copy when several are mounted
+    hits = glob.glob("/kaggle/input/**/step23", recursive=True)
+    if hits:
+        return Path(max(hits, key=lambda hit: os.path.getmtime(hit))).parent
 
     # Datasets uploaded with --dir-mode zip may arrive as a single archive.
     for archive in sorted(glob.glob("/kaggle/input/*/*.zip")):
@@ -54,6 +56,11 @@ def _find_repo_once() -> Path:
 
 def main() -> int:
     repo = find_repo()
+    import hashlib
+    for probe in ("step23/pipeline.py", "step23/expectations.py"):
+        target = Path(repo) / probe
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()[:10] if target.exists() else "missing"
+        print(f"[fingerprint] {probe} {digest}")
     print(f"[kernel] repo: {repo}")
 
     if REPO.exists():
@@ -83,6 +90,10 @@ def main() -> int:
         if report.exists():
             print("\n===== report.md (head) =====")
             print(report.read_text(encoding="utf-8")[:6000])
+        archived = REPO / "step23" / "results"
+        if archived.exists():
+            shutil.rmtree(archived)
+        shutil.copytree(OUT, archived)
         print(f"\n[kernel] artifacts under {OUT}")
 
     if proc.returncode != 0:
