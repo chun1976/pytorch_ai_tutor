@@ -34,7 +34,6 @@
 ## 验收环境（2026-12）
 
 - 单卡 T4 16GB、本地 16 线程 CPU；
-- Kaggle 有 T4×2，但**容器内 c10d store 不可达**（两次 600s 超时，见 `RESEARCH_LOG`），
-  GPU 双卡 DDP 不作为可验收项；CPU 双进程 DDP 已通过 `make smoke`；
+- Kaggle T4×2 可用；GPU 双卡 DDP 已实测通过（2 epoch，Test Acc 95.1%）；CPU 双进程 DDP 也在 `make smoke` 中；
 - 因此所有 ">2 卡 / 7B+ 模型 / 10 万日活" 类指标一律标注为**参考目标**，
   不做验收、不写成结论。

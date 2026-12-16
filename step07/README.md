@@ -73,3 +73,12 @@ A: DDP 的 NCCL 后端需要 CUDA。CPU 模式下只能使用 `train.py` 的单�
 
 **Q: `train.py` 和 `train_ddp.py` 应该用哪个？**
 A: 推荐使用 `train.py`（统一入口），它自动检测是否处于 DDP 环境并分支处理。`train_ddp.py` 保留作历史参考。
+
+---
+
+## GPU 实测（Kaggle T4×2，2026-12-16）
+
+- 环境：`torchrun --nnodes=1 --nproc_per_node=2`，NCCL，`world_size=2`；
+- 结果：2 个 epoch，Train Acc 94.9%，**best Test Acc 95.10%**；
+- 修掉的三处代码问题：`MASTER_PORT` 硬编码 `localhost:12357`（覆盖 torchrun 导致 TCPStore 超时）、
+  `checkpoints/` 目录未创建、两个 rank 同时下载 MNIST 导致存档损坏（改为 rank0 下载 + barrier）。

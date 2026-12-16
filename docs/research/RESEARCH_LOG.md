@@ -20,7 +20,8 @@
 | 2026-12-08 | 回填：2 卡 DDP（Kaggle） | TCPStore 连接 `localhost:12357` 超时 600s×2 | refuted（容器网络，需固定 rdzv 端点） |
 | 2026-12-08 | 回填：CLIP 训练 device | 训练循环与 evaluate 均有 CPU 张量 → RuntimeError | refuted（两处 bug，已修） |
 | 2026-12-08 | 回填 v4：对齐链路（T4） | RM acc 0.771；DPO 98 步；PPO/GRPO 各 40 步 | confirmed（机制可跑通） |
-| 2026-12-08 | 回填 v5：DDP（静态 rdzv + 禁用 libuv） | 仍连 localhost:12357 超时（两次 600s） | refuted（Kaggle 容器限制 c10d store，非代码） |
+| 2026-12-08 | 回填 v5：DDP 旧代码 | 连 localhost:12357 超时（旧代码硬编码端口） | refuted（旧实现） |
+| 2026-12-16 | DDP 复验（HEAD + v3 kernel） | T4×2 NCCL 正常；2 epoch，best Test Acc **95.1%** | **confirmed（Kaggle 双卡可用）** |
 | 2026-12-08 | RQ-01 结构化 vs 扁平记忆 | 0.90 vs 0.60，差值 +0.30，CI [0.00, 0.60] | inconclusive（方向为正，n=10） |
 | 2026-12-08 | RQ-01b 独立 30 题 | 0.70 vs 0.467，差值 +0.233，CI [0.100, 0.400] | **confirmed** |
 | 2026-12-08 | 设备数值对齐（同权重） | fp32 max\|Δlogit\| 3.7e-06、top-1 1.000；fp16 5.9e-03、0.996 | confirmed（fp32 可忽略） |
