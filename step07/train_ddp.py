@@ -144,8 +144,13 @@ def main():
         transforms.Normalize((0.1307,), (0.3081,)),
     ])
 
-    train_set = torchvision.datasets.MNIST("./data", train=True, download=True, transform=train_transform)
-    test_set = torchvision.datasets.MNIST("./data", train=False, download=True, transform=train_transform)
+    # rank 0 downloads first; concurrent downloads corrupt the archive
+    if rank == 0:
+        torchvision.datasets.MNIST("./data", train=True, download=True, transform=train_transform)
+        torchvision.datasets.MNIST("./data", train=False, download=True, transform=train_transform)
+    dist.barrier()
+    train_set = torchvision.datasets.MNIST("./data", train=True, download=False, transform=train_transform)
+    test_set = torchvision.datasets.MNIST("./data", train=False, download=False, transform=train_transform)
 
     # DistributedSampler 确保不同 rank 拿到不同的数据子集
     train_sampler = DistributedSampler(train_set, num_replicas=world_size, rank=rank)
