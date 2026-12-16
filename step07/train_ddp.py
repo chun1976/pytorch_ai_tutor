@@ -231,6 +231,7 @@ def main():
 
             if test_acc > best_acc:
                 best_acc = test_acc
+                os.makedirs("checkpoints", exist_ok=True)
                 torch.save({
                     "epoch": epoch,
                     "model_state_dict": model.module.state_dict(),  # .module 解包 DDP
