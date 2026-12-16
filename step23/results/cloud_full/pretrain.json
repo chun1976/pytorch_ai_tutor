@@ -1,0 +1,20 @@
+{
+  "command": {
+    "command": "/usr/bin/python3 /kaggle/working/repo/step12/train_pretrain.py --preset tiny --max-steps 2000 --batch-size 16 --grad-accum 4 --seq-len 512 --device cuda --seed 42 --checkpoint-dir ../step23/checkpoints/pretrain --results-dir /kaggle/working/repo/step23/results/pretrain --val-every 1000 --sample-every 1000",
+    "seconds": 956.8,
+    "cpu_seconds": 953.5,
+    "log": "/kaggle/working/repo/step23/results/logs/stage_pretrain.log",
+    "stdout_tail": "008850  lr=7.44e-05  gnorm=0.030  tok/s= 69134.6\n  step  2000  loss=0.0156  z=0.008633  lr=7.41e-05  gnorm=0.029  tok/s= 69140.9\n    val_loss=4.3452  ppl=77.11\n    ★ best model saved (val=4.3452)\n    sample: The quick brown fox learsorymers all production AI \n[Epoch 40] step=2000/2000  loss=0.0156  lr=7.41e-05\n\nDone. 2000 steps. Results → /kaggle/working/repo/step23/results/pretrain/pretrain.json\n"
+  },
+  "checkpoint": "/kaggle/working/repo/step23/checkpoints/pretrain/latest.pt",
+  "exists": true,
+  "step": 2000,
+  "stage": "pretrain",
+  "seconds": 956.9,
+  "started_at": "2026-12-16T13:15:16Z",
+  "finished_at": "2026-12-16T13:31:13Z",
+  "device": "cuda",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "config_hash": "3834fa1ba935"
+}

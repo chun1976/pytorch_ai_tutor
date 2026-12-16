@@ -1,0 +1,86 @@
+{
+  "platform": "kaggle",
+  "hostname": "be1ed85aa487",
+  "python": "3.13.16",
+  "system": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "device": "Tesla T4",
+  "capability": "7.5",
+  "vram_gb": 14.6,
+  "bf16_supported": false,
+  "driver": "580.178.04",
+  "git_commit": "26f7b8f",
+  "git_dirty": false,
+  "config": "configs/cloud.yaml",
+  "config_sha256": "2f0f6067c6f7f876",
+  "config_summary": {
+    "seed": 42,
+    "device": "cuda",
+    "bf16": true,
+    "pretrain": {
+      "preset": "tiny",
+      "steps": 2000,
+      "batch_size": 16,
+      "grad_accum": 4,
+      "seq_len": 512
+    },
+    "sft": {
+      "steps": 400,
+      "batch_size": 8,
+      "max_seq_len": 512
+    },
+    "quant": {
+      "eval_samples": 100,
+      "seq_len": 512
+    },
+    "eval": {
+      "batches": 20,
+      "batch_size": 8,
+      "seq_len": 512
+    },
+    "serve": {
+      "requests": 10,
+      "max_new_tokens": 32
+    },
+    "extension": {
+      "seq_lens": [
+        512,
+        2048,
+        4096
+      ],
+      "methods": [
+        "raw",
+        "pi",
+        "ntk"
+      ]
+    }
+  },
+  "checkpoints": {
+    "pretrain/best.pt": {
+      "sha256": "c8248fc9ebe54199",
+      "mb": 36.07,
+      "params": 3520768
+    },
+    "pretrain/latest.pt": {
+      "sha256": "bf7ccfbc133ce344",
+      "mb": 36.08,
+      "params": 3520768
+    },
+    "sft/sft.pt": {
+      "sha256": "bb25a0b26e2e730e",
+      "mb": 12.36,
+      "params": 3520768
+    }
+  },
+  "started": "2026-12-16T13:14:57Z",
+  "finished": "2026-12-16T13:31:54Z",
+  "exit_code": 0,
+  "log": "results/logs/kaggle_cloud_Batch.log",
+  "gpu_samples": 1010,
+  "gpu_peak_mem_mb": 1245.0,
+  "gpu_peak_util": 100.0,
+  "gpu_avg_util": 42.4,
+  "environment_file": "environment.txt",
+  "packages": 935
+}

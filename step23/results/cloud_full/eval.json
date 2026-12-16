@@ -1,0 +1,15 @@
+{
+  "checkpoint": "/kaggle/working/repo/step23/checkpoints/sft/sft.pt",
+  "lm_ppl": 91.6636,
+  "metric": "plain LM PPL on step12 val (not completion-only)",
+  "seq_len": 512,
+  "batches": 20,
+  "stage": "eval",
+  "seconds": 0.9,
+  "started_at": "2026-12-16T13:31:47Z",
+  "finished_at": "2026-12-16T13:31:48Z",
+  "device": "cuda",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "config_hash": "3834fa1ba935"
+}

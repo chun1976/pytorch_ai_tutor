@@ -22,6 +22,7 @@
 | 2026-12-08 | 回填 v4：对齐链路（T4） | RM acc 0.771；DPO 98 步；PPO/GRPO 各 40 步 | confirmed（机制可跑通） |
 | 2026-12-08 | 回填 v5：DDP 旧代码 | 连 localhost:12357 超时（旧代码硬编码端口） | refuted（旧实现） |
 | 2026-12-16 | DDP 复验（HEAD + v3 kernel） | T4×2 NCCL 正常；2 epoch，best Test Acc **95.1%** | **confirmed（Kaggle 双卡可用）** |
+| 2026-12-16 | Step 23 cloud 全量（T4） | 1017 s；预训练 69,349 tok/s（2000 步/65.5M token）；int8 Δ+0.28 @3.94x；p95 253ms；NTK 4096 最优 132 | confirmed（指纹一致） |
 | 2026-12-08 | RQ-01 结构化 vs 扁平记忆 | 0.90 vs 0.60，差值 +0.30，CI [0.00, 0.60] | inconclusive（方向为正，n=10） |
 | 2026-12-08 | RQ-01b 独立 30 题 | 0.70 vs 0.467，差值 +0.233，CI [0.100, 0.400] | **confirmed** |
 | 2026-12-08 | 设备数值对齐（同权重） | fp32 max\|Δlogit\| 3.7e-06、top-1 1.000；fp16 5.9e-03、0.996 | confirmed（fp32 可忽略） |

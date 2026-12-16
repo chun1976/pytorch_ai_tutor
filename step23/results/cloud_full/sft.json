@@ -1,0 +1,21 @@
+{
+  "command": {
+    "command": "/usr/bin/python3 /kaggle/working/repo/step12/sft_from_base.py --pretrained /kaggle/working/repo/step23/checkpoints/pretrain/latest.pt --data /kaggle/working/repo/step11/data/alpaca_style.jsonl --tokenizer /kaggle/working/repo/step12/data/tokenizer.json --max-steps 400 --batch-size 8 --max-seq-len 512 --device cuda --seed 42 --checkpoint-dir ../step23/checkpoints/sft --out-dir /kaggle/working/repo/step23/results/sft",
+    "seconds": 24.2,
+    "cpu_seconds": 24.6,
+    "log": "/kaggle/working/repo/step23/results/logs/stage_sft.log",
+    "stdout_tail": "ng/repo/step23/results/sft/sft.json\n\n── Greedy generation (32 tokens) ──\n  Prompt: 将以下句子翻译成英语：你好世界\n  Output: 将以下句子翻译成英语：你好<unk>界随影督。\n年应是级平成本端和理使用人类和问题，显著成本路<eos><bos>时。\n\n  Prompt: 总结一下：人工智能正在改变世界。\n  Output: 总结一下：人工智能正在改变<unk>界。\n年在iratichthe cop it the the pra\n\n  Prompt: 写一段关于机器学习的话：\n  Output: 写一段关于机器学习的话：我定式发保定改捕发理降图力。<eos><bos>Rox   fer(naI. s\n\nDone. 400 steps in 20.6s. Val loss: 4.8273 → 0.8879\n"
+  },
+  "checkpoint": "/kaggle/working/repo/step23/checkpoints/sft/sft.pt",
+  "exists": true,
+  "step": 400,
+  "val_loss": 0.887914,
+  "stage": "sft",
+  "seconds": 24.3,
+  "started_at": "2026-12-16T13:31:13Z",
+  "finished_at": "2026-12-16T13:31:38Z",
+  "device": "cuda",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "config_hash": "3834fa1ba935"
+}

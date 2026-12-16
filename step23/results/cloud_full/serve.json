@@ -1,0 +1,15 @@
+{
+  "requests": 10,
+  "tokens": 320,
+  "latency_p50_ms": 140.12,
+  "latency_p95_ms": 253.06,
+  "vocab_size": 1112,
+  "stage": "serve",
+  "seconds": 2.6,
+  "started_at": "2026-12-16T13:31:48Z",
+  "finished_at": "2026-12-16T13:31:50Z",
+  "device": "cuda",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "config_hash": "3834fa1ba935"
+}
