@@ -19,9 +19,10 @@ OUT = WORK / "backfill_results"
 def find_repo(timeout_s: int = 300) -> Path:
     deadline = time.time() + timeout_s
     while True:
-        for pattern in ("/kaggle/input/*/step23", "/kaggle/input/*/*/step23"):
-            for hit in sorted(glob.glob(pattern)):
-                return Path(hit).parent
+        hits = glob.glob("/kaggle/input/**/step23", recursive=True)
+        if hits:
+            newest = max(hits, key=lambda hit: os.path.getmtime(hit))
+            return Path(newest).parent
         for archive in sorted(glob.glob("/kaggle/input/*/*.zip")):
             target = WORK / "dataset"
             target.mkdir(parents=True, exist_ok=True)
@@ -35,7 +36,11 @@ def find_repo(timeout_s: int = 300) -> Path:
 
 def main() -> int:
     repo = find_repo()
+    import hashlib
+    probe = Path(repo) / "step07" / "train_ddp.py"
+    digest = hashlib.sha256(probe.read_bytes()).hexdigest()[:10] if probe.exists() else "missing"
     print(f"[kernel] repo: {repo}")
+    print(f"[fingerprint] step07/train_ddp.py {digest}")
     if REPO.exists():
         shutil.rmtree(REPO)
     shutil.copytree(repo, REPO, symlinks=True)
