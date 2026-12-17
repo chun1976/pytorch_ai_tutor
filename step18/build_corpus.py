@@ -166,6 +166,10 @@ def main() -> None:
                              "(e.g. a directory of .md/.txt books or notes)")
     parser.add_argument("--chars", type=int, default=8_800_000, help="train character budget")
     parser.add_argument("--val-chars", type=int, default=400_000, help="validation budget")
+    parser.add_argument("--dev-chars", type=int, default=0,
+                        help="3-way split: dev character budget (0 = legacy 98/2 train/val)")
+    parser.add_argument("--test-chars", type=int, default=0,
+                        help="3-way split: test character budget (requires --dev-chars > 0)")
     parser.add_argument("--out-dir", default=str(HERE / "data" / "corpus"))
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--hf-config", default="wikitext-2-raw-v1",
@@ -194,6 +198,78 @@ def main() -> None:
 
     rng = random.Random(args.seed)
     rng.shuffle(unique)
+    out = Path(args.out_dir)
+
+    if args.dev_chars or args.test_chars:
+        if args.dev_chars <= 0 or args.test_chars <= 0:
+            raise SystemExit("--dev-chars and --test-chars must both be positive for 3-way split")
+        n = len(unique)
+        n_dev = int(n * 0.025)
+        n_test = int(n * 0.025)
+        n_train = n - n_dev - n_test
+        if n_train <= 0 or n_dev <= 0 or n_test <= 0:
+            raise SystemExit("not enough unique lines for 95/2.5/2.5 three-way split")
+        train_pool = unique[:n_train]
+        dev_pool = unique[n_train:n_train + n_dev]
+        test_pool = unique[n_train + n_dev:]
+
+        train_lines = take_until(train_pool, args.chars)
+        dev_lines = take_until(dev_pool, args.dev_chars)
+        test_lines = take_until(test_pool, args.test_chars)
+        train_chars = sum(len(l) + 1 for l in train_lines)
+        dev_chars = sum(len(l) + 1 for l in dev_lines)
+        test_chars = sum(len(l) + 1 for l in test_lines)
+
+        for label, got, target in (("train", train_chars, args.chars),
+                                   ("dev", dev_chars, args.dev_chars),
+                                   ("test", test_chars, args.test_chars)):
+            if got < target * 0.95:
+                raise SystemExit(
+                    f"not enough unique text for {label}: budget {target:,}, "
+                    f"available {got:,}. Lower --{label}-chars or add sources."
+                    if label != "train" else
+                    f"not enough unique text: train budget {target:,}, "
+                    f"available {got:,}. Lower --chars or add sources."
+                )
+
+        overlaps = {
+            "overlap_train_dev": len(set(train_lines) & set(dev_lines)),
+            "overlap_train_test": len(set(train_lines) & set(test_lines)),
+            "overlap_dev_test": len(set(dev_lines) & set(test_lines)),
+        }
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "train.txt").write_text("\n".join(train_lines), encoding="utf-8")
+        (out / "dev.txt").write_text("\n".join(dev_lines), encoding="utf-8")
+        (out / "test.txt").write_text("\n".join(test_lines), encoding="utf-8")
+
+        stats = {
+            "name": args.name or args.source,
+            "source": args.source,
+            "source_chars": sum(len(l) for l in unique),
+            "unique_lines": len(unique),
+            "split": "95/2.5/2.5",
+            "train_chars": train_chars,
+            "dev_chars": dev_chars,
+            "test_chars": test_chars,
+            "train_lines": len(train_lines),
+            "dev_lines": len(dev_lines),
+            "test_lines": len(test_lines),
+            "train_repeat_rounds": 1,
+            "dev_repeat_rounds": 1,
+            "test_repeat_rounds": 1,
+            "target_train_chars": args.chars,
+            "target_dev_chars": args.dev_chars,
+            "target_test_chars": args.test_chars,
+            "seed": args.seed,
+            **overlaps,
+            "overlap_lines": sum(overlaps.values()),
+        }
+        (out / "corpus_stats.json").write_text(
+            json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"[write] {out}")
+        print(json.dumps(stats, ensure_ascii=False, indent=2))
+        return
+
     split = max(1, int(len(unique) * 0.98))
     train_pool, val_pool = unique[:split], unique[split:]
 
@@ -211,7 +287,6 @@ def main() -> None:
         print(f"[warn] validation only {val_chars:,} chars (asked {args.val_chars:,}); "
               f"no repetition is allowed, so this is the real size", file=sys.stderr)
 
-    out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "train.txt").write_text("\n".join(train_lines), encoding="utf-8")
     (out / "val.txt").write_text("\n".join(val_lines), encoding="utf-8")

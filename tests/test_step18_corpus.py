@@ -163,3 +163,35 @@ def test_crossover_absent_when_curves_never_meet():
     dense_fit = fit_power_law(tokens, dense)
     moe_fit = fit_power_law(tokens, moe)
     assert find_crossover(dense_fit, moe_fit, min(tokens) / 10, max(tokens) * 10) is None
+
+
+def test_build_corpus_three_way_split_is_disjoint(tmp_path):
+    """--dev-chars/--test-chars produce a disjoint non-repeated 3-way split."""
+    import subprocess
+    src = tmp_path / "src"
+    src.mkdir()
+    lines = [
+        f"Ordinary prose sentence number {i:04d} contains enough letters for filters."
+        for i in range(400)
+    ]
+    (src / "source.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    proc = subprocess.run(
+        [sys.executable, "build_corpus.py", "--source", "local", "--root", str(src),
+         "--chars", "3000", "--dev-chars", "300", "--test-chars", "300",
+         "--out-dir", str(out)],
+        cwd=str(_PROJECT_ROOT / "step18"), capture_output=True, text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    stats = __import__("json").loads((out / "corpus_stats.json").read_text(encoding="utf-8"))
+    assert stats["split"] == "95/2.5/2.5"
+    assert stats["overlap_lines"] == 0
+    assert stats["train_chars"] <= 3000 and stats["dev_chars"] <= 300 and stats["test_chars"] <= 300
+    assert stats["train_chars"] >= 3000 * 0.95
+    assert stats["dev_chars"] >= 300 * 0.95 and stats["test_chars"] >= 300 * 0.95
+    train = set((out / "train.txt").read_text(encoding="utf-8").splitlines())
+    dev = set((out / "dev.txt").read_text(encoding="utf-8").splitlines())
+    test = set((out / "test.txt").read_text(encoding="utf-8").splitlines())
+    assert train and dev and test
+    assert train.isdisjoint(dev) and train.isdisjoint(test) and dev.isdisjoint(test)
+    assert not (out / "val.txt").exists()
