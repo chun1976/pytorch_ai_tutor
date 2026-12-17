@@ -132,3 +132,13 @@ python qlora_nf4.py --steps 200 --device cuda
 - 规划：[docs/plans/大模型课程规划.md](../plans/大模型课程规划.md)
 - 实施计划：[docs/plans/完善实施计划.md](../plans/完善实施计划.md)
 - 各 Step 文档中的 CPU 数字仅作为**正确性基线**；正式训练以云端 GPU 为准。
+
+---
+
+## Kaggle 实测备注（2026-12）
+
+- **单卡 T4**：Step 23 `cloud_smoke` 105 s；`cloud` 全量（2000 步/seq512）1017 s（预训练 956.9 s，69,349 tok/s）；
+- **双卡 T4×2**：Step 07 DDP 已验证（NCCL，2 epoch，Test Acc 95.1%）；踩过的坑：
+  `MASTER_PORT` 不能硬编码、保存前要建 `checkpoints/`、MNIST 要 rank0 先下再 barrier；
+- **T4 无 bf16**：pipeline 自动关闭并警告；
+- **队列**：排队不消耗 GPU 配额；结果用 `step23/kaggle` + `collect_results.py` 回传。
