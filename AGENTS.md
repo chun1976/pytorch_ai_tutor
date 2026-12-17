@@ -19,8 +19,10 @@ torch-ai-tutor/
 ├── .gitignore
 ├── .env/                      # Python virtual environment (do not commit)
 ├── step01/                    # Step 1: Simplest MLP + MNIST
-│   ├── step1_mnist.py         # Minimal runnable script (71 lines)
-│   ├── step1_mnist-explain.py # Same code with detailed Chinese comments
+│   ├── mlp_tutorial.py        # Main runnable script (argparse, 15 epochs)
+│   ├── mlp_tutorial.py-explain.py  # Same logic with Chinese comments
+│   ├── mlp.py                 # Standalone toy 2D demo (SGD + curve)
+│   ├── step-01-mlp.md         # Tutorial
 │   └── data/                  # MNIST dataset (downloaded)
 ├── step02/                    # Step 2: Modular Training Framework
 │   ├── train.py               # Entry with argparse
@@ -33,7 +35,7 @@ torch-ai-tutor/
 │   ├── train_transformer.py   # Training script
 │   ├── utils.py               # Training utilities
 │   ├── model-explain.py       # Explained version
-│   └── step-03-构建vision transformer模型训练 .md
+│   └── step-03-vision-transformer.md
 ├── step04/                    # Step 4: Image Preprocessing
 │   ├── model.py
 │   ├── train_transformer.py
@@ -55,15 +57,20 @@ torch-ai-tutor/
 │   ├── step06.py
 │   └── step6.md
 ├── step07/                    # Step 7: Distributed Training (DDP)
-│   ├── main.py
-│   ├── model.py
-│   └── train.py
+│   ├── config.py              # Config dataclass
+│   ├── model.py               # VisionTransformer
+│   ├── datamanager.py         # DistributedSampler + DDP setup
+│   ├── trainer_ddp.py         # DDPTrainer (rank-0 guards, checkpoints)
+│   ├── train.py               # Unified entry (DDP / single-card)
+│   ├── train_ddp.py           # Early standalone DDP script
+│   └── step-07-DDP.md         # Tutorial
 ├── step08/                    # Step 8: Large-Scale Training Engineering
 │   ├── main.py
 │   ├── model.py
 │   ├── moe.py                 # Mixture of Experts
 │   ├── train_transformer.py
-│   └── utils.py
+│   ├── utils.py
+│   └── step-08-大规模训练工程化.md
 ├── step09/                    # Step 9: Data Engineering
 │   ├── test/
 │   │   ├── download_oscar.py
@@ -381,14 +388,14 @@ For each step, verify:
 
 | Step | Code | Docs | Dataset | Notes |
 |------|------|------|---------|-------|
-| 01 | 2 .py files | step-01-mlp.md | MNIST (downloaded) | Code is minimal but complete. Doc is off-topic (TensorBoard general, not MLP-specific). |
-| 02 | 4 .py files (2 explain) | step-02-模块化模型训练.md | MNIST (downloaded) | Good modular design. Trainer class with checkpoint + TensorBoard. |
-| 03 | 5 .py files | step-03...md | MNIST (downloaded) | ViT implementation present. Checkpoint best.pt exists (~156MB). |
+| 01 | 4 .py files (2 explain) | step-01-mlp.md | MNIST (downloaded) | MLP + MNIST; tutorial aligned with `mlp_tutorial.py`. |
+| 02 | 4 .py files (2 explain) | step-02-模块化模型训练.md | MNIST (downloaded) | `Trainer` with auto-resume `latest.pt` + TensorBoard (`logs/`); tutorial rewritten to match code. |
+| 03 | 5 .py files | step-03-vision-transformer.md | MNIST (downloaded) | ViT implementation present. Checkpoint best.pt exists (~156MB). |
 | 04 | 6 .py files | step-04.md, README.md | MNIST (downloaded) | Augmentation analysis, better transforms. |
 | 05 | 7 .py files | step-05.md (26KB!) | MNIST (downloaded) | Most detailed step. Normalization, RoPE, FlashAttention topics. |
 | 06 | 8 .py files | step6.md, step-06-精简教学版...md | MNIST (downloaded) | Deep dive into autograd, gradients, optimizer internals. |
-| 07 | 3 .py files | (missing dedicated doc) | MNIST (downloaded) | DDP training. best.pt exists (~951MB — larger model). |
-| 08 | 5 .py files | (missing dedicated doc) | MNIST (downloaded) | MoE, AMP, FSDP. best_model.pth exists (~724MB). |
+| 07 | 7 .py files + README | step-07-DDP.md | MNIST (downloaded) | Unified `train.py` + `DDPTrainer`; T4×2 NCCL verified (Test Acc 95.1%); evidence `step23/results/ddp_t4x2/`. |
+| 08 | 5 .py files | step-08-大规模训练工程化.md | MNIST (downloaded) | MoE, AMP, FSDP. best_model.pth exists (~724MB). |
 | 09 | 3 .py files | step-09-数据工程.md | HF cache | Data engineering. Tokenizer / dedup / mixture / preprocess. |
 | 10 | 5 .py files | step-10-scaling-laws.md | MNIST (downloaded) | MNIST proxy (9 configs) + language-model scaling + power-law fit. CPU-only works. |
 | 11 | 6 .py files | step-11-sft-lora.md | Instruction JSONL (389 samples, generated) | Decoder-only LM + LoRA SFT. Run `prepare_data.py` first. ~4.3M params, 0.57% trainable. |

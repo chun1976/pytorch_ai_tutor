@@ -150,6 +150,38 @@ torchrun --standalone --nproc_per_node=1 train.py
 | 通信开销 | 每步梯度同步 | 按需通信 |
 | 适用场景 | 中小模型 | 超大模型（LLM） |
 
+## 实现细节与实测（2026-12）
+
+本步骤有两套入口，注意不要混用：
+
+- `train.py`（推荐）：自动检测 `RANK`/`LOCAL_RANK`，DDP 模式走 `DistributedDataParallel`，
+  单卡模式同一份代码直接运行；checkpoint 由 `DDPTrainer.save_checkpoint` 写到
+  `checkpoints/latest_ddp.pth`、`checkpoints/best_ddp.pth`（仅 rank 0 写）。
+- `train_ddp.py`（早期独立脚本）：自带模型定义与训练循环，仍需 `torchrun` 启动。
+
+踩过并已修复的三个问题（Kaggle T4×2 实测）：
+
+1. **不要覆盖 `torchrun` 设置的环境变量**：`datamanager.setup_ddp()` 只在
+   `MASTER_ADDR`/`MASTER_PORT` 不存在时才用 `Config` 默认值；
+   早期把端口硬编码成 `localhost:12357` 会导致 TCPStore 超时；
+2. **保存前创建目录**：`trainer_ddp.py` 中 `ckpt_dir.mkdir(exist_ok=True)`，否则
+   首次运行保存 checkpoint 报 `FileNotFoundError`；
+3. **数据下载只让 rank 0 做**：`train_ddp.py` 在下载 MNIST 后执行 `dist.barrier()`，
+   避免多个 rank 同时写同一份缓存导致文件损坏。
+
+实测（Kaggle T4×2，NCCL，2 epoch，batch 64）：
+
+```
+Epoch  1 | Train Loss: 0.3780 Acc: 87.9% | Test Loss: 0.1610 Acc: 95.1%
+Epoch  2 | Train Loss: 0.1702 Acc: 94.9% | Test Loss: 0.2047 Acc: 93.8%
+最佳测试准确率: 95.10%
+```
+
+证据归档在 `step23/results/ddp_t4x2/`（`ddp.log`、`suite_state.json`）；
+CPU 上只能跑单卡模式（无 NCCL），DDP 仅用于部署到双卡环境。
+
+---
+
 ## 下一步
 
 - **Step 08**：进阶训练技术（AMP 混合精度、FSDP、DeepSpeed）

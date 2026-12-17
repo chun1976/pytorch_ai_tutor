@@ -13,7 +13,7 @@ source .env/bin/activate
 cd step07 && ../.env/bin/python train.py --epochs 5
 
 # ── DDP 单机双卡（推荐，需要 2 块以上 GPU）──
-../.env/bin/python train_ddp.py --epochs 10 --batch-size 256
+torchrun --standalone --nproc_per_node=2 train_ddp.py --epochs 10 --batch-size 256
 # 或用 train.py（统一入口，自动检测 DDP 环境）：
 torchrun --standalone --nproc_per_node=2 train.py --epochs 10
 

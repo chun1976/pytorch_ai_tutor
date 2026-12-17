@@ -22,7 +22,7 @@ CUDA_VISIBLE_DEVICES="" python train.py
 CUDA_VISIBLE_DEVICES="" python train.py --epochs 10 --lr 1e-3 --batch-size 128
 ```
 
-预期输出：每轮打印 loss / accuracy，最终打印最佳准确率（>97%）。训练日志写入 `runs/`。
+预期输出：每轮打印 loss / accuracy，最终打印最佳准确率（>97%）。训练日志写入 `logs/<时间戳>/`。
 
 ---
 
@@ -47,7 +47,7 @@ CUDA_VISIBLE_DEVICES="" python train.py --epochs 10 --lr 1e-3 --batch-size 128
 |------|------|
 | 最新检查点 | `checkpoints/latest.pt`（每轮覆盖） |
 | 最佳检查点 | `checkpoints/best.pt`（准确率提升时更新） |
-| TensorBoard 日志 | `runs/`（命令：`tensorboard --logdir=runs`） |
+| TensorBoard 日志 | `logs/<时间戳>/`（命令：`tensorboard --logdir=logs`） |
 | 数据集缓存 | `data/MNIST/` |
 
 ---
@@ -62,14 +62,14 @@ CUDA_VISIBLE_DEVICES="" python train.py --epochs 10 --lr 1e-3 --batch-size 128
 
 ## 详细教程
 
-参见本目录下的 `step-02-模块化模型训练.md`。
+见 [step-02-模块化模型训练.md](step-02-模块化模型训练.md)（分层边界、Trainer 内部、续训与 checkpoint 格式）。
 
 ---
 
 ## 常见问题
 
 **Q：TensorBoard 日志找不到？**  
-日志写入当前工作目录下的 `runs/`，启动命令：`tensorboard --logdir=runs`。
+日志写入当前工作目录下的 `logs/<时间戳>/`，启动命令：`tensorboard --logdir=logs`。
 
 **Q：checkpoint 加载时报错？**  
 确保使用与训练时相同的模型结构；`latest.pt` 始终与当前代码兼容。
@@ -78,4 +78,4 @@ CUDA_VISIBLE_DEVICES="" python train.py --epochs 10 --lr 1e-3 --batch-size 128
 减小 `--batch-size`，或用 `CUDA_VISIBLE_DEVICES=""` 强制 CPU 训练（较慢但可用）。
 
 **Q：重复运行会覆盖历史日志？**  
-每次运行生成新的 `runs/YYYY-MM-DD_.../` 子目录，历史日志不会丢失。
+每次运行生成新的 `logs/YYYYMMDD-HHMMSS/` 子目录，历史日志不会丢失。

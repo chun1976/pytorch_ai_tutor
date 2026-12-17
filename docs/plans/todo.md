@@ -71,8 +71,8 @@
 
 - [ ] 每个 step 的 Python 文件通过 `py_compile` 验证
 - [ ] Step 01-04 确保能跑通 1 epoch
-- [ ] Step 07 DDP 确保 `torchrun` 可执行
-- [ ] 所有 `.md` 教程检查链接与引用
+- [x] Step 07 DDP 确保 `torchrun` 可执行（T4×2 已验证，2026-12-16）
+- [x] 所有 `.md` 教程检查链接与引用（2026-12-17；Step 01 补齐、Step 02/07 对齐代码）
 - [ ] 统一命名规范（kebab-case）
 - [x] `pytest` 全量通过（147 项，CPU）
 

@@ -31,7 +31,7 @@ CUDA_VISIBLE_DEVICES="" python mlp_tutorial.py --epochs 15 --lr 1e-3 --batch-siz
 | 文件 | 用途 |
 |------|------|
 | `mlp_tutorial.py` | 主教程脚本：完整训练流程（含 argparse） |
-| `mlp.py` | MLP 模型定义（被 tutorial 导入） |
+| `mlp.py` | 独立小实验（2 维合成数据 + SGD + 曲线可视化），不被 tutorial 导入 |
 | `mlp_tutorial.py-explain.py` | 带详细中文注释的教学版，辅助理解 |
 | `requirements.txt` | 依赖清单（torch / torchvision / matplotlib / numpy） |
 | `data/` | MNIST 数据集（首次运行自动下载） |
@@ -59,7 +59,7 @@ CUDA_VISIBLE_DEVICES="" python mlp_tutorial.py --epochs 15 --lr 1e-3 --batch-siz
 
 ## 详细教程
 
-本步骤暂无配套 `.md` 教程文档（`step-01-mlp.md` 尚未创建）。代码内注释已覆盖核心概念。
+见 [step-01-mlp.md](step-01-mlp.md)（目标、代码走读、运行输出、常见坑）。
 
 ---
 
