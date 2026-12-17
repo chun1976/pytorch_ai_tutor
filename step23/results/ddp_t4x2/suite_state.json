@@ -1,0 +1,21 @@
+{
+  "done": [
+    "ddp"
+  ],
+  "results": {
+    "ddp": {
+      "name": "ddp",
+      "stage": "scale",
+      "commands": [
+        {
+          "command": "/usr/bin/python3 -m torch.distributed.run --nnodes=1 --nproc_per_node=2 --master_addr=127.0.0.1 --master_port=29501 train_ddp.py --epochs 2 --batch-size 64",
+          "exit": 0
+        }
+      ],
+      "exit": 0,
+      "seconds": 61.8,
+      "missing": [],
+      "ok": true
+    }
+  }
+}

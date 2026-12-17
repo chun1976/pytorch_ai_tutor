@@ -139,6 +139,6 @@ python qlora_nf4.py --steps 200 --device cuda
 
 - **单卡 T4**：Step 23 `cloud_smoke` 105 s；`cloud` 全量（2000 步/seq512）1017 s（预训练 956.9 s，69,349 tok/s）；
 - **双卡 T4×2**：Step 07 DDP 已验证（NCCL，2 epoch，Test Acc 95.1%）；踩过的坑：
-  `MASTER_PORT` 不能硬编码、保存前要建 `checkpoints/`、MNIST 要 rank0 先下再 barrier；
+  证据在 `step23/results/ddp_t4x2/`（`ddp.log`、`suite_state.json`）。踩过的坑：`MASTER_PORT` 不能硬编码、保存前要建 `checkpoints/`、MNIST 要 rank0 先下再 barrier；
 - **T4 无 bf16**：pipeline 自动关闭并警告；
 - **队列**：排队不消耗 GPU 配额；结果用 `step23/kaggle` + `collect_results.py` 回传。
