@@ -103,3 +103,11 @@ python compare.py --out results/distill_compare.json
 - [ ] 教程覆盖 KD 公式、温度、对比、局限
 - [ ] `tests/test_step24_distill.py` 通过
 - [ ] 根 `README.md` / `AGENTS.md` 登记
+
+---
+
+## 实测状态（2026-12-17）
+
+蒸馏实现在 `step29/distill.py`，E2 复测（T4，1000 步，修正 KL/shape）仍为
+**负结果**：蒸馏 PPL 31.2 vs 基线 28.5，且教师验证 PPL 52.9 高于学生基线（操纵检查失败）。
+详见 `docs/research/E2-retest.md` 与 `step29/README.md`。

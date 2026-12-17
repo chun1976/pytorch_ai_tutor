@@ -19,10 +19,23 @@ import torch
 import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "step12"))
 
-from model import GPT, GPTConfig  # noqa: E402
-from tokenizer import BPETokenizer  # noqa: E402
+# Load step12 modules by explicit path: a bare ``import model`` can resolve to
+# another step's model.py when the whole test suite has already imported it.
+import importlib.util  # noqa: E402
+
+
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_step12_model = _load_module("step12_model", ROOT / "step12" / "model.py")
+GPT, GPTConfig = _step12_model.GPT, _step12_model.GPTConfig
+_step12_tokenizer = _load_module("step12_tokenizer", ROOT / "step12" / "tokenizer.py")
+BPETokenizer = _step12_tokenizer.BPETokenizer
 
 
 def load_ids(tokenizer, path: Path) -> torch.Tensor:

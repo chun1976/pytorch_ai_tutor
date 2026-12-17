@@ -51,18 +51,41 @@ python capstone2_pipeline.py --config configs/cloud.yaml               # GPU（K
 - 技能门禁只验证 5 个样本，门槛低；
 - `--skip-train` 下训练阶段为空，报告中会标注 `skipped`。
 
-## E2 蒸馏（并入 train 阶段，CPU 实测）
+## E2 蒸馏（并入 train 阶段）
+
+### 原始结果（CPU 实测，2026-12-14）
 
 | 项 | 值 |
 |---|---|
-| 教师 / 学生参数 | 3.4M / **0.51M** |
+| 教师 / 学生参数 | 3.1M / **0.51M** |
 | 蒸馏（α=0.5, T=2）PPL | 154.5 |
 | 基线（同学生、同步数、纯 CE）PPL | **101.2** |
-| CE 差（蒸馏−基线） | **−0.42**，95% CI [−0.45, −0.40] |
-| 判定 | **refuted**：在这个规模/预算下蒸馏显著更差 |
+| CE 差（旧实现） | 蒸馏显著更差（CI 不含 0） |
+| 判定 | **refuted** |
 
-失败原因不作猜测：教师与学生的容量差、200 步预算、char-level 语料都可能是因素，
-需要进一步实验分离；当前只记录"该配置下蒸馏无效"。
+> 复盘发现该实现有两处 bug：KL 用 `batchmean` 在 `(B,T,V)` 上放大了 T 倍；
+> 且 `GPT.forward` 内部已 shift，训练/评估又传了已 shift 的 labels 造成双重 shift。
+> 原始结果保留在 `results/distill.json`，仅在复测与文档中作为历史记录。
+
+### E2 复测（预注册 `docs/research/E2-retest.md`，Kaggle T4，2026-12-17）
+
+修正：KL 逐 token 平均、labels 只 shift 一次、文档加 `<bos>/<eos>`、教师取验证最优。
+
+| 项 | 值 |
+|---|---|
+| 教师 / 学生参数 | 9.87M（`small`）/ 0.51M |
+| 学生预算 | 1000 步（batch 8，seq 128），T4 26.4 s |
+| 验证块 | 96 块 × 128 token |
+| 教师 PPL | 52.925（训练日志最佳 val PPL 38.85） |
+| 蒸馏 PPL | 31.246 |
+| 纯 CE 基线 PPL | **28.455** |
+| CE 差（蒸馏−基线） | **+0.0936**，95% CI [+0.0751, +0.1122] |
+| 判定 | **refuted**（蒸馏仍显著更差；教师验证集上不更强，操纵检查失败） |
+
+教师在 20 万字符重复语料上过拟合（train loss 0.041，val 在 step 300 最优后回升），
+同一验证块上 PPL 52.9 高于学生基线 28.5，因此本次测试**不能**回答"真正更强教师是否有用"。
+首轮因双重 shift bug 作废的结果见 `results/e2_retest_invalid_shift.json`；
+证据：`results/e2_retest.json`、`results/e2_retest_teacher.json`。
 
 ## GPU 实测（Kaggle T4，2026-12-14）
 

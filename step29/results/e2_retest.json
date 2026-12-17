@@ -1,0 +1,28 @@
+{
+  "teacher_params": 9869184,
+  "student_params": 511616,
+  "steps": 1000,
+  "seconds": 26.4,
+  "device": "cuda",
+  "batch_size": 8,
+  "seq_len": 128,
+  "lr": 0.0003,
+  "alpha": 0.5,
+  "temperature": 2.0,
+  "seed": 42,
+  "val_chunks": 96,
+  "ppl": {
+    "teacher": 52.925,
+    "distilled": 31.246,
+    "baseline": 28.455
+  },
+  "ce_delta_distill_minus_base": {
+    "mean": 0.0936,
+    "ci95": [
+      0.0751,
+      0.1122
+    ]
+  },
+  "accept": false,
+  "generated_at": "2026-12-17T03:15:02Z"
+}
