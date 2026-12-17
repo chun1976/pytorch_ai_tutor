@@ -27,9 +27,11 @@ from tokenizer import BPETokenizer  # noqa: E402
 
 def load_ids(tokenizer, path: Path) -> torch.Tensor:
     ids = []
+    bos = tokenizer._vocab.get("<bos>", 1)
+    eos = tokenizer._vocab.get("<eos>", 2)
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
-            ids.extend(tokenizer.encode(line))
+            ids.extend([bos] + tokenizer.encode(line) + [eos])
     return torch.tensor(ids, dtype=torch.long)
 
 
@@ -64,14 +66,16 @@ def train_arm(student, teacher, data, steps, batch, seq, lr, alpha, T, seed, dev
     optimizer = torch.optim.AdamW(student.parameters(), lr=lr)
     student.train()
     for chunk in batches(data, steps, batch, seq, rng):
-        inputs, labels = chunk[:, :-1].to(device), chunk[:, 1:].to(device)
-        out = student(inputs, labels=labels)
+        # GPT.forward shifts internally (logits[:, :-1] vs labels[:, 1:]);
+        # pass the full (seq+1) chunk as both inputs and labels.
+        inputs = chunk.to(device)
+        out = student(inputs, labels=inputs)
         ce = out["loss"]
         if alpha < 1.0:
             with torch.no_grad():
                 t_logits = teacher(inputs)["logits"]
             s_logits = out["logits"]
-            kl = kd_loss(s_logits, t_logits, T)
+            kl = kd_loss(s_logits[:, :-1], t_logits[:, :-1], T)
             loss = alpha * ce + (1 - alpha) * kl
         else:
             loss = ce
@@ -92,7 +96,8 @@ def chunk_ce(model, data, seq=128, chunks=24, device=None):
             chunk = data[start:start + seq + 1].to(device)
             if len(chunk) < seq + 1:
                 break
-            result = model(chunk.unsqueeze(0)[:, :-1], labels=chunk.unsqueeze(0)[:, 1:])
+            ids = chunk.unsqueeze(0)
+            result = model(ids, labels=ids)
             out.append(float(result["loss"]))
     return out
 

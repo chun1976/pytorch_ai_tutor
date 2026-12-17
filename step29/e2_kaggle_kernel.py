@@ -71,9 +71,12 @@ def main() -> int:
          "--results-dir", str(teacher_results),
          "--val-every", "300", "--sample-every", "600"], step12)
 
+    teacher_ckpt = teacher_dir / "best.pt"
+    if not teacher_ckpt.exists():
+        teacher_ckpt = teacher_dir / "latest.pt"
     result_path = step29 / "results" / "e2_retest.json"
     run([sys.executable, "distill.py",
-         "--teacher", str(teacher_dir / "latest.pt"),
+         "--teacher", str(teacher_ckpt),
          "--tokenizer", str(step12 / "data" / "tokenizer.json"),
          "--train", str(step12 / "data" / "train.txt"),
          "--val", str(step12 / "data" / "val.txt"),

@@ -25,7 +25,7 @@ H1：修正 KL 为**逐 token 平均**（`sum over V` 后对 `B*T` 求均值，�
 - **数据**：Kaggle 内核内用 `step12/prepare_corpus.py --source local --chars 200000`
   生成 train/val，`tokenizer.py --mode char --vocab-size 1024`（与 Step 29 Kaggle 回退一致）。
 - **教师**：`step12/train_pretrain.py --preset small`（d384 / 6 层 / GQA，约 10M），
-  T4 上 1200 步、batch 16、seq 256、grad_accum 1、lr 3e-4、seed 42。
+  T4 上 1200 步、batch 16、seq 256、grad_accum 1、lr 3e-4、seed 42；取验证 loss 最优的 checkpoint。
 - **学生**：沿用 E2 的 0.51M 配置（d128 / 2 层 / GQA / ffn 352），同 seed 初始化；两臂使用
   完全相同的批次顺序。
 - **两臂**（学生 1000 步，batch 8，seq 128，lr 3e-4，T4）：
@@ -48,6 +48,26 @@ H1：修正 KL 为**逐 token 平均**（`sum over V` 后对 `B*T` 求均值，�
 ## 停止条件
 
 单次运行；不追加 seed；CI 跨 0 不改判据。
+
+## 实现缺陷修订记录（跑前发现，2026-12-17）
+
+第一次实现运行（结果存 `step29/results/e2_retest_invalid_shift.json`，**作废**）暴露了
+另一个独立于 KL 缩放的 bug：`GPT.forward` 内部已经做了一次 shift
+（`logits[:, :-1]` 对 `labels[:, 1:]`），而 `distill.py` 传入的 `labels` 又提前切了一次
+（`chunk[:, 1:]`），造成双重 shift：
+
+- 学生训练时目标变成"向后错一位"的 token，CE 与 KL 目标冲突；
+- 教师评测时用下一 token 能力去对"错一位"的标签，教师 PPL 被算成 4159（训练日志的验证
+  PPL 仅 39–62），操纵检查不成立。
+
+修订（在正式重跑前写死）：
+
+1. `inputs` 与 `labels` 都传完整 `seq+1` chunk，由 `GPT.forward` 内部统一 shift；
+2. KL 只比较 `logits[:, :-1]`（与 CE 目标同一批位置），并保持逐 token 平均；
+3. 验证集 `load_ids` 与 `train_pretrain.PackedDataset` 一致，每条文档加 `<bos>` / `<eos>`；
+4. 教师取验证最优 checkpoint。
+
+修订后按上面的同一判据正式运行一次，结果填入下方。
 
 ## 已知局限（事先声明）
 

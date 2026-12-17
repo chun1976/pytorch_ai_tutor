@@ -15,7 +15,7 @@ import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 
 from arms import Agent  # noqa: E402
-from distill import kd_loss  # noqa: E402
+from distill import kd_loss, load_ids  # noqa: E402
 from eval_suite import evaluate  # noqa: E402
 from memory_store import MemoryStore  # noqa: E402
 from capstone2_report import write_report  # noqa: E402
@@ -81,3 +81,15 @@ def test_kd_loss_is_token_mean_not_batchmean():
     batchmean = F.kl_div(F.log_softmax(student / 2.0, dim=-1), log_t.exp(),
                          reduction="batchmean") * 4.0
     assert torch.allclose(got, batchmean / 5.0)
+
+
+def test_load_ids_wraps_documents_with_bos_eos(tmp_path):
+    class DummyTokenizer:
+        _vocab = {"<bos>": 1, "<eos>": 2}
+        def encode(self, text):
+            return [5, 6] if text == "doc" else [7]
+
+    path = tmp_path / "val.txt"
+    path.write_text("doc\n\nother\n", encoding="utf-8")
+    ids = load_ids(DummyTokenizer(), path)
+    assert ids.tolist() == [1, 5, 6, 2, 1, 7, 2]
