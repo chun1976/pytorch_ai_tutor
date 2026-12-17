@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """E2: distillation vs from-scratch, same student size and budget.
 
-teacher = step12 tiny (3.4M); student = 0.9M (d128/2 layers).
-Arms: alpha=0.5, T=2 (distilled) and alpha=1.0 (CE only, control).
+Two arms: alpha=0.5, T=2 (distilled, token-mean KL) and alpha=1.0 (CE only).
+The teacher checkpoint is passed via --teacher (original E2 used step12 tiny).
+E2 retest protocol: docs/research/E2-retest.md.
 """
 from __future__ import annotations
 
@@ -39,27 +40,38 @@ def build_student(vocab: int, seed: int) -> GPT:
     return GPT(cfg)
 
 
+def kd_loss(student_logits, teacher_logits, temperature: float):
+    """Token-mean KL(student/T || teacher/T) * T^2.
+
+    Note: ``F.kl_div(..., reduction="batchmean")`` divides only by the batch
+    dimension, so on (B, T, V) it is T times too large; we reduce over vocab
+    then average over all B*T tokens instead.
+    """
+    log_teacher = F.log_softmax(teacher_logits / temperature, dim=-1)
+    log_student = F.log_softmax(student_logits / temperature, dim=-1)
+    per_token = (log_teacher.exp() * (log_teacher - log_student)).sum(dim=-1)
+    return per_token.mean() * (temperature * temperature)
+
+
 def batches(data: torch.Tensor, steps: int, batch: int, seq: int, rng: random.Random):
     for _ in range(steps):
         starts = [rng.randrange(0, max(1, len(data) - seq - 1)) for _ in range(batch)]
         yield torch.stack([data[s:s + seq + 1] for s in starts])
 
 
-def train_arm(student, teacher, data, steps, batch, seq, lr, alpha, T, seed):
+def train_arm(student, teacher, data, steps, batch, seq, lr, alpha, T, seed, device):
     rng = random.Random(seed)
     optimizer = torch.optim.AdamW(student.parameters(), lr=lr)
     student.train()
     for chunk in batches(data, steps, batch, seq, rng):
-        inputs, labels = chunk[:, :-1], chunk[:, 1:]
+        inputs, labels = chunk[:, :-1].to(device), chunk[:, 1:].to(device)
         out = student(inputs, labels=labels)
         ce = out["loss"]
         if alpha < 1.0:
             with torch.no_grad():
                 t_logits = teacher(inputs)["logits"]
             s_logits = out["logits"]
-            kl = F.kl_div(F.log_softmax(s_logits / T, dim=-1),
-                          F.softmax(t_logits / T, dim=-1),
-                          reduction="batchmean") * (T * T)
+            kl = kd_loss(s_logits, t_logits, T)
             loss = alpha * ce + (1 - alpha) * kl
         else:
             loss = ce
@@ -70,13 +82,14 @@ def train_arm(student, teacher, data, steps, batch, seq, lr, alpha, T, seed):
     return student
 
 
-def chunk_ce(model, data, seq=128, chunks=24):
+def chunk_ce(model, data, seq=128, chunks=24, device=None):
     model.eval()
+    device = device or next(model.parameters()).device
     out = []
     with torch.no_grad():
         for i in range(chunks):
             start = i * seq
-            chunk = data[start:start + seq + 1]
+            chunk = data[start:start + seq + 1].to(device)
             if len(chunk) < seq + 1:
                 break
             result = model(chunk.unsqueeze(0)[:, :-1], labels=chunk.unsqueeze(0)[:, 1:])
@@ -104,42 +117,56 @@ def main() -> None:
     parser.add_argument("--seq-len", type=int, default=128)
     parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--alpha", type=float, default=0.5)
+    parser.add_argument("--temperature", type=float, default=2.0)
+    parser.add_argument("--val-chunks", type=int, default=24)
+    parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--out", default=str(Path(__file__).resolve().parent / "results" / "distill.json"))
     args = parser.parse_args()
+
+    device = torch.device("cuda" if args.device == "cuda" or
+                          (args.device == "auto" and torch.cuda.is_available()) else "cpu")
 
     tokenizer = BPETokenizer.load(args.tokenizer)
     vocab = len(tokenizer)
     payload = torch.load(args.teacher, map_location="cpu", weights_only=False)
     teacher = GPT(GPTConfig(**payload["config"]))
     teacher.load_state_dict(payload["model"])
-    teacher.eval()
+    teacher.to(device).eval()
 
     train_ids = load_ids(tokenizer, Path(args.train))
     val_ids = load_ids(tokenizer, Path(args.val))
 
     started = time.perf_counter()
-    student_distill = build_student(vocab, args.seed)
+    student_distill = build_student(vocab, args.seed).to(device)
     train_arm(student_distill, teacher, train_ids, args.steps, args.batch_size,
-              args.seq_len, args.lr, alpha=0.5, T=2.0, seed=args.seed)
+              args.seq_len, args.lr, alpha=args.alpha, T=args.temperature,
+              seed=args.seed, device=device)
 
-    student_base = build_student(vocab, args.seed)
+    student_base = build_student(vocab, args.seed).to(device)
     train_arm(student_base, teacher, train_ids, args.steps, args.batch_size,
-              args.seq_len, args.lr, alpha=1.0, T=2.0, seed=args.seed)
+              args.seq_len, args.lr, alpha=1.0, T=args.temperature,
+              seed=args.seed, device=device)
     seconds = round(time.perf_counter() - started, 1)
 
-    ce_distill = chunk_ce(student_distill, val_ids)
-    ce_base = chunk_ce(student_base, val_ids)
-    delta, low, high = bootstrap(ce_distill, ce_base)      # positive = baseline worse = distill better
+    ce_distill = chunk_ce(student_distill, val_ids, chunks=args.val_chunks, device=device)
+    ce_base = chunk_ce(student_base, val_ids, chunks=args.val_chunks, device=device)
+    ce_teacher = chunk_ce(teacher, val_ids, chunks=args.val_chunks, device=device)
+    # bootstrap(a, b) returns mean(b - a); pass baseline first to get distill - base
+    delta, low, high = bootstrap(ce_base, ce_distill)      # negative = distilled better
     ppl = lambda ce: round(math.exp(sum(ce) / len(ce)), 3)
 
     result = {
         "teacher_params": sum(p.numel() for p in teacher.parameters()),
         "student_params": sum(p.numel() for p in student_distill.parameters()),
-        "steps": args.steps, "seconds": seconds,
+        "steps": args.steps, "seconds": seconds, "device": str(device),
+        "batch_size": args.batch_size, "seq_len": args.seq_len, "lr": args.lr,
+        "alpha": args.alpha, "temperature": args.temperature, "seed": args.seed,
         "val_chunks": len(ce_distill),
-        "ppl": {"distilled": ppl(ce_distill), "baseline": ppl(ce_base)},
+        "ppl": {"teacher": ppl(ce_teacher), "distilled": ppl(ce_distill),
+                "baseline": ppl(ce_base)},
         "ce_delta_distill_minus_base": {"mean": delta, "ci95": [low, high]},
-        "accept": delta > 0 and low > 0,
+        "accept": delta < 0 and high < 0,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     out = Path(args.out); out.parent.mkdir(parents=True, exist_ok=True)

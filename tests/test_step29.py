@@ -11,7 +11,11 @@ for folder in ("step29", "step25", "step26", "step27"):
     if path not in sys.path:
         sys.path.insert(0, path)
 
+import torch  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
+
 from arms import Agent  # noqa: E402
+from distill import kd_loss  # noqa: E402
 from eval_suite import evaluate  # noqa: E402
 from memory_store import MemoryStore  # noqa: E402
 from capstone2_report import write_report  # noqa: E402
@@ -63,3 +67,17 @@ def test_four_criteria_pass(tmp_path):
     assert result["passed"], result["criteria"]
     assert (tmp_path / "report.md").exists()
     assert (tmp_path / "metrics.json").exists()
+
+
+def test_kd_loss_is_token_mean_not_batchmean():
+    """KL must average over B*T tokens, not only the batch dimension."""
+    torch.manual_seed(0)
+    student = torch.randn(2, 5, 7)
+    teacher = torch.randn(2, 5, 7)
+    got = kd_loss(student, teacher, temperature=2.0)
+    log_t = F.log_softmax(teacher / 2.0, dim=-1)
+    per_token = (log_t.exp() * (log_t - F.log_softmax(student / 2.0, dim=-1))).sum(-1)
+    assert torch.allclose(got, per_token.mean() * 4.0)
+    batchmean = F.kl_div(F.log_softmax(student / 2.0, dim=-1), log_t.exp(),
+                         reduction="batchmean") * 4.0
+    assert torch.allclose(got, batchmean / 5.0)

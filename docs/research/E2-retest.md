@@ -1,0 +1,56 @@
+# E2 复测预注册：修正 KL 缩放 + 更强教师 + 更大预算
+
+> 在跑实验**之前**写死协议与判据；跑完只填结果，不改判据。
+
+## 为什么要复测
+
+原 E2（2026-12-14，`step29/results/distill.json`）结果：蒸馏学生 PPL **154.5** vs
+纯 CE 基线 **101.2**，判定 refuted。复盘实现发现两个混杂因素：
+
+1. **KL 缩放错误**：`F.kl_div(..., reduction="batchmean")` 对 `(B, T, V)` 只按 `B` 求平均，
+   等价于把逐 token KL 放大了 `T=128` 倍，KL 项压过 CE；
+   旧结果的键 `ce_delta_distill_minus_base` 实际保存的是 `base - distill`（符号也与键名相反），
+   但两种写法都表明蒸馏 CE 比基线高 0.42，判定仍是负结果；新代码按键名语义计算；
+2. **教师太弱/预算太小**：教师是 step12 `tiny`（3.1M，仅 200 步），学生只训 200 步，
+   教师相对学生的容量与训练优势都不充分。
+
+## 假设
+
+H1：修正 KL 为**逐 token 平均**（`sum over V` 后对 `B*T` 求均值，再乘 `T²`），
+换用训练更充分的 `small` 教师（约 10M），学生预算扩到 1000 步后，
+**蒸馏学生的验证 CE 低于同初始化纯 CE 基线**（`ce_distill - ce_base < 0`，95% CI 上界 < 0）。
+
+## 方法
+
+- **数据**：Kaggle 内核内用 `step12/prepare_corpus.py --source local --chars 200000`
+  生成 train/val，`tokenizer.py --mode char --vocab-size 1024`（与 Step 29 Kaggle 回退一致）。
+- **教师**：`step12/train_pretrain.py --preset small`（d384 / 6 层 / GQA，约 10M），
+  T4 上 1200 步、batch 16、seq 256、grad_accum 1、lr 3e-4、seed 42。
+- **学生**：沿用 E2 的 0.51M 配置（d128 / 2 层 / GQA / ffn 352），同 seed 初始化；两臂使用
+  完全相同的批次顺序。
+- **两臂**（学生 1000 步，batch 8，seq 128，lr 3e-4，T4）：
+  1. `distilled`：loss = `0.5 * CE + 0.5 * KL(student/T || teacher/T) * T²`，T=2；
+  2. `baseline`：loss = `CE`（同参数量、同初始化、同批次、同步数）。
+- **指标**：验证集每 128 token 一个连续块，共 **96 块**；逐块 CE 配对，
+  bootstrap 2000 次；同时报告教师在同一批块上的 PPL（确认教师确实更强）。
+- **判定正确答案**：`ce_delta = CE(distilled) - CE(baseline)`；负值表示蒸馏更好。
+
+## 判据
+
+| 结果 | 判定 |
+|---|---|
+| `ce_delta` 95% CI 上界 < 0 | confirmed（蒸馏优于基线） |
+| `ce_delta` 95% CI 下界 > 0 | refuted（蒸馏显著更差） |
+| CI 跨 0 | inconclusive |
+
+操纵检查：若教师 PPL 不低于学生基线 PPL，则"更强教师"前提不成立，结果只作描述。
+
+## 停止条件
+
+单次运行；不追加 seed；CI 跨 0 不改判据。
+
+## 已知局限（事先声明）
+
+- 语料仅 ~20 万字符且由 ~2.5 万字符去重语料重复得到，规模远小于真实预训练；
+- 教师/学生仍很小（~10M / 0.51M），结论只说明"该规模与预算下修正实现后蒸馏是否有效"；
+- 只测 T=2、alpha=0.5 一个配置，不做温度/权重扫参。
