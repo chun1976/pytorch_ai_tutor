@@ -8,7 +8,7 @@
 |---|---|
 | `tool_schema.py` | 4 个工具的参数契约（JSON Schema）、校验与规范化 |
 | `tool_runtime.py` | 调用运行时：错误分类、一次重试、幂等缓存、超时判定 |
-| `eval_tools.py` | 20 个脚本任务，输出 `results/tools.json` |
+| `eval_tools.py` | 50 个脚本任务，输出 `results/tools.json` |
 | `kb/` | 工具工作区（`read_file` 只能读这里） |
 
 ## 运行
@@ -19,15 +19,19 @@ python eval_tools.py                                   # 有 schema 校验
 python eval_tools.py --no-validate --out results/tools_no_schema.json
 ```
 
-## 实测（本机 CPU，20 任务）
+## 实测（本机 CPU，50 任务；E3 扩样）
 
-| 配置 | 完成率 | 95% CI | schema 违规 | p95 |
-|---|---|---|---|---|
-| 有 schema 校验 | **1.00** | 0.84–1.00 | 0 | 0.9 ms |
-| 无校验（对照） | 0.95 | 0.76–0.99 | 1（internal） | 0.1 ms |
+| 配置 | 完成率 | 95% CI | schema 合规 | internal 错误 | p95 |
+|---|---|---|---|---|---|
+| 有 schema 校验 | **1.00** | 0.929–1.00 | 1.00 | 0 | 1.2 ms |
+| 无校验（对照） | 0.72 | 0.583–0.825 | 0.82 | 9 | 0.1 ms |
 
-对照组的差异来自 `top_k="3"` 这类**类型错误**：没有 schema 时，它绕过校验直达实现并抛
-`TypeError`，被归为 `internal`；有 schema 时在入口就返回 `invalid_arguments` 并给出字段路径。
+前 20 题保持不变，新增 30 题补齐 4 个工具的合法边界与拒绝路径（长度上下限、`top_k`
+越界/非整数、缺字段、多余字段、路径穿越/非法字符、非字符串参数、除零、代码注入等）。
+扩样后两组 95% CI 不再重叠：无校验时 `top_k="3"`、`expression=123`、`path=123`、
+`city=123` 等类型错误绕过入口校验直达实现，抛 `TypeError`/`AttributeError` 被归为
+`internal`；有校验时全部在入口返回 `invalid_arguments` 并给出字段路径。
+`calc` 的除零/溢出也归到 `invalid_arguments`（不再是 `internal`）。
 
 ## 错误分类（封闭集合）
 

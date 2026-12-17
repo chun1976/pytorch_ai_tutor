@@ -10,7 +10,8 @@
 | 2026-12 | Step 22：本地 π 策略 | 无法完成多步工具任务 | refuted |
 | 2026-12 | Step 23：同 seed 跨设备 PPL | CPU 48.8 vs T4 56.0，同配置同 seed | 结论：逐位可复现不成立，流程可复现成立 |
 | 2026-12 | Step 26：离线 hash embedder 的语义能力 | `dark mode` vs `night theme` 相似度 < 0.3 | refuted（词法替代品不具语义） |
-| 2026-12 | Step 25：无 schema 校验对照 | 完成率 1.00 → 0.95，1 个 internal 错误 | confirmed（校验有价值，效应小） |
+| 2026-12 | Step 25：无 schema 校验对照（20 题） | 完成率 1.00 → 0.95，1 个 internal 错误 | confirmed（校验有价值，效应小） |
+| 2026-12-17 | Step 25：E3 扩样（50 题） | 完成率 1.00 (CI 0.929–1.00) vs 0.72 (CI 0.583–0.825)；schema 合规 1.00 vs 0.82；internal 0 vs 9 | **confirmed**（CI 不重叠） |
 
 | 2026-12 | RQ-02 向量 vs 词法（离线 embedder） | hit@3 0.6875 → 0.812，差值 +0.125，CI [0.000, 0.312] | inconclusive |
 | 2026-12-08 | 回填：small 预训练（T4，1200 步 seq512） | 26,018 tok/s，795 s；loss 7.31 → 0.03（小语料过拟合） | confirmed（吞吐）/ 质量不可用 |

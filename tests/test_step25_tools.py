@@ -11,6 +11,7 @@ _STEP25 = Path(__file__).parent.parent / "step25"
 if str(_STEP25) not in sys.path:
     sys.path.insert(0, str(_STEP25))
 
+import eval_tools  # noqa: E402
 import tool_runtime as tools  # noqa: E402
 from tool_schema import ToolArgumentError, schema_for_prompt, validate  # noqa: E402
 
@@ -74,3 +75,19 @@ def test_idempotency_returns_cached_result():
     second = tools.call("calc", {"expression": "2+2"}, idempotency_key="k-1")
     assert first["ok"] and second["ok"]
     assert second["meta"]["cached"] is True
+
+
+def test_calc_arithmetic_errors_are_invalid_arguments():
+    response = tools.call("calc", {"expression": "1/0"})
+    assert response["ok"] is False
+    assert response["error"]["code"] == "invalid_arguments"
+
+
+def test_eval_task_set_has_50_unique_tasks():
+    tasks = eval_tools.TASKS
+    assert len(tasks) == 50
+    assert len({task["id"] for task in tasks}) == 50
+    calls = {(task["tool"], tuple(sorted(task["args"].items()))) for task in tasks}
+    assert len(calls) == 50                      # no duplicate calls
+    ids = {task["id"] for task in tasks}
+    assert set(eval_tools.EXPECT_ERROR) <= ids

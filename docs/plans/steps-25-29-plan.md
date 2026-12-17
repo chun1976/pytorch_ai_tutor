@@ -36,7 +36,7 @@
   - `schema.py`：JSON Schema 校验 + 参数类型修复（缺省值、枚举、单位归一）
   - `server.py`：FastAPI 暴露 4 个工具（检索、计算、文件、天气 mock），带超时与幂等键
   - `client.py`：工具发现（类 MCP 的 `tools/list`）+ 调用 + 错误分类（参数错/超时/空结果）
-  - `eval_tools.py`：20 个任务，脚本策略与 LLM 策略各跑一遍
+  - `eval_tools.py`：50 个任务（E3 扩样），脚本策略与 LLM 策略各跑一遍
 - 指标：工具选择 P/R、参数 schema 合规率、冗余调用比、任务完成率、p95 延迟
 - 失败边界：工具不可用时应**显式降级**（返回可解释错误），不得静默重试 3 次以上
 - 三家对照：MCP（Anthropic 主导）vs OpenAI function calling；Google 的 typed tools

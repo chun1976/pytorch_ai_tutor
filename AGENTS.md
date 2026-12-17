@@ -209,7 +209,7 @@ torch-ai-tutor/
 ├── step25/                    # Step 25: tool contracts
 │   ├── tool_schema.py         # JSON Schema contracts + validation
 │   ├── tool_runtime.py        # closed error taxonomy, one retry, idempotency
-│   ├── eval_tools.py          # 20 tasks + control run
+│   ├── eval_tools.py          # 50 tasks (E3) + control run
 │   └── README.md
 ├── step26/                    # Step 26: long-term memory
 │   ├── memory_store.py        # scopes, dedup, conflict, TTL, log + index
@@ -404,7 +404,7 @@ For each step, verify:
 | 22 | 11 .py files | step-22-agent.md, README.md | SiliconFlow chat + local SQLite | ReAct loop + 5 tools; 3-tier memory with char budget / usage_hint / support counting / decay; knowledge promotion with supersede margin and conflict rejection; CoT self-consistency; Agent-as-Tool; version gate; companion consent gate. Scripted 4/4, Qwen3-8B 2/2. 20 tests. |
 | 23 | 7 .py files + configs | step-23-capstone.md, README.md | step12 corpus + step11 SFT data | Pipeline: prepare→pretrain→sft→quant→eval→serve→extension(report). CPU tiny ~35s: val 5.30→4.80, int8 PPL Δ−0.02 @3.94x, serve p50 22ms, RoPE PPL 128/256/512. Resume skips completed stages; found step15↔step12 checkpoint incompatibility. run_and_record.sh records per-stage logs, CPU/wall time, nvidia-smi samples and a manifest (incl. checkpoint sha256); report has 运行证据 + 实测 vs 预期 (hard gate = 5x CPU baseline) + 同档位历史. Headless Kaggle driver (step23/kaggle): zip dataset + proxychains for blob PUT. T4 cloud_smoke: 53,726 tok/s, 105s, int8 Δ−0.08 @3.94x, p95 181ms, evidence in results/t4_smoke. 29 tests. |
 | 24 | 1 file | README only | none | Distillation index; merged into Step 29 plan. |
-| 25 | 4 .py files | README.md | local KB | Tool contracts: JSON Schema, closed error taxonomy (5 codes), one retry, idempotency; 20 tasks: completion 1.00 vs 0.95 without schema (CI 0.84–1.00). 9 tests. |
+| 25 | 4 .py files | README.md | local KB | Tool contracts: JSON Schema, closed error taxonomy (5 codes), one retry, idempotency; 50 tasks (E3): completion 1.00 (CI 0.929–1.00) vs 0.72 (CI 0.583–0.825) without schema; internal 0 vs 9. 11 tests. |
 | 26 | 4 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02: hit@3 0.6875 → 0.812, diff +0.125, CI [0.000, 0.312] = inconclusive. 15 tests. |
 | 27 | 1 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. 7 tests. |
 | 28 | 6 .py files | README.md | local KB | Two-level routing: small executor handles 75% of tasks, `unavailable` escalates once; hard errors never retry; cooperative cancel; A2A-subset peer. 40 tasks: completion 1.00 = 1.00, cost 3.00 → 1.75 (CI excludes 0), escalation 0.25. 8 tests. |

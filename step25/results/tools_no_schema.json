@@ -1,21 +1,21 @@
 {
-  "tasks": 20,
+  "tasks": 50,
   "policy": "scripted",
   "validate_schema": false,
-  "completion_rate": 0.95,
+  "completion_rate": 0.72,
   "completion_ci95": [
-    0.764,
-    0.991
+    0.583,
+    0.825
   ],
-  "schema_compliance": 0.95,
+  "schema_compliance": 0.82,
   "redundant_call_ratio": 0.0,
   "p95_latency_ms": 0.1,
   "errors": {
-    "invalid_arguments": 2,
+    "invalid_arguments": 6,
     "timeout": 0,
-    "not_found": 2,
+    "not_found": 4,
     "unavailable": 0,
-    "internal": 1
+    "internal": 9
   },
   "rows": [
     {
@@ -64,7 +64,7 @@
       "ok": true,
       "error": null,
       "completed": true,
-      "elapsed_ms": 0.1
+      "elapsed_ms": 0.0
     },
     {
       "id": "t07",
@@ -177,7 +177,247 @@
       "error": "not_found",
       "completed": true,
       "elapsed_ms": 0.1
+    },
+    {
+      "id": "t21",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t22",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t23",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t24",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t25",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t26",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t27",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t28",
+      "tool": "kb_search",
+      "ok": true,
+      "error": null,
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t29",
+      "tool": "kb_search",
+      "ok": false,
+      "error": "internal",
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t30",
+      "tool": "kb_search",
+      "ok": false,
+      "error": "internal",
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t31",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t32",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t33",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t34",
+      "tool": "calc",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t35",
+      "tool": "calc",
+      "ok": false,
+      "error": "invalid_arguments",
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t36",
+      "tool": "calc",
+      "ok": false,
+      "error": "invalid_arguments",
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t37",
+      "tool": "calc",
+      "ok": false,
+      "error": "invalid_arguments",
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t38",
+      "tool": "calc",
+      "ok": false,
+      "error": "internal",
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t39",
+      "tool": "calc",
+      "ok": false,
+      "error": "internal",
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t40",
+      "tool": "calc",
+      "ok": false,
+      "error": "internal",
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t41",
+      "tool": "read_file",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.1
+    },
+    {
+      "id": "t42",
+      "tool": "read_file",
+      "ok": false,
+      "error": "not_found",
+      "completed": true,
+      "elapsed_ms": 0.1
+    },
+    {
+      "id": "t43",
+      "tool": "read_file",
+      "ok": false,
+      "error": "invalid_arguments",
+      "completed": true,
+      "elapsed_ms": 0.1
+    },
+    {
+      "id": "t44",
+      "tool": "read_file",
+      "ok": false,
+      "error": "not_found",
+      "completed": false,
+      "elapsed_ms": 0.1
+    },
+    {
+      "id": "t45",
+      "tool": "read_file",
+      "ok": false,
+      "error": "internal",
+      "completed": false,
+      "elapsed_ms": 0.2
+    },
+    {
+      "id": "t46",
+      "tool": "read_file",
+      "ok": false,
+      "error": "internal",
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t47",
+      "tool": "weather",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t48",
+      "tool": "weather",
+      "ok": true,
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t49",
+      "tool": "weather",
+      "ok": true,
+      "error": null,
+      "completed": false,
+      "elapsed_ms": 0.0
+    },
+    {
+      "id": "t50",
+      "tool": "weather",
+      "ok": false,
+      "error": "internal",
+      "completed": false,
+      "elapsed_ms": 0.1
     }
   ],
-  "generated_at": "2026-12-07T07:56:02Z"
+  "generated_at": "2026-12-17T02:32:52Z"
 }

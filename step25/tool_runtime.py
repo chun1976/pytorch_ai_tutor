@@ -67,7 +67,10 @@ def _calc(expression: str) -> dict:
             raise ToolError("invalid_arguments", f"expression: unsupported node {type(node).__name__}")
         if isinstance(node, ast.Constant) and not isinstance(node.value, (int, float)):
             raise ToolError("invalid_arguments", "expression: only numbers are allowed")
-    value = eval(compile(tree, "<calc>", "eval"), {"__builtins__": {}}, {})  # noqa: S307
+    try:
+        value = eval(compile(tree, "<calc>", "eval"), {"__builtins__": {}}, {})  # noqa: S307
+    except (ZeroDivisionError, OverflowError) as exc:
+        raise ToolError("invalid_arguments", f"expression: {type(exc).__name__}") from exc
     return {"value": value}
 
 

@@ -54,7 +54,7 @@ torch-ai-tutor/
 ├── step22/                 Agent（ReAct / 三层记忆 / 记忆→知识 / 组合 / 版本门禁）
 ├── step23/                 Capstone（预训练→SFT→量化→评估→服务→扩展 + 报告）
 ├── step24/                 知识蒸馏（可选，仅索引）
-├── step25/                 工具协议（JSON Schema / 错误分类 / 幂等 / 20 任务评测）
+├── step25/                 工具协议（JSON Schema / 错误分类 / 幂等 / 50 任务评测）
 ├── step26/                 长期记忆（四层 + 索引与日志 + 冲突/遗忘 + RQ-02）
 ├── step27/                 知识对象（思维链 → 版本化可调用单元，类 DLL 语义）
 ├── step28/                 多 Agent 路由（A2A 子集 / 预算 / 协作取消）

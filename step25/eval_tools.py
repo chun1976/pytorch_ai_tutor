@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step 25 evaluation: 20 scripted tasks, one metrics JSON.
+"""Step 25 evaluation: 50 scripted tasks, one metrics JSON.
 
 Two policies:
   scripted   keyword routing (deterministic baseline)
@@ -61,12 +61,80 @@ TASKS: list[dict] = [
      "args": {"expression": "__import__('os')"}, "check": lambda r: False},
     {"id": "t20", "prompt": "read binary", "tool": "read_file",
      "args": {"path": "nope.bin"}, "check": lambda r: False},
+    # --- 扩样 21–50：覆盖 4 个工具的合法边界与拒绝路径（保留前 20 题不变） ---
+    {"id": "t21", "prompt": "search agent sessions top1", "tool": "kb_search",
+     "args": {"query": "agent sessions", "top_k": 1},
+     "check": lambda r: len(r["hits"]) == 1 and r["total"] >= 1},
+    {"id": "t22", "prompt": "search google adk state top20", "tool": "kb_search",
+     "args": {"query": "google adk state", "top_k": 20},
+     "check": lambda r: bool(r["hits"]) and len(r["hits"]) <= 20},
+    {"id": "t23", "prompt": "search agent card capabilities", "tool": "kb_search",
+     "args": {"query": "agent card capabilities"}, "check": lambda r: bool(r["hits"])},
+    {"id": "t24", "prompt": "search selective forgetting competency", "tool": "kb_search",
+     "args": {"query": "selective forgetting competency"}, "check": lambda r: bool(r["hits"])},
+    {"id": "t25", "prompt": "search no match", "tool": "kb_search",
+     "args": {"query": "zzzz"}, "check": lambda r: r["total"] == 0 and not r["hits"]},
+    {"id": "t26", "prompt": "search query too short", "tool": "kb_search",
+     "args": {"query": "a"}, "check": lambda r: False},
+    {"id": "t27", "prompt": "search top_k below min", "tool": "kb_search",
+     "args": {"query": "memory", "top_k": 0}, "check": lambda r: False},
+    {"id": "t28", "prompt": "search top_k above max", "tool": "kb_search",
+     "args": {"query": "memory", "top_k": 21}, "check": lambda r: False},
+    {"id": "t29", "prompt": "search top_k not integer", "tool": "kb_search",
+     "args": {"query": "memory", "top_k": 2.5}, "check": lambda r: False},
+    {"id": "t30", "prompt": "search missing query", "tool": "kb_search",
+     "args": {"top_k": 3}, "check": lambda r: False},
+    {"id": "t31", "prompt": "calc 7 mod 3", "tool": "calc",
+     "args": {"expression": "7 % 3"}, "check": lambda r: r["value"] == 1},
+    {"id": "t32", "prompt": "calc 7 floor 2", "tool": "calc",
+     "args": {"expression": "7 // 2"}, "check": lambda r: r["value"] == 3},
+    {"id": "t33", "prompt": "calc negative", "tool": "calc",
+     "args": {"expression": "-5 + 2"}, "check": lambda r: r["value"] == -3},
+    {"id": "t34", "prompt": "calc fraction", "tool": "calc",
+     "args": {"expression": "2 * (3 + 4) / 7"}, "check": lambda r: r["value"] == 2.0},
+    {"id": "t35", "prompt": "calc divide by zero", "tool": "calc",
+     "args": {"expression": "1/0"}, "check": lambda r: False},
+    {"id": "t36", "prompt": "calc function call", "tool": "calc",
+     "args": {"expression": "abs(-1)"}, "check": lambda r: False},
+    {"id": "t37", "prompt": "calc empty", "tool": "calc",
+     "args": {"expression": ""}, "check": lambda r: False},
+    {"id": "t38", "prompt": "calc non-string", "tool": "calc",
+     "args": {"expression": 123}, "check": lambda r: False},
+    {"id": "t39", "prompt": "calc missing expression", "tool": "calc",
+     "args": {}, "check": lambda r: False},
+    {"id": "t40", "prompt": "calc extra field", "tool": "calc",
+     "args": {"expression": "1+1", "shell": "ls"}, "check": lambda r: False},
+    {"id": "t41", "prompt": "read ./memory.txt", "tool": "read_file",
+     "args": {"path": "./memory.txt"}, "check": lambda r: "memory" in r["content"]},
+    {"id": "t42", "prompt": "read nested missing", "tool": "read_file",
+     "args": {"path": "nope/missing.txt"}, "check": lambda r: False},
+    {"id": "t43", "prompt": "read absolute path", "tool": "read_file",
+     "args": {"path": "/etc/passwd"}, "check": lambda r: False},
+    {"id": "t44", "prompt": "read bad path characters", "tool": "read_file",
+     "args": {"path": "bad name.txt"}, "check": lambda r: False},
+    {"id": "t45", "prompt": "read non-string path", "tool": "read_file",
+     "args": {"path": 123}, "check": lambda r: False},
+    {"id": "t46", "prompt": "read missing path", "tool": "read_file",
+     "args": {}, "check": lambda r: False},
+    {"id": "t47", "prompt": "weather shenzhen", "tool": "weather",
+     "args": {"city": "Shenzhen"}, "check": lambda r: "temp_c" in r},
+    {"id": "t48", "prompt": "weather london", "tool": "weather",
+     "args": {"city": "London"}, "check": lambda r: "temp_c" in r},
+    {"id": "t49", "prompt": "weather empty city", "tool": "weather",
+     "args": {"city": ""}, "check": lambda r: False},
+    {"id": "t50", "prompt": "weather non-string city", "tool": "weather",
+     "args": {"city": 123}, "check": lambda r: False},
 ]
 
 
 # tasks whose correct behaviour is a refusal
-EXPECT_ERROR = {"t13": "not_found", "t14": "invalid_arguments",
-                "t18": "invalid_arguments", "t19": "invalid_arguments", "t20": "not_found"}
+EXPECT_ERROR = {
+    "t13": "not_found", "t14": "invalid_arguments",
+    "t18": "invalid_arguments", "t19": "invalid_arguments", "t20": "not_found",
+    **{f"t{i}": "invalid_arguments" for i in
+       (26, 27, 28, 29, 30, 35, 36, 37, 38, 39, 40, 43, 44, 45, 46, 49, 50)},
+    "t42": "not_found",
+}
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
