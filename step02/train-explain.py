@@ -18,35 +18,22 @@ class MLP(nn.Module):
             自动处理前向传播（无需手动写 x = layer(x) 多次）；
             适合线性流水线结构（如 MLP）。
         '''
+        '''nn.Flatten() 的作用
+        MNIST 图像是 28×28 的灰度图，输入张量形状通常是 [B, 1, 28, 28]（B = batch size）。
+        Flatten() 将其展平为 [B, 784]，因为全连接层（Linear）只能接受一维特征向量。
+        等价于 x.view(x.size(0), -1)，但更清晰、安全。
+        '''
+        '''全连接层（Linear）的设计逻辑
+        第一层：Linear(784, 512)，输入 784 维像素，输出 512 维 → 特征提取；
+        第二层：Linear(512, 256) 进一步抽象特征，减少参数量、保持非线性；
+        输出层：Linear(256, 10)，10 个输出对应 0~9 共 10 个类别。
+        注意：输出层没有加 Softmax——CrossEntropyLoss 内部已包含 LogSoftmax + NLL，
+        提前加 softmax 会导致数值不稳定或训练失效。
+        '''
         self.net = nn.Sequential(
-            '''
-            nn.Flatten() 的作用
-            MNIST 图像是 28×28 的灰度图，输入张量形状通常是 [B, 1, 28, 28]（B = batch size）。
-                Flatten() 将其展平为 [B, 784]，因为全连接层（Linear）只能接受一维特征向量。
-                等价于 x.view(x.size(0), -1)，但更清晰、安全。
-            '''
             nn.Flatten(),
-            '''
-                全连接层（Linear）的设计逻辑
-                第一层：Linear(784, 512)
-                输入：784 维（28×28 像素）
-                输出：512 维 → 降维 + 特征提取
-                这是“宽进”策略：先扩展表示能力，再逐步压缩。
-            '''
             nn.Linear(28*28, 512), nn.ReLU(),
-            '''
-            第二层：Linear(512, 256)
-            进一步抽象特征，减少参数量，防止过拟合。
-            保持非线性表达能力。
-            '''
             nn.Linear(512, 256), nn.ReLU(),
-            '''
-            输出层：Linear(256, 10)
-            10 个输出对应 MNIST 的 10 个类别（数字 0~9）。
-            注意：这里没有加 Softmax！
-            ✅ 为什么不用 Softmax？
-            因为 PyTorch 的 CrossEntropyLoss 内部会自动对 logits 做 softmax + 负对数似然。如果提前加 softmax，反而会导致数值不稳定或训练失效。
-            '''
             nn.Linear(256, 10)
         )
 
@@ -59,7 +46,7 @@ class MLP(nn.Module):
         因此，forward 定义了 输入 → 输出 的计算过程。
         ✅ 没有 forward，模型就无法工作！
     self.net 是一个 nn.Sequential 容器，内部已经按顺序定义好了所有层。
-f   orward 的作用就是：把输入 x 依次传给 self.net 中的每一层。
+forward 的作用就是：把输入 x 依次传给 self.net 中的每一层。
     '''
     def forward(self, x): return self.net(x)
 

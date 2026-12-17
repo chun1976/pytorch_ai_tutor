@@ -330,7 +330,7 @@ ONLY=step25 make smoke            # 只跑一章
 TIMEOUT=1800 make smoke           # 单条超时
 ```
 
-- 最近一次全量：2026-12-14，24/24 通过（约 24 分钟）；
+- 最近一次全量：2026-12-17，24/24 通过（约 22 分钟）；
 - 失败日志在 `smoke_logs/`；
 - 同时有 `scripts/check_readme.py` 校验 README 的章节数/图数/链接。
 

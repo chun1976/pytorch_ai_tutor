@@ -87,6 +87,9 @@ python capstone2_pipeline.py --config configs/cloud.yaml               # GPU（K
 首轮因双重 shift bug 作废的结果见 `results/e2_retest_invalid_shift.json`；
 证据：`results/e2_retest.json`、`results/e2_retest_teacher.json`。
 
+> 下一步状态：**待确认（暂缓）**。若继续，需先换不重复数据/早停或真正更强的教师，
+> 确认同一验证块上教师 PPL 明显低于学生基线后再做预注册复测。
+
 ## GPU 实测（Kaggle T4，2026-12-14）
 
 | 项 | 值 |
