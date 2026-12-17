@@ -33,9 +33,9 @@ def _load_module(name: str, path: Path):
     return module
 
 
-_step12_model = _load_module("step12_model", ROOT / "step12" / "model.py")
+_step12_model = _load_module("step29_step12_model", ROOT / "step12" / "model.py")
 GPT, GPTConfig = _step12_model.GPT, _step12_model.GPTConfig
-_step12_tokenizer = _load_module("step12_tokenizer", ROOT / "step12" / "tokenizer.py")
+_step12_tokenizer = _load_module("step29_step12_tokenizer", ROOT / "step12" / "tokenizer.py")
 BPETokenizer = _step12_tokenizer.BPETokenizer
 
 
