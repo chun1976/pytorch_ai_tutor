@@ -48,7 +48,15 @@ def _step12_clean():
 def load_hf_lines(limit: int | None = None, config: str = "wikitext-2-raw-v1") -> list[str]:
     from datasets import load_dataset
 
-    dataset = load_dataset("wikitext", config, split="train")
+    last_error: Exception | None = None
+    for repo_id in ("Salesforce/wikitext", "wikitext"):
+        try:
+            dataset = load_dataset(repo_id, config, split="train")
+            break
+        except Exception as exc:  # datasets>=4 rejects legacy namespace-less id
+            last_error = exc
+    else:
+        raise last_error
     lines: list[str] = []
     for row in dataset["text"]:
         lines.extend(str(row).split("\n"))
