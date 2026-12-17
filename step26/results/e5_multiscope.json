@@ -1,0 +1,393 @@
+{
+  "experiment": "E5",
+  "questions": 30,
+  "corpus_targets": 30,
+  "corpus_decoys": 60,
+  "accuracy": {
+    "structured_scoped": 0.867,
+    "structured_unscoped": 0.467,
+    "flat": 0.067
+  },
+  "by_scope": {
+    "user": {
+      "structured_scoped": 0.8,
+      "structured_unscoped": 0.4,
+      "flat": 0.0
+    },
+    "app": {
+      "structured_scoped": 0.9,
+      "structured_unscoped": 0.5,
+      "flat": 0.1
+    },
+    "agent": {
+      "structured_scoped": 0.9,
+      "structured_unscoped": 0.5,
+      "flat": 0.1
+    }
+  },
+  "conflict_repair": {
+    "structured_scoped": {
+      "correct": 2,
+      "total": 2
+    },
+    "structured_unscoped": {
+      "correct": 2,
+      "total": 2
+    },
+    "flat": {
+      "correct": 1,
+      "total": 2
+    }
+  },
+  "structured_scoped_minus_flat": {
+    "mean": 0.8,
+    "ci95": [
+      0.667,
+      0.933
+    ]
+  },
+  "structured_scoped_minus_unscoped": {
+    "mean": 0.4,
+    "ci95": [
+      0.233,
+      0.567
+    ]
+  },
+  "verdict": {
+    "H1_scoped_vs_flat": "confirmed",
+    "H2_scoped_vs_unscoped": "confirmed"
+  },
+  "rows": [
+    {
+      "id": "e5-1",
+      "scope": "user",
+      "expected": "beta1",
+      "structured_scoped": "project 1 now uses framework beta1",
+      "structured_unscoped": "project 1 uses framework delta1",
+      "flat": "project 1 uses framework delta1",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-2",
+      "scope": "user",
+      "expected": "beta2",
+      "structured_scoped": "project 2 now uses framework beta2",
+      "structured_unscoped": "project 2 uses framework delta2",
+      "flat": "project 2 uses framework delta2",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-3",
+      "scope": "user",
+      "expected": "beta3",
+      "structured_scoped": "project 3 now uses framework beta3",
+      "structured_unscoped": "project 3 uses framework delta3",
+      "flat": "project 3 uses framework alpha3",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-4",
+      "scope": "user",
+      "expected": "beta4",
+      "structured_scoped": "project 4 now uses framework beta4",
+      "structured_unscoped": "project 4 uses framework delta4",
+      "flat": "project 4 uses framework delta4",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-5",
+      "scope": "user",
+      "expected": "alpha5",
+      "structured_scoped": "project 5 uses framework alpha5",
+      "structured_unscoped": "project 5 uses framework alpha5",
+      "flat": "project 5 uses framework delta5",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-6",
+      "scope": "user",
+      "expected": "alpha6",
+      "structured_scoped": "project 6 uses framework alpha6",
+      "structured_unscoped": "project 6 uses framework alpha6",
+      "flat": "project 6 uses framework delta6",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-7",
+      "scope": "user",
+      "expected": "alpha7",
+      "structured_scoped": "project 7 uses framework alpha7",
+      "structured_unscoped": "project 7 uses framework alpha7",
+      "flat": "project 7 uses framework delta7",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-8",
+      "scope": "user",
+      "expected": "alpha8",
+      "structured_scoped": "project 8 uses framework alpha8",
+      "structured_unscoped": "project 8 uses framework alpha8",
+      "flat": "project 8 uses framework delta8",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-9",
+      "scope": "user",
+      "expected": "unknown",
+      "structured_scoped": "project 6 uses framework alpha6",
+      "structured_unscoped": "project 9 uses framework delta9",
+      "flat": "project 9 uses framework delta9",
+      "structured_scoped_ok": 0,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-10",
+      "scope": "user",
+      "expected": "unknown",
+      "structured_scoped": "project 1 now uses framework beta1",
+      "structured_unscoped": "project 10 uses framework delta10",
+      "flat": "project 10 uses framework delta10",
+      "structured_scoped_ok": 0,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-11",
+      "scope": "app",
+      "expected": "beta11",
+      "structured_scoped": "project 11 now uses framework beta11",
+      "structured_unscoped": "project 11 uses framework delta11",
+      "flat": "project 11 uses framework delta11",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-12",
+      "scope": "app",
+      "expected": "beta12",
+      "structured_scoped": "project 12 now uses framework beta12",
+      "structured_unscoped": "project 12 uses framework delta12",
+      "flat": "project 12 uses framework delta12",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-13",
+      "scope": "app",
+      "expected": "beta13",
+      "structured_scoped": "project 13 now uses framework beta13",
+      "structured_unscoped": "project 13 uses framework delta13",
+      "flat": "project 13 uses framework delta13",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-14",
+      "scope": "app",
+      "expected": "beta14",
+      "structured_scoped": "project 14 now uses framework beta14",
+      "structured_unscoped": "project 14 uses framework delta14",
+      "flat": "project 14 uses framework delta14",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-15",
+      "scope": "app",
+      "expected": "alpha15",
+      "structured_scoped": "project 15 uses framework alpha15",
+      "structured_unscoped": "project 15 uses framework alpha15",
+      "flat": "project 15 uses framework delta15",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-16",
+      "scope": "app",
+      "expected": "alpha16",
+      "structured_scoped": "project 16 uses framework alpha16",
+      "structured_unscoped": "project 16 uses framework alpha16",
+      "flat": "project 16 uses framework delta16",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-17",
+      "scope": "app",
+      "expected": "alpha17",
+      "structured_scoped": "project 17 uses framework alpha17",
+      "structured_unscoped": "project 17 uses framework alpha17",
+      "flat": "project 17 uses framework delta17",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-18",
+      "scope": "app",
+      "expected": "alpha18",
+      "structured_scoped": "project 18 uses framework alpha18",
+      "structured_unscoped": "project 18 uses framework alpha18",
+      "flat": "project 18 uses framework delta18",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-19",
+      "scope": "app",
+      "expected": "unknown",
+      "structured_scoped": "project 1 uses framework delta1",
+      "structured_unscoped": "project 19 uses framework delta19",
+      "flat": "project 19 uses framework delta19",
+      "structured_scoped_ok": 0,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-20",
+      "scope": "app",
+      "expected": "alpha20",
+      "structured_scoped": "project 20 uses framework alpha20",
+      "structured_unscoped": "project 20 uses framework alpha20",
+      "flat": "project 20 uses framework alpha20",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "e5-21",
+      "scope": "agent",
+      "expected": "beta21",
+      "structured_scoped": "project 21 now uses framework beta21",
+      "structured_unscoped": "project 21 uses framework delta21",
+      "flat": "project 21 uses framework delta21",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-22",
+      "scope": "agent",
+      "expected": "beta22",
+      "structured_scoped": "project 22 now uses framework beta22",
+      "structured_unscoped": "project 22 uses framework delta22",
+      "flat": "project 22 uses framework delta22",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-23",
+      "scope": "agent",
+      "expected": "beta23",
+      "structured_scoped": "project 23 now uses framework beta23",
+      "structured_unscoped": "project 23 uses framework delta23",
+      "flat": "project 23 uses framework delta23",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-24",
+      "scope": "agent",
+      "expected": "beta24",
+      "structured_scoped": "project 24 now uses framework beta24",
+      "structured_unscoped": "project 24 uses framework delta24",
+      "flat": "project 24 uses framework delta24",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-25",
+      "scope": "agent",
+      "expected": "alpha25",
+      "structured_scoped": "project 25 uses framework alpha25",
+      "structured_unscoped": "project 25 uses framework alpha25",
+      "flat": "project 25 uses framework alpha25",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 1
+    },
+    {
+      "id": "e5-26",
+      "scope": "agent",
+      "expected": "alpha26",
+      "structured_scoped": "project 26 uses framework alpha26",
+      "structured_unscoped": "project 26 uses framework alpha26",
+      "flat": "project 26 uses framework delta26",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-27",
+      "scope": "agent",
+      "expected": "alpha27",
+      "structured_scoped": "project 27 uses framework alpha27",
+      "structured_unscoped": "project 27 uses framework alpha27",
+      "flat": "project 27 uses framework delta27",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-28",
+      "scope": "agent",
+      "expected": "alpha28",
+      "structured_scoped": "project 28 uses framework alpha28",
+      "structured_unscoped": "project 28 uses framework alpha28",
+      "flat": "project 28 uses framework delta28",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-29",
+      "scope": "agent",
+      "expected": "unknown",
+      "structured_scoped": "project 2 uses framework epsilon2",
+      "structured_unscoped": "project 29 uses framework delta29",
+      "flat": "project 29 uses framework delta29",
+      "structured_scoped_ok": 0,
+      "structured_unscoped_ok": 0,
+      "flat_ok": 0
+    },
+    {
+      "id": "e5-30",
+      "scope": "agent",
+      "expected": "alpha30",
+      "structured_scoped": "project 30 uses framework alpha30",
+      "structured_unscoped": "project 30 uses framework alpha30",
+      "flat": "project 30 uses framework delta30",
+      "structured_scoped_ok": 1,
+      "structured_unscoped_ok": 1,
+      "flat_ok": 0
+    }
+  ],
+  "generated_at": "2026-12-17T02:33:56Z"
+}

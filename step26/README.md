@@ -10,12 +10,14 @@
 | `embed.py` | 离线 hash embedder（字符 n-gram），无网络、无模型下载 |
 | `vector_index.py` | 向量索引（`vectors.npz`）+ RRF 融合 |
 | `eval_retrieval.py` | RQ-02 评测：词法 vs 向量 vs 混合 |
+| `eval_multiscope.py` | E5 评测：多作用域结构化记忆 vs 扁平召回（30 题固定） |
 
 ## 运行
 
 ```bash
 cd step26
 python eval_retrieval.py          # → results/retrieval.json
+python eval_multiscope.py         # → results/e5_multiscope.json
 python -m pytest ../tests/test_step26_store.py ../tests/test_step26_vectors.py -q
 ```
 
@@ -49,3 +51,20 @@ python -m pytest ../tests/test_step26_store.py ../tests/test_step26_vectors.py -
 
 **已知局限**：离线 embedder 是词法的，纯同义查询（"night theme"→"dark mode"）全部失败。
 下一步是 RQ-02b：换真实 embedding 模型，隔离"架构问题"与"组件问题"。
+
+---
+
+## E5 多作用域记忆（预注册，30 题固定）
+
+预注册见 `docs/research/E5-multiscope.md`。三个作用域各 10 条事实（12 更新 / 12 稳定 / 4 过期 /
+2 弱冲突），每个项目在另外两个作用域各有一条同模板干扰项（共 30 目标 + 60 干扰）。
+
+| 臂 | 准确率 | 弱冲突修复 |
+|---|---|---|
+| `structured_scoped`（状态/TTL + 作用域过滤） | **0.867** | **2/2** |
+| `structured_unscoped`（只开状态/TTL） | 0.467 | 2/2 |
+| `flat`（只追加、无作用域/状态） | 0.067 | 1/2 |
+
+差值：scoped − flat = **+0.800**，95% CI [0.667, 0.933]；scoped − unscoped = **+0.400**，
+95% CI [0.233, 0.567] → 两个假设均 confirmed。4 个错误全是过期题缺少拒答阈值（返回了其他项目事实）。
+合成模板语料 + 离线 embedder，效应量不外推到真实语料。

@@ -216,6 +216,7 @@ torch-ai-tutor/
 │   ├── embed.py               # offline hashing embedder (lexical)
 │   ├── vector_index.py        # vector index + RRF
 │   ├── eval_retrieval.py      # RQ-02 lexical vs vector vs hybrid
+│   ├── eval_multiscope.py     # E5 multi-scope memory (30 questions)
 │   └── README.md
 ├── step27/                    # Step 27: knowledge objects
 │   ├── registry.py            # semver, resolve, execute, verifier
@@ -405,7 +406,7 @@ For each step, verify:
 | 23 | 7 .py files + configs | step-23-capstone.md, README.md | step12 corpus + step11 SFT data | Pipeline: prepare→pretrain→sft→quant→eval→serve→extension(report). CPU tiny ~35s: val 5.30→4.80, int8 PPL Δ−0.02 @3.94x, serve p50 22ms, RoPE PPL 128/256/512. Resume skips completed stages; found step15↔step12 checkpoint incompatibility. run_and_record.sh records per-stage logs, CPU/wall time, nvidia-smi samples and a manifest (incl. checkpoint sha256); report has 运行证据 + 实测 vs 预期 (hard gate = 5x CPU baseline) + 同档位历史. Headless Kaggle driver (step23/kaggle): zip dataset + proxychains for blob PUT. T4 cloud_smoke: 53,726 tok/s, 105s, int8 Δ−0.08 @3.94x, p95 181ms, evidence in results/t4_smoke. 29 tests. |
 | 24 | 1 file | README only | none | Distillation index; merged into Step 29 plan. |
 | 25 | 4 .py files | README.md | local KB | Tool contracts: JSON Schema, closed error taxonomy (5 codes), one retry, idempotency; 50 tasks (E3): completion 1.00 (CI 0.929–1.00) vs 0.72 (CI 0.583–0.825) without schema; internal 0 vs 9. 11 tests. |
-| 26 | 4 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02: hit@3 0.6875 → 0.812, diff +0.125, CI [0.000, 0.312] = inconclusive. 15 tests. |
+| 26 | 7 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02 inconclusive; RQ-02b confirmed (1.00 vs 0.688). E5: scoped 0.867 vs unscoped 0.467 vs flat 0.067 (CI exclude 0), conflict 2/2. 19 tests. |
 | 27 | 1 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. 7 tests. |
 | 28 | 6 .py files | README.md | local KB | Two-level routing: small executor handles 75% of tasks, `unavailable` escalates once; hard errors never retry; cooperative cancel; A2A-subset peer. 40 tasks: completion 1.00 = 1.00, cost 3.00 → 1.75 (CI excludes 0), escalation 0.25. 8 tests. |
 | 29 | 6 .py files + configs | README.md | synthetic tasks + step27 objects | Four arms x 40 tasks: baseline 0.00, memory 0.25, skills 0.75, both 0.975 (CI [0.925, 1.0]); calls 1.75 → 1.52; one skill accepted / one rejected; rollback to 0.00. 4 tests. |

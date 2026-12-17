@@ -55,7 +55,7 @@ torch-ai-tutor/
 ├── step23/                 Capstone（预训练→SFT→量化→评估→服务→扩展 + 报告）
 ├── step24/                 知识蒸馏（可选，仅索引）
 ├── step25/                 工具协议（JSON Schema / 错误分类 / 幂等 / 50 任务评测）
-├── step26/                 长期记忆（四层 + 索引与日志 + 冲突/遗忘 + RQ-02）
+├── step26/                 长期记忆（四层 + 索引与日志 + 冲突/遗忘 + RQ-02 / E5 多作用域）
 ├── step27/                 知识对象（思维链 → 版本化可调用单元，类 DLL 语义）
 ├── step28/                 多 Agent 路由（A2A 子集 / 预算 / 协作取消）
 ├── step29/                 Capstone II（四臂消融 / 回滚 / 四类验收）
@@ -170,7 +170,7 @@ pip install ultralytics opencv-python Pillow
 (cd step25 && python eval_tools.py && python eval_tools.py --no-validate --out results/tools_no_schema.json)
 
 # Step 26: 长期记忆检索评测（词法 vs 向量 vs 混合）
-(cd step26 && python eval_retrieval.py)
+(cd step26 && python eval_retrieval.py && python eval_multiscope.py)
 
 # Step 27: 知识对象（版本解析）
 (cd step27 && python -c "from registry import Registry; print(Registry('objects').resolve('add_2_3').version)")
