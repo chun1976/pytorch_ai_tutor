@@ -108,6 +108,10 @@ python compare.py --out results/distill_compare.json
 
 ## 实测状态（2026-12-17）
 
-蒸馏实现在 `step29/distill.py`，E2 复测（T4，1000 步，修正 KL/shape）仍为
-**负结果**：蒸馏 PPL 31.2 vs 基线 28.5，且教师验证 PPL 52.9 高于学生基线（操纵检查失败）。
-详见 `docs/research/E2-retest.md` 与 `step29/README.md`。
+蒸馏实现在 `step29/distill.py`。历史与最新结果：
+
+- 原始 E2（CPU，重复小语料，旧实现 bug）与 v1 复测（重复语料导致教师不更强）均为负结果；
+- **E2 复测 v2（2026-12-18，WikiText-103 不重复三方切分 + 有效教师门槛 + 3 seeds）**：
+  教师 test PPL 5.129（gate 通过），蒸馏 **6.782** vs 基线 **7.192**，CE 差 **−0.0588**
+  （95% CI [−0.0601, −0.0573]），3 个 seed 全部更好 → **confirmed**。
+详见 `docs/research/E2-retest-2.md`、`docs/research/E2-retest.md` 与 `step29/README.md`。

@@ -245,7 +245,9 @@ torch-ai-tutor/
 │   ├── eval_suite.py          # bootstrap CIs + rollback
 │   ├── capstone2_report.py    # four acceptance criteria
 │   ├── distill.py             # E2 distillation vs CE-only (fixed KL/shift)
-│   ├── e2_kaggle_kernel.py    # E2 retest GPU kernel (small teacher → student)
+│   ├── e2_retest_v2.py        # E2 v2: tri-split, teacher gate, 3-seed test
+│   ├── e2_kaggle_kernel_v2.py # E2 v2 Kaggle T4 kernel
+│   ├── e2_kaggle_kernel.py    # E2 v1 retest GPU kernel
 │   ├── kaggle_kernel.py       # GPU run entry
 │   └── README.md
 ├── experiments/               # cross-step experiments
@@ -418,5 +420,5 @@ For each step, verify:
 | 26 | 7 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02 inconclusive; RQ-02b confirmed (1.00 vs 0.688). E5: scoped 0.867 vs unscoped 0.467 vs flat 0.067 (CI exclude 0), conflict 2/2. 19 tests. |
 | 27 | 1 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. 7 tests. |
 | 28 | 6 .py files | README.md | local KB | Two-level routing: small executor handles 75% of tasks, `unavailable` escalates once; hard errors never retry; cooperative cancel; A2A-subset peer. 40 tasks: completion 1.00 = 1.00, cost 3.00 → 1.75 (CI excludes 0), escalation 0.25. 8 tests. |
-| 29 | 7 .py files + configs | README.md | synthetic tasks + step27 objects | Four arms x 40 tasks: baseline 0.00, memory 0.25, skills 0.75, both 0.975 (CI [0.925, 1.0]); calls 1.75 → 1.52; one skill accepted / one rejected; rollback to 0.00. E2 retest fixed KL/label shift, T4 1000 steps: distilled 31.2 vs baseline 28.5 (CI [0.075, 0.112]), teacher 52.9 manipulation check failed → refuted. 6 tests. |
+| 29 | 11 .py files + configs | README.md | synthetic tasks + step27 objects | Four arms x 40 tasks: baseline 0.00, memory 0.25, skills 0.75, both 0.975 (CI [0.925, 1.0]); calls 1.75 → 1.52; one skill accepted / one rejected; rollback to 0.00. E2 v1 negative; E2 v2 (WikiText-103 tri-split, effective-teacher gate + 3 seeds, T4): gate ΔCE −0.3345 CI [−0.3387,−0.3301]; test PPL 6.782 vs 7.192, ΔCE −0.0588 CI [−0.0601,−0.0573] → **confirmed**. 11 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

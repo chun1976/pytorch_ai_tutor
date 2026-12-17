@@ -165,6 +165,9 @@ python diagnose_moe.py --steps 400
 # 语料规模实验（需要先构建语料，见 memo）
 python build_corpus.py --source hf --chars 8800000 --out-dir data/hf10m
 python build_corpus.py --source local --root <books-dir> --chars 8800000 --out-dir data/books8m
+# 三方切分（可选；默认 --dev-chars=0/--test-chars=0 保持旧 98/2 行为）：
+python build_corpus.py --source hf --hf-config wikitext-103-raw-v1 \
+  --chars 8800000 --dev-chars 400000 --test-chars 400000 --out-dir data/tri
 python run_corpus_experiment.py --data-dir data/hf10m --steps 8000 --out results/corpus_hf.json
 python run_corpus_experiment.py --data-dir data/books8m --steps 8000 --out results/corpus_books.json
 

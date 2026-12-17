@@ -87,8 +87,23 @@ python capstone2_pipeline.py --config configs/cloud.yaml               # GPU（K
 首轮因双重 shift bug 作废的结果见 `results/e2_retest_invalid_shift.json`；
 证据：`results/e2_retest.json`、`results/e2_retest_teacher.json`。
 
-> 下一步状态：**待确认（暂缓）**。若继续，需先换不重复数据/早停或真正更强的教师，
-> 确认同一验证块上教师 PPL 明显低于学生基线后再做预注册复测。
+### E2 复测 v2（预注册 `docs/research/E2-retest-2.md`，Kaggle T4，2026-12-18）
+
+不重复 WikiText-103 三方切分（train 8.80M / dev 0.40M / test 0.40M chars，overlap=0）+
+有效教师门槛 + 3 seeds（42/43/44）+ 全量块配对 bootstrap。
+
+| 项 | 值 |
+|---|---|
+| 教师 / 学生参数 | 9.86M（`small`，1200 步，dev best loss 1.5668）/ 0.51M |
+| `dev` 门槛（3139 块） | teacher−baseline_mean CE **−0.3345**，CI **[−0.3387, −0.3301]** → 通过 |
+| 学生预算 | 1000 步/seed（batch 8，seq 128），3 seeds，T4 总耗时 **721.9 s** |
+| `test`（3136 块） | 蒸馏 PPL **6.782** vs 基线 **7.192**（teacher 5.129） |
+| 合并 CE 差（蒸馏−基线） | **−0.058783**，95% CI **[−0.060096, −0.057336]** |
+| 每 seed 差值 | 42: −0.0565；43: −0.0530；44: −0.0668（全部 CI 上界 < 0） |
+| 判定 | **confirmed**（3 个 seed 都优于基线） |
+
+证据：`results/e2_retest_v2.json`、`results/e2_retest_v2_teacher.json`、
+`results/e2_retest_v2_provenance.json`；旧负结果文件保留不改写。
 
 ## GPU 实测（Kaggle T4，2026-12-14）
 
