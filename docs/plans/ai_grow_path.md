@@ -1,7 +1,7 @@
 # 一、AI 成长阶段表
 
 > 本文件是 **36 项能力** 的路线图，不是 36 个章节目录；
-> 章节数见仓库（当前 27 个目录、26 个可运行），对应关系见末尾映射表与 `roadmap-matrix.md`。
+> 章节数见仓库（当前 28 个可运行章节 + `step24` 索引），对应关系见末尾映射表与 `roadmap-matrix.md`。
 
 下面的表格不是“参考”，而是可以直接贴到你的 Notion / 飞书知识库里逐条打勾的路线。
 
@@ -608,3 +608,44 @@ AI 技能体系概念图
 另有 5 项（原 25/27/33/34/36）在 2026-12 审计中被替换为可测技术条目，
 理由见 [roadmap-audit](roadmap-audit.md)。
 
+---
+
+## 工程化项目推荐（与现有章节对应）
+
+以下项目都只复用仓库已有脚本、结果口径与验收方式；不引入未验证的新指标承诺。
+
+### 项目 1：端到端小模型训练与服务闭环（Step 11/12/15/16/17/23）
+- **目标**：从数据准备到预训练/SFT/量化/评估/FastAPI 服务，产出可复现报告。
+- **产物**：`step23/results/report.md`、阶段 JSON、服务压测 CSV；`make smoke` 通过。
+- **验收**：`step23/pipeline.py` 续跑跳过已完成阶段；量化 PPL 退化与延迟数字以结果 JSON 为准；CPU/GPU 证据归档。
+- **常见坑**：Step 12↔15 checkpoint 键名不兼容（需适配层）；T4 不支持 bf16；GPU 结果必须核对指纹与 manifest。
+
+### 项目 2：统一评估与回归门禁（Step 16 + Step 29）
+- **目标**：把 PPL/BPC、EM/F1、bootstrap CI、污染检测接入 CI 门禁。
+- **产物**：`step16` harness 数据集/报告，`step29` 四臂验收与报告。
+- **验收**：所有结论报告 95% CI；规则见 `docs/research/research-protocol.md`（CI 跨 0 记 inconclusive）。
+- **常见坑**：只用单一 seed 或挑最好 checkpoint；忽略污染检测；把 `--skip-train` 当成真实训练。
+
+### 项目 3：RAG 知识库与重排对照（Step 21）
+- **目标**：文档转换 → 标签/切分 → BM25/向量/RRF → 重排 → 引用与拒答。
+- **产物**：`step21/qa/qa.jsonl` 上的 recall@5、MRR、引用率、拒答率报告。
+- **验收**：重排需与基线对照（本地学习式重排 / 预训练 API 对照结果见 `step21` 文档与结果）；不把无对照的提升写成结论。
+- **常见坑**：切分破坏代码块；对 20 条 QA 过拟合；把 mock judge 当真实效果。
+
+### 项目 4：工具协议 + 长期记忆 Agent（Step 22/25/26/27）
+- **目标**：给 ReAct Agent 接入 JSON Schema 工具契约、SQLite 记忆（作用域/去重/冲突/TTL）、知识对象版本门禁。
+- **产物**：`step25/results/tools.json`、`step26/results/e5_multiscope.json`、`step27` 对象解析、`step22` 评测脚本。
+- **验收**：工具错误码封闭到 5 类且校验对照有差异；记忆检索以 CI 判定；知识对象 verifier 不过即拒绝。
+- **常见坑**：无 `reason` 写记忆；把离线 hash embedder 当语义模型；忘记测试幂等/重试。
+
+### 项目 5：多 Agent 路由与预算（Step 28）
+- **目标**：小执行器 → 规划器两级路由，`unavailable` 才升级，硬错误不重试。
+- **产物**：`step28/results/multi_agent.json` 与 trace（40 题单 Agent vs 路由）。
+- **验收**：完成率不降、成本/调用有 CI 解释；协作取消可测。
+- **常见坑**：把硬错误当瞬时错误重试；预算统计漏 token；没有取消路径。
+
+### 项目 6：扩展模型实验（Step 15/18/19）
+- **目标**：量化、MoE 对照、RoPE 扩展各做一个带对照与 CI 的复现实验。
+- **产物**：`step15/results/`、`step18/results/corpus_*.json`、`step19/results/rope*.json`。
+- **验收**：每章 README 中的对照条件与验收口径可重跑；负结果/地板效应如实记录。
+- **常见坑**：复用不同 tokenizer/语料；忽略激活参数对齐；把重复语料当作预训练数据。

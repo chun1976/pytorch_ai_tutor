@@ -70,19 +70,19 @@
 ## Phase 5：质量保障
 
 - [x] 每个 step 的 Python 文件通过 `py_compile` 验证（213 个文件全过，2026-12-17；修复 `step02/train-explain.py` 语法错误）
-- [ ] Step 01-04 确保能跑通 1 epoch
+- [x] Step 01-04 确保能跑通 1 epoch（Step01–03 smoke + Step04 `data_augmentation.py --epochs 1`：1 轮 Test Acc 95.32%，2026-12-18）
 - [x] Step 07 DDP 确保 `torchrun` 可执行（T4×2 已验证，2026-12-16）
 - [x] 所有 `.md` 教程检查链接与引用（2026-12-17；Step 01 补齐、Step 02/07 对齐代码）
-- [ ] 统一命名规范（kebab-case）
-- [x] `pytest` 全量通过（147 项，CPU）
+- [x] 统一命名规范（kebab-case）：审计完成；Step08 `train_amp.py`/`train_fsdp.py`/`train_deepspeed.py` 修正为 snake_case；Python 代码 snake_case / 教程文档 kebab-case，历史 `.py-explain.py` 后缀与旧教程名保留（AGENTS.md）
+- [x] `pytest` 全量通过（620 项，CPU，2026-12-18）
 
 ## 文档完善
 
-- [ ] 每个 step 添加快速参考卡片（1 页）
-- [ ] 完善 `ai_grow_path.md` 的工程化项目推荐
-- [ ] 添加常见问题 FAQ
-- [ ] 创建 Docker 开发环境配置
-- [ ] 维护 [大模型课程规划](大模型课程规划.md) 的进度看板
+- [x] 每个 step 添加快速参考卡片（汇总页 `docs/guides/step-quick-reference.md`，覆盖 28 个可运行章节）
+- [x] 完善 `ai_grow_path.md` 的工程化项目推荐（6 个项目 brief，绑定现有 Step 与验收）
+- [x] 添加常见问题 FAQ（`docs/guides/faq.md`，README/docs 导航已链接）
+- [ ] 创建 Docker 开发环境配置 —— **跳过（用户环境无 Docker，不执行）**
+- [x] 维护 [大模型课程规划](大模型课程规划.md) 的进度看板（Step10–29 + E2 v2/E5/50 题同步，2026-12-18）
 
 ## 复测记录
 

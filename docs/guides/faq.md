@@ -1,0 +1,66 @@
+# 常见问题 FAQ
+
+本页只收集仓库中真实出现过的问题；每条给出原因与处理办法。新问题请先定位到对应 Step 的 README/教程。
+
+## 环境与依赖
+
+**Q：应该用哪个 Python？**
+A：项目使用 `.env/` 虚拟环境（Python 3.12）。命令前加 `.env/bin/python`，或 `source .env/bin/activate`。
+
+**Q：依赖安装命令是什么？**
+A：见根目录 README 的“安装”：
+`pip install torch torchvision tensorboard numpy matplotlib pyyaml jsonschema fastapi uvicorn httpx pytest`；
+仅 `action/` 需要 `ultralytics opencv-python Pillow`；Step 05 的 `flash-attn` 是可选项（未装自动回退标准 attention）。
+
+**Q：`import tensorboard` / `torch.utils.tensorboard` 报错？**
+A：安装 `tensorboard`；测试中已用 mock 隔离。Step 02 的日志在 `step02/logs/<时间戳>/`，查看命令是 `tensorboard --logdir=logs`（不是 `runs/`）。
+
+## CPU / GPU / Kaggle
+
+**Q：本地没有 GPU 能跑吗？**
+A：可以跑 CPU smoke 与测试：设 `CUDA_VISIBLE_DEVICES=""`。训练/调优按约定在云端 GPU（最低 8GB，推荐 Kaggle T4）执行，见 `docs/guides/cloud-gpu-guide.md`。
+
+**Q：T4 上 `--bf16` 有问题吗？**
+A：T4 不支持 bf16，Step 12/23 会自动关闭并警告；不要把 bf16 结果当作 T4 的实测。
+
+**Q：`torchrun` 的 DDP 在本地/云端失败？**
+A：① 必须用 `torchrun` 启动 DDP 脚本；② `MASTER_PORT` 不要硬编码，torchrun 设置的环境变量优先；③ 保存前创建 `checkpoints/`；④ MNIST 只让 rank 0 下载后 `barrier()`（Step 07 已修复）。T4×2 实测见 `step23/results/ddp_t4x2/`。
+
+**Q：Kaggle 上找不到数据集/结果怎么回传？**
+A：内核用递归 `glob /kaggle/input/**/stepXX` 找最新挂载；结果写到 repo 副本再由 `step23/kaggle/push.sh` 拉回。新数据集/内核尽量使用新 slug，避免旧 kernel 固定在旧数据版本。
+
+## 数据与下载
+
+**Q：MNIST / CIFAR-10 下载失败？**
+A：缓存分别在 `stepXX/data/MNIST/`、`step04/data/cifar-10-batches-py/`；删掉半成品目录重试。
+
+**Q：Step 12 的 `data/` 能直接提交吗？**
+A：不能，`data/` 是生成物且已被 `.gitignore`；用 `prepare_corpus.py` + `tokenizer.py` 重建；仓库只保留 `step12/data_sample/`。
+
+**Q：`prepare_corpus.py` 为什么会出现重复语料？**
+A：旧版 `--chars` 会把小语料重复到目标字符数，只适合 smoke。需要**不重复**语料时用 `step18/build_corpus.py`（支持 `--dev-chars/--test-chars` 三方切分，默认 0 保持旧行为）。
+
+**Q：HuggingFace `datasets` 4.x 加载 `wikitext` 报 URI 错误？**
+A：新版要求命名空间，使用 `Salesforce/wikitext`；`step18/build_corpus.py` 已优先尝试该仓库并保留旧回退。
+
+## 训练 / 评估 / 复现
+
+**Q：为什么 smoke 会修改 `step*/results/` 的已跟踪文件？**
+A：部分 smoke/实验会重写结果 JSON/CSV。提交前用 `git status` 检查并恢复非预期的结果文件（`git checkout -- step*/results`）；若是有意更新结果，需同步文档中的数字。
+
+**Q：`make smoke` 怎么只跑一章、怎么看失败原因？**
+A：`ONLY=step25 make smoke`、`TIMEOUT=1800 make smoke`；日志在 `smoke_logs/`，失败时脚本会打印对应日志末尾。
+
+**Q：测试全量有多少项？**
+A：当前为 **620 passed**（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
+
+**Q：Step 15/23 checkpoint 不能互相加载？**
+A：模型架构/键名不同（如 `model` vs `model_state_dict`），不要跨 step 传入；使用各 step 自己的 checkpoint 目录，或在适配层显式转换。
+
+**Q：E2 蒸馏为什么历史上是负结果、后来变成 confirmed？**
+A：原始 E2 有 KL `batchmean` 放大 T 倍与双重 label shift 两个 bug；v1 复测改用重复小语料导致教师 PPL 高于学生基线，操纵检查失败；v2 使用 WikiText-103 不重复三方切分、有效教师门槛与 3 seeds，结果 confirmed。详见 `docs/research/E2-retest-2.md`，历史负结果保留。
+
+## 文档与术语
+
+**Q：结果里 `inconclusive` / `manipulation_failed` 是什么意思？**
+A：判定规则见 `docs/research/research-protocol.md` 与 `GLOSSARY.md`：CI 跨 0 记 inconclusive；前置操纵检查不通过记 `manipulation_failed`，不写成主假设 confirmed/refuted。
