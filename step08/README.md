@@ -10,13 +10,13 @@ cd /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor
 source .env/bin/activate
 
 # ── AMP 混合精度（单卡，CPU 可降级运行）──
-cd step08 && ../.env/bin/python train-amp.py --epochs 5
+cd step08 && ../.env/bin/python train_amp.py --epochs 5
 
 # ── FSDP 分片并行（需要 torchrun + 多 GPU）──
-torchrun --standalone --nproc_per_node=2 train-fsdp.py --epochs 5
+torchrun --standalone --nproc_per_node=2 train_fsdp.py --epochs 5
 
 # ── DeepSpeed ZeRO（需要 pip install deepspeed）──
-deepspeed train-deepspeed.py --epochs 5 --zero-stage 2
+deepspeed train_deepspeed.py --epochs 5 --zero-stage 2
 
 # ── 基准对比（需要 accelerate）──
 ../.env/bin/python benchmark_comparison.py --mode all --steps 20
@@ -26,11 +26,11 @@ deepspeed train-deepspeed.py --epochs 5 --zero-stage 2
 
 | 文件 | 用途 | GPU 要求 |
 |------|------|------|
-| `train-amp.py` | AMP 混合精度训练（FP16 + GradScaler） | 推荐 CUDA，CPU 可降级 |
-| `train-amp.py-explain.py` | AMP 注释版 | 同上 |
-| `train-fsdp.py` | FSDP 分片并行训练 | **必须多 GPU + torchrun** |
-| `train-fsdp.py-explain.py` | FSDP 注释版 | 同上 |
-| `train-deepspeed.py` | DeepSpeed ZeRO-2/3 训练 | **必须安装 deepspeed** |
+| `train_amp.py` | AMP 混合精度训练（FP16 + GradScaler） | 推荐 CUDA，CPU 可降级 |
+| `train_amp.py-explain.py` | AMP 注释版 | 同上 |
+| `train_fsdp.py` | FSDP 分片并行训练 | **必须多 GPU + torchrun** |
+| `train_fsdp.py-explain.py` | FSDP 注释版 | 同上 |
+| `train_deepspeed.py` | DeepSpeed ZeRO-2/3 训练 | **必须安装 deepspeed** |
 | `benchmark_comparison.py` | 四种模式的性能对比（baseline/amp/ddp/all） | CUDA 推荐 |
 | `model.py` | LargeViT 模型定义 | 无 |
 | `model_llama.py` | LLaMA 模型（可选，注释中说明如何切换） | 大显存推荐 |
@@ -67,20 +67,20 @@ with FSDP.state_dict_type(model, StateDictType.FULL_STATE_DICT,
                          FullStateDictConfig(offload_to_cpu=True, rank0_only=True)):
     ...
 ```
-本仓库的 `train-fsdp.py` 已改为该写法；仍需要多 GPU + `torchrun` 才能实际运行。
+本仓库的 `train_fsdp.py` 已改为该写法；仍需要多 GPU + `torchrun` 才能实际运行。
 
 **Q: DeepSpeed 需要单独安装吗？**
 A: 是的。`requirements.txt` 中标注为可选依赖：
 ```bash
 pip install deepspeed
 ```
-未安装时 `train-deepspeed.py` 会报 `ModuleNotFoundError`。
+未安装时 `train_deepspeed.py` 会报 `ModuleNotFoundError`。
 
 **Q: AMP 在 CPU 上会怎样？**
-A: `train-amp.py` 会自动检测 CUDA 可用性。CPU 模式下 `scaler=None`，`autocast` 不生效，训练逻辑不变，仅作为流程演示。
+A: `train_amp.py` 会自动检测 CUDA 可用性。CPU 模式下 `scaler=None`，`autocast` 不生效，训练逻辑不变，仅作为流程演示。
 
 **Q: `benchmark_comparison.py` 的 `--mode` 参数有哪些选项？**
 A: `baseline`（标准 FP32）、`amp`（混合精度）、`ddp`（数据并行）、`all`（全部对比）。每个模式运行指定步数后打印耗时和显存占用。
 
 **Q: 显存不够用怎么办？**
-A: 依次尝试：① `train-amp.py`（FP16 节省约 40% 显存）；② `train-fsdp.py`（参数分片，显存需求最低）；③ 减小 `--batch-size`。
+A: 依次尝试：① `train_amp.py`（FP16 节省约 40% 显存）；② `train_fsdp.py`（参数分片，显存需求最低）；③ 减小 `--batch-size`。

@@ -236,7 +236,7 @@ for batch_data, batch_labels in dataloader:
     scaler.update()
 ```
 
-对应代码：`step08/train-amp.py`
+对应代码：`step08/train_amp.py`
 
 ---
 
@@ -266,7 +266,7 @@ from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
 model = FSDP(model, mixed_precision=True, cpu_offload=False)
 ```
 
-对应代码：`step08/train-fsdp.py`
+对应代码：`step08/train_fsdp.py`
 
 ---
 
@@ -344,10 +344,10 @@ model = FSDP(model, mixed_precision=True, cpu_offload=False)
 | 技术 | 核心思想 | 显存节省 | 对应代码 |
 |------|----------|----------|----------|
 | **DDP** | 梯度同步 | ~1x（每卡完整模型） | `step07/` |
-| **ZeRO-1** | 优化器状态分片 | ~3x | `step08/train-deepspeed.py` |
-| **ZeRO-2** | 优化器 + 梯度分片 | ~9x | `step08/train-deepspeed.py` |
-| **ZeRO-3** | 优化器 + 梯度 + 参数分片 | ~27x | `step08/train-deepspeed.py` |
-| **FSDP** | PyTorch 原生全参数分片 | ~27x | `step08/train-fsdp.py` |
+| **ZeRO-1** | 优化器状态分片 | ~3x | `step08/train_deepspeed.py` |
+| **ZeRO-2** | 优化器 + 梯度分片 | ~9x | `step08/train_deepspeed.py` |
+| **ZeRO-3** | 优化器 + 梯度 + 参数分片 | ~27x | `step08/train_deepspeed.py` |
+| **FSDP** | PyTorch 原生全参数分片 | ~27x | `step08/train_fsdp.py` |
 
 **ZeRO 分片原理：** 将模型状态（参数、梯度、优化器状态）切分到多个 GPU，通信采用 all-gather + all-reduce 模式。
 

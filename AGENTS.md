@@ -351,9 +351,10 @@ tensorboard --logdir=logs   # for step 2
 
 ### File naming
 
-- Main code: `snake_case.py`
-- Explained versions: `{name}-explain.py` (keep as supplementary, don't require)
-- Tutorial docs: kebab-case with Chinese, `.md`
+- Main code: `snake_case.py` (Step 08 renamed `train_amp.py` / `train_fsdp.py` / `train_deepspeed.py`)
+- Explained versions: historical suffix `.py-explain.py` (e.g. `mlp_tutorial.py-explain.py`) is grandfathered; keep as supplementary, don't require
+- Tutorial docs: kebab-case with Chinese, `.md` (historical names grandfathered; no mass rename)
+- No hyphens in Python module filenames
 
 ### Python style
 

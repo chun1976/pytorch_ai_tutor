@@ -7,7 +7,7 @@ Step 08 - DeepSpeed ZeRO 训练
 - ZeRO-3: 分片优化器状态 + 梯度 + 参数
 
 用法（需要安装 deepspeed: pip install deepspeed）：
-    deepspeed train-deepspeed.py --epochs 10 --batch-size 256
+    deepspeed train_deepspeed.py --epochs 10 --batch-size 256
 
 注意：此脚本使用 LargeViT 模型。如需使用 LLaMA 模型，
 请修改第 21 行的导入语句：
@@ -116,7 +116,7 @@ def main():
         import deepspeed
     except ImportError:
         print("DeepSpeed 未安装。运行: pip install deepspeed")
-        print("或者直接运行: deepspeed train-deepspeed.py")
+        print("或者直接运行: deepspeed train_deepspeed.py")
         return
 
     # 生成配置

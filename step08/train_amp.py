@@ -8,10 +8,10 @@ Step 08 - 混合精度训练（AMP）
 
 用法：
     # CUDA 环境（推荐）：
-    python train-amp.py [--epochs EPOCHS] [--batch-size N]
+    python train_amp.py [--epochs EPOCHS] [--batch-size N]
 
     # CPU 环境（仅演示推理流程，AMP 自动禁用）：
-    python train-amp.py --epochs 2 --batch-size 512
+    python train_amp.py --epochs 2 --batch-size 512
 
 注意：
     需要 PyTorch >= 1.6（torch.cuda.amp）。

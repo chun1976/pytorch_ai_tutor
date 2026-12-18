@@ -2,9 +2,9 @@
 # pip install -r requirements.txt
 #
 # Requires NCCL backend (CUDA GPUs) for DDP/FSDP.
-# Run with: torchrun --standalone --nproc_per_node=N train-amp.py
+# Run with: torchrun --standalone --nproc_per_node=N train_amp.py
 
 torch
 torchvision
-deepspeed  # optional, for train-deepspeed.py
+deepspeed  # optional, for train_deepspeed.py
 accelerate  # optional, for benchmark comparison

@@ -43,7 +43,7 @@ model = FSDP(model, sharding_strategy=ShardingStrategy.FULL_SHARD)
 DeepSpeed 的 ZeRO 实现，支持 CPU offloading。
 
 ```bash
-deepspeed train-deepspeed.py --zero-stage 3
+deepspeed train_deepspeed.py --zero-stage 3
 ```
 
 **适用场景**：大规模训练，需要 ZeRO-3 参数分片。
@@ -64,9 +64,9 @@ deepspeed train-deepspeed.py --zero-stage 3
 
 ## 三、相关文件
 
-- `train-amp.py` — 混合精度训练
-- `train-fsdp.py` — FSDP 分片训练（需 torchrun 启动）
-- `train-deepspeed.py` — DeepSpeed ZeRO 训练
+- `train_amp.py` — 混合精度训练
+- `train_fsdp.py` — FSDP 分片训练（需 torchrun 启动）
+- `train_deepspeed.py` — DeepSpeed ZeRO 训练
 
 ---
 
@@ -133,9 +133,9 @@ cd step08 && python benchmark_comparison.py --device cuda --mode all
 
 - `model_llama.py` — LLaMA 模型实现（SwiGLU + RMSNorm + RoPE + GQA）
 - `benchmark_comparison.py` — AMP/DDP 基准测试
-- `train-amp.py` — 混合精度训练（使用 LLaMA 模型）
-- `train-deepspeed.py` — DeepSpeed 训练（参考注释使用 LLaMA）
-- `train-fsdp.py` — FSDP 训练（参考注释使用 LLaMA）
+- `train_amp.py` — 混合精度训练（使用 LLaMA 模型）
+- `train_deepspeed.py` — DeepSpeed 训练（参考注释使用 LLaMA）
+- `train_fsdp.py` — FSDP 训练（参考注释使用 LLaMA）
 - `model.py` — 大 ViT 模型（统一模型定义，所有训练脚本共用）
 
 ---

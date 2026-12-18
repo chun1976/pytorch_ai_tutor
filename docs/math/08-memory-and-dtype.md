@@ -1,6 +1,6 @@
 # 混合精度与显存账本
 
-- 代码锚点: `step08/train-amp.py`, `step08/train-fsdp.py`
+- 代码锚点: `step08/train_amp.py`, `step08/train_fsdp.py`
 - 图: `../figures/13-memory-budget.png`
 
 - 附加图: `../figures/15-fp16-range.png`, `../figures/16-batch-memory.png`
@@ -30,7 +30,7 @@ bf16 不需要（指数位与 fp32 相同）。
 
 ## 应用
 
-- `train-amp.py`：autocast + GradScaler；`train-fsdp.py`：分片与混合精度组合。
+- `train_amp.py`：autocast + GradScaler；`train_fsdp.py`：分片与混合精度组合。
 - 调参顺序：先看账本确定瓶颈（权重/激活），再决定 FSDP 还是检查点。
 
 ## 参考

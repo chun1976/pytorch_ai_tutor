@@ -56,7 +56,7 @@ class TestLargeViT:
 
 
 class TestAMPPipeline:
-    """Verify AMP training logic from train-amp.py (CPU fallback)."""
+    """Verify AMP training logic from train_amp.py (CPU fallback)."""
 
     def test_amp_cpu_fallback(self) -> None:
         """AMP should fall back to FP32 on CPU."""
@@ -96,12 +96,12 @@ class TestFSDPImports:
         assert FullyShardedDataParallel is not None
 
     def test_fsdp_imports_in_train_fsdp(self) -> None:
-        """train-fsdp.py should import FSDP and related classes."""
+        """train_fsdp.py should import FSDP and related classes."""
         # Verify the file imports without running distributed code
         import importlib.util
         spec = importlib.util.spec_from_file_location(
             "train_fsdp",
-            pathlib.Path(__file__).parent.parent / "step08" / "train-fsdp.py",
+            pathlib.Path(__file__).parent.parent / "step08" / "train_fsdp.py",
         )
         assert spec is not None
         assert spec.origin is not None

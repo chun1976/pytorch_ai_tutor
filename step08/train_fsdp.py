@@ -6,7 +6,7 @@ Step 08 - FSDP 分片训练
 适合显存不足以容纳完整模型的场景。
 
 用法：
-    torchrun --standalone --nproc_per_node=2 train-fsdp.py [--epochs EPOCHS]
+    torchrun --standalone --nproc_per_node=2 train_fsdp.py [--epochs EPOCHS]
 
 注意：FSDP 需要多进程启动（torchrun），不能用 python 直接运行。
 
