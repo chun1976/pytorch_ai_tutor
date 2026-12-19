@@ -127,3 +127,22 @@ KERNEL_SRC=$PWD/step29/kaggle_kernel.py KERNEL_SLUG=torch-ai-tutor-capstone2 \
 ```
 
 kernel 会先补 tokenizer，再用 `configs/cloud.yaml` 跑完整四阶段。
+
+## #21 领域蒸馏（2026-12-20，Kaggle T4）
+
+预注册见 `docs/research/domain-distillation.md`。IMDb 影评（train 8.80M / dev 400k / test 400k 字符）
++ WikiText-103 通用（同预算），共享 char tokenizer；领域教师 `small` 9.86M 先通过 domain dev
+有效教师门槛。
+
+| 项 | 值 |
+|---|---|
+| 有效教师门槛（3,125 块） | teacher−domain_base_mean ΔCE **−0.3467**，CI **[−0.3498, −0.3435]** → 通过 |
+| H1（domain_kd vs domain_base，3,121 块） | PPL **6.067 vs 6.495**；ΔCE **−0.0681**，CI **[−0.0694, −0.0668]**；3 seeds 全 <0 → **confirmed** |
+| H2（domain_kd vs general_base） | PPL **6.067 vs 9.644**；ΔCE **−0.4634**，CI **[−0.4697, −0.4572]**；3 seeds 全 <0 → **confirmed** |
+| 顶层 verdict | **confirmed**（gate 通过 + H1/H2 confirmed） |
+| 通用 test 诊断（3,136 块） | general_base PPL 7.309、domain_kd 10.918；`domain_kd − general_base` ΔCE **+0.4013**，CI [0.3880, 0.4141]（trade-off 如实报告） |
+| 运行 | T4 单内核 822.1 s；指纹/数据 SHA256 见 provenance；旧 E1/E2 结果未改写 |
+
+代码：`domain_corpus.py`、`domain_distill.py`、`domain_distill_kernel.py`；结果：
+`results/domain_distill.json`、`domain_distill_teacher.json`、`domain_distill_provenance.json`；
+测试：`tests/test_step29_domain.py`（5 项）。

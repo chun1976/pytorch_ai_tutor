@@ -141,6 +141,7 @@ python qlora_nf4.py --steps 200 --device cuda
 - **双卡 T4×2**：Step 07 DDP 已验证（NCCL，2 epoch，Test Acc 95.1%）；踩过的坑：
   证据在 `step23/results/ddp_t4x2/`（`ddp.log`、`suite_state.json`）。踩过的坑：`MASTER_PORT` 不能硬编码、保存前要建 `checkpoints/`、MNIST 要 rank0 先下再 barrier；
 - **T4 无 bf16**：pipeline 自动关闭并警告；
+- **#21 领域蒸馏**：IMDb + WikiText 共享 tokenizer，教师门槛通过，H1/H2 confirmed；单内核 T4 822.1 s；通用 test 回归 +0.4013 留档；
 - **E2 蒸馏复测 v2**：WikiText-103 三方切分 + 有效教师门槛 + 3 seeds，单内核 T4 721.9 s；
   gate ΔCE −0.3345 CI [−0.3387,−0.3301]；test PPL 6.782 vs 7.192，ΔCE −0.0588 CI [−0.0601,−0.0573] → confirmed；
 - **队列**：排队不消耗 GPU 配额；结果用 `step23/kaggle` + `collect_results.py` 回传。

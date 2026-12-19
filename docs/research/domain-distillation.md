@@ -110,6 +110,63 @@
 
 ---
 
-## 结果（跑完后填写）
+## 结果（2026-12-20，Kaggle T4，单次运行）
 
-待运行。
+结果文件：`step29/results/domain_distill.json`；**verdict = confirmed**（gate 通过，H1/H2 均 confirmed）；训练+评测耗时 **822.1 s**（在 30 分钟预算内）。
+
+### 数据与指纹
+
+- IMDb 领域（`stanfordnlp/imdb`，清洗/去重后）：
+  - raw train 25,000 → unique 24,902；raw test 25,000 → unique（排除与 train 重复）24,676
+  - train 8,799,277 字符 / 6,788 行；dev 399,815 / 302；test 399,195 / 332；三对 `overlap=0`
+- WikiText-103 通用：train 8,799,753 字符 / 40,826 行；dev 399,963 / 1,875；test 399,689 / 1,839；`overlap_lines=0`
+- 共享 char tokenizer 由 domain train + general train 拼接训练；文件 SHA256 见
+  `step29/results/domain_distill_provenance.json`；
+- 代码指纹与提交 `7db4cf5` 一致（8 个文件全部与当前 HEAD 匹配）。
+
+### 有效教师门槛（domain dev，3,125 块）
+
+| 项 | 值 |
+|---|---|
+| 教师 / 学生参数 | 9,859,968（`small`）/ 508,544 |
+| 教师训练 | 1,200 步，domain dev best loss **1.4873**，取 `best.pt` |
+| domain dev PPL（教师 / domain_base 3-seed 均值） | **4.595** / 6.6+（基线末点 dev CE 1.8882/1.8538/1.8731） |
+| `teacher − baseline_mean` CE | **−0.346687**，95% CI **[−0.349784, −0.343527]** |
+| 门槛 | **通过**（mean<0 且 CI 上界<0） |
+
+### H1：domain_kd vs domain_base（domain test，3,121 块）
+
+| seed | domain_kd PPL | domain_base PPL | ΔCE（kd − base） | 95% CI |
+|---|---|---|---|---|
+| 42 | 6.161 | 6.599 | −0.068622 | [−0.070479, −0.066727] |
+| 43 | 5.957 | 6.380 | −0.068628 | [−0.070408, −0.066890] |
+| 44 | 6.085 | 6.507 | −0.067057 | [−0.068748, −0.065381] |
+| **合并（按块 3-seed 平均）** | **6.067（均值）** | **6.495（均值）** | **−0.068102** | **[−0.069410, −0.066766]** |
+
+→ **H1 = confirmed**（3 seeds 全部 <0，CI 上界 <0）。
+
+### H2：domain_kd vs general_base（domain test）
+
+| seed | domain_kd PPL | general_base PPL | ΔCE（kd − general_base） | 95% CI |
+|---|---|---|---|---|
+| 42 | 6.161 | 9.920 | −0.476267 | [−0.482771, −0.469761] |
+| 43 | 5.957 | 9.433 | −0.459726 | [−0.466224, −0.453367] |
+| 44 | 6.085 | 9.584 | −0.454276 | [−0.460570, −0.448136] |
+| **合并（按块 3-seed 平均）** | **6.067（均值）** | **9.644（均值）** | **−0.463423** | **[−0.469740, −0.457237]** |
+
+→ **H2 = confirmed**；顶层 `verdict = confirmed`。
+
+### 通用集回归诊断（general test，3,136 块）
+
+- PPL：teacher **8.498**，general_base **7.309**，domain_base **11.074**，domain_kd **10.918**
+- `domain_kd − general_base` ΔCE **+0.401320**，95% CI **[+0.388035, +0.414054]**
+- `domain_base − general_base` ΔCE **+0.415492**，95% CI **[+0.404588, +0.426047]**
+- 解读：领域专用学生显著优于通用基线 on 领域 test，但在通用 test 上出现明显回归
+  （trade-off 如实记录，按预注册不作一票否决；未改变主判据）。
+
+### 证据与边界
+
+- 全部配置/曲线/逐 seed 结果：`step29/results/domain_distill.json`、`domain_distill_teacher.json`、
+  `domain_distill_provenance.json`；
+- 这是 char-level 0.51M 学生在 8.8M 字符 IMDb、单组 α=0.5/T=2、3 seeds 下的结果；
+  不外推到真实工业领域模型；通用集回归是明确代价，不能称"领域模型全面更好"。

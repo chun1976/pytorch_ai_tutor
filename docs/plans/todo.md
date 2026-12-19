@@ -74,7 +74,7 @@
 - [x] Step 07 DDP 确保 `torchrun` 可执行（T4×2 已验证，2026-12-16）
 - [x] 所有 `.md` 教程检查链接与引用（2026-12-17；Step 01 补齐、Step 02/07 对齐代码）
 - [x] 统一命名规范（kebab-case）：审计完成；Step08 `train_amp.py`/`train_fsdp.py`/`train_deepspeed.py` 修正为 snake_case；Python 代码 snake_case / 教程文档 kebab-case，历史 `.py-explain.py` 后缀与旧教程名保留（AGENTS.md）
-- [x] `pytest` 全量通过（626 项，CPU，2026-12-19）
+- [x] `pytest` 全量通过（631 项，CPU，2026-12-20）
 
 ## 文档完善
 
@@ -91,4 +91,4 @@
 ## 路线图补齐
 
 - [x] **#23 在线学习**（2026-12-19，`step27/online_update.py`，CPU）：有界反馈诱导候选 → CI+零回归门禁 → promote/reject → 幂等 rollback/事件重放；verdict confirmed（合成任务，非权重更新）。证据：`step27/results/online.json`、`docs/research/online-learning.md`。
-- [ ] **#21 领域蒸馏**：复用 E2 v2 协议（三方切分 + 有效教师门槛 + 3 seeds）在领域语料上待做。
+- [x] **#21 领域蒸馏**（2026-12-20，T4，`step29/domain_distill.py`）：IMDb 领域 + 共享 tokenizer + 有效教师门槛；H1 ΔCE −0.0681 CI [−0.0694, −0.0668]，H2 ΔCE −0.4634 CI [−0.4697, −0.4572] → confirmed；通用 test 回归 +0.4013 留档。

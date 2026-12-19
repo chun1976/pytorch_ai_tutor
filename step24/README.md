@@ -115,3 +115,13 @@ python compare.py --out results/distill_compare.json
   教师 test PPL 5.129（gate 通过），蒸馏 **6.782** vs 基线 **7.192**，CE 差 **−0.0588**
   （95% CI [−0.0601, −0.0573]），3 个 seed 全部更好 → **confirmed**。
 详见 `docs/research/E2-retest-2.md`、`docs/research/E2-retest.md` 与 `step29/README.md`。
+
+---
+
+## #21 领域蒸馏（2026-12-20，T4）
+
+- 领域 IMDb 影评 + 通用 WikiText-103，共享 char tokenizer，先通过 domain dev 有效教师门槛；
+- H1（domain_kd vs domain_base，domain test）：PPL 6.067 vs 6.495，ΔCE −0.0681 CI [−0.0694, −0.0668] → confirmed；
+- H2（domain_kd vs general_base）：PPL 6.067 vs 9.644，ΔCE −0.4634 CI [−0.4697, −0.4572] → confirmed；
+- 通用 test 回归诊断：domain_kd 10.918 vs general_base 7.309，ΔCE +0.4013 CI [0.3880, 0.4141]（trade-off 如实记录）。
+- 详见 `docs/research/domain-distillation.md` 与 `step29/README.md`；结果 `step29/results/domain_distill.json`。
