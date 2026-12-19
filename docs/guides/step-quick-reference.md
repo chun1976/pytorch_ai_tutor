@@ -31,7 +31,7 @@
 | 24 | 知识蒸馏（可选索引） | 无独立脚本；实现并入 `step29/distill.py` | 见 `step24/README.md`、`docs/research/E2-retest-2.md` |
 | 25 | 工具契约：JSON Schema、错误分类、重试、幂等 | `(cd step25 && python eval_tools.py && python eval_tools.py --no-validate --out results/tools_no_schema.json)` | `results/tools.json`、`tools_no_schema.json`；50 题 |
 | 26 | 长期记忆：作用域、去重/冲突/TTL、向量+RRF | `(cd step26 && python eval_retrieval.py && python eval_multiscope.py)` | `results/retrieval.json`、`e5_multiscope.json` |
-| 27 | 知识对象：签名、semver、调用链、verifier | `(cd step27 && python -c "from registry import Registry; print(Registry('objects').resolve('add_2_3').version)")` | 解析版本号；`step27/registry.py` |
+| 27 | 知识对象：签名、semver、调用链、verifier；#23 在线更新门禁/回滚 | `(cd step27 && python -c "from registry import Registry; print(Registry('objects').resolve('add_2_3').version)" && python eval_online.py)` | 解析版本号；`results/online.json`（反馈→门禁→promote/reject/rollback） |
 | 28 | 多 Agent：两級路由、预算、协作取消、A2A 子集 | `(cd step28 && python eval_multi.py)` | `results/multi_agent.json`、trace |
 | 29 | Capstone II：四臂 × 40 题、门禁、回滚、E2 蒸馏 | `(cd step29 && python capstone2_pipeline.py --config configs/tiny.yaml --skip-train)` | `results/metrics.json`、`report.md`；E2 v2 结果见 `step29/results/e2_retest_v2.json` |
 

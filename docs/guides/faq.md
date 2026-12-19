@@ -52,10 +52,13 @@ A：部分 smoke/实验会重写结果 JSON/CSV。提交前用 `git status` 检�
 A：`ONLY=step25 make smoke`、`TIMEOUT=1800 make smoke`；日志在 `smoke_logs/`，失败时脚本会打印对应日志末尾。
 
 **Q：测试全量有多少项？**
-A：当前为 **620 passed**（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
+A：当前为 **626 passed**（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
 
 **Q：Step 15/23 checkpoint 不能互相加载？**
 A：模型架构/键名不同（如 `model` vs `model_state_dict`），不要跨 step 传入；使用各 step 自己的 checkpoint 目录，或在适配层显式转换。
+
+**Q：Step 27 的“在线学习”会更新模型权重吗？**
+A：不会。本课程的 #23 在线学习是非参数化对象/技能版本演化：反馈 → 有界候选合成 → 留出 CI + 回归守护门禁 → promote/reject → 可审计回滚（`step27/online_update.py`）；权重在线更新与灰度/漂移监控属于边界外。详见 `docs/research/online-learning.md`。
 
 **Q：E2 蒸馏为什么历史上是负结果、后来变成 confirmed？**
 A：原始 E2 有 KL `batchmean` 放大 T 倍与双重 label shift 两个 bug；v1 复测改用重复小语料导致教师 PPL 高于学生基线，操纵检查失败；v2 使用 WikiText-103 不重复三方切分、有效教师门槛与 3 seeds，结果 confirmed。详见 `docs/research/E2-retest-2.md`，历史负结果保留。

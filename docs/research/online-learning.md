@@ -89,6 +89,25 @@
 
 ---
 
-## 结果（跑完后填写）
+## 结果（2026-12-19，CPU，单次运行）
 
-待运行。
+结果文件：`step27/results/online.json`；**verdict = confirmed**（6 项检查全 True）。
+
+| 轮次 | 候选/事件 | 门禁与结果 |
+|---|---|---|
+| Round 1 | 反馈 4 条诱导候选 `v1.1.0`；4 个等价表达式匹配，规范化最小 `(({a}+{b})*{c})` | 40 题留出评测：base 0.000 → candidate 1.000，Δ=+1.000，95% CI [1.000, 1.000]；12 题守护 base 12/12 → candidate 12/12，回归 0；`accepted` → promote，current=`1.1.0`（事件 4） |
+| Round 2 | 坏反馈 4 条诱导候选 `v1.2.0`；2 个等价表达式匹配，选定 `(({a}*{b})-{c})` | 对当前 `1.1.0`：base 1.000 → candidate 0.100，Δ=−0.900，CI [−0.975, −0.800]；守护 12/12 → 0/12，回归 12；拒绝原因 `regression`，current 保持 `1.1.0`（事件 7） |
+| Round 3 | `rollback("1.0.0")` | changed=true，current=`1.0.0`，事件 8；重复 rollback 返回 changed=false 且无新事件；从 `events.jsonl` 重放新实例，state/current/event_count 完全一致 |
+
+- 事件序列：`register, register, gate, promote, register, gate, reject, rollback`；
+- 未修改模型权重（`mutated_model_weights: false`）；未使用网络/LLM API；
+- 测试 `tests/test_step27_online.py` 6 项通过（候选合成、promote、regression 拒绝、无增益拒绝、
+  rollback 幂等、state.json 删除后重放）。
+
+## 结果解释与边界
+
+- 本轮验证的是**版本治理闭环**（反馈→候选→门禁→提升/拒绝→回滚）与审计事件重放；
+- 40 题 base 0.0/candidate 1.0 与 Round 2 的 0.1 是脚本构造的合成任务结果，不是真实任务上的效应量；
+- 4/2 个匹配表达式来自变量排列/树形的等价写法（同一函数），取字典序最小以确定性选择；
+- 反馈质量决定上限：本轮 Round 2 说明错误反馈会被回归门禁挡住；不包含权重在线更新、
+  灰度流量、漂移监控（边界见第 8 节）。

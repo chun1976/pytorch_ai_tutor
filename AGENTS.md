@@ -227,6 +227,8 @@ torch-ai-tutor/
 │   └── README.md
 ├── step27/                    # Step 27: knowledge objects
 │   ├── registry.py            # semver, resolve, execute, verifier
+│   ├── online_update.py       # #23 online update: gate, events, rollback
+│   ├── eval_online.py         # #23 fixed 3-round experiment
 │   ├── objects/               # two versions of one object
 │   └── README.md
 ├── step28/                    # Step 28: multi-agent routing
@@ -419,7 +421,7 @@ For each step, verify:
 | 24 | 1 file | README only | none | Distillation index; merged into Step 29 plan. |
 | 25 | 4 .py files | README.md | local KB | Tool contracts: JSON Schema, closed error taxonomy (5 codes), one retry, idempotency; 50 tasks (E3): completion 1.00 (CI 0.929–1.00) vs 0.72 (CI 0.583–0.825) without schema; internal 0 vs 9. 11 tests. |
 | 26 | 7 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02 inconclusive; RQ-02b confirmed (1.00 vs 0.688). E5: scoped 0.867 vs unscoped 0.467 vs flat 0.067 (CI exclude 0), conflict 2/2. 19 tests. |
-| 27 | 1 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. 7 tests. |
+| 27 | 5 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. #23 online update: feedback→bounded synthesis→CI+zero-regression gate→promote/reject→idempotent rollback; event-log replay; Round1 promote v1.1.0 (Δ+1.0 CI [1,1]), Round2 v1.2.0 reject regression, rollback v1.0.0 → confirmed. 13 tests. |
 | 28 | 6 .py files | README.md | local KB | Two-level routing: small executor handles 75% of tasks, `unavailable` escalates once; hard errors never retry; cooperative cancel; A2A-subset peer. 40 tasks: completion 1.00 = 1.00, cost 3.00 → 1.75 (CI excludes 0), escalation 0.25. 8 tests. |
 | 29 | 11 .py files + configs | README.md | synthetic tasks + step27 objects | Four arms x 40 tasks: baseline 0.00, memory 0.25, skills 0.75, both 0.975 (CI [0.925, 1.0]); calls 1.75 → 1.52; one skill accepted / one rejected; rollback to 0.00. E2 v1 negative; E2 v2 (WikiText-103 tri-split, effective-teacher gate + 3 seeds, T4): gate ΔCE −0.3345 CI [−0.3387,−0.3301]; test PPL 6.782 vs 7.192, ΔCE −0.0588 CI [−0.0601,−0.0573] → **confirmed**. 11 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

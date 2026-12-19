@@ -89,3 +89,4 @@
 2. Step 23 三档（tiny/cloud_smoke/cloud 全量）与 Step 29 GPU 均已实测；E3/E5 已完成；
 3. Step 01/02/07 教程已补齐；Step 17 ONNX/TensorRT 评估结论为不设章节（`docs/guides/edge-deploy.md`）。
 4. E2 复测 v2 已完成（2026-12-18）：见 `docs/research/E2-retest-2.md`；后续扩展需新预注册。
+5. #23 在线学习已完成（2026-12-19，`step27/online_update.py`，反馈→门禁→回滚 confirmed）；路线图并入项剩余 #21 领域蒸馏待做。

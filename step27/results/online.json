@@ -1,0 +1,118 @@
+{
+  "experiment": "#23-online-learning",
+  "verdict": "confirmed",
+  "checks": {
+    "round1_promoted": true,
+    "round2_rejected": true,
+    "round2_reason_regression": true,
+    "rollback_changed": true,
+    "rollback_idempotent": true,
+    "replay_consistent": true
+  },
+  "initial_current": "1.0.0",
+  "final_current": "1.0.0",
+  "heldout_tasks": 40,
+  "guard_tasks": 12,
+  "round1": {
+    "candidate_version": "1.1.0",
+    "induced": {
+      "ok": true,
+      "expression": "(({a}+{b})*{c})",
+      "matches": 4
+    },
+    "gate": {
+      "accepted": true,
+      "reason": "accepted",
+      "eval": {
+        "tasks": 40,
+        "base_rate": 0.0,
+        "candidate_rate": 1.0,
+        "delta": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "guard": {
+        "tasks": 12,
+        "base_pass": 12,
+        "candidate_pass": 12,
+        "regressions": 0
+      }
+    },
+    "decision": {
+      "accepted": true,
+      "reason": "accepted",
+      "current": "1.1.0",
+      "events": 4
+    },
+    "current_after": "1.1.0"
+  },
+  "round2": {
+    "candidate_version": "1.2.0",
+    "induced": {
+      "ok": true,
+      "expression": "(({a}*{b})-{c})",
+      "matches": 2
+    },
+    "gate": {
+      "accepted": false,
+      "reason": "regression",
+      "eval": {
+        "tasks": 40,
+        "base_rate": 1.0,
+        "candidate_rate": 0.1,
+        "delta": {
+          "mean": -0.9,
+          "ci95": [
+            -0.975,
+            -0.8
+          ]
+        }
+      },
+      "guard": {
+        "tasks": 12,
+        "base_pass": 12,
+        "candidate_pass": 0,
+        "regressions": 12
+      }
+    },
+    "decision": {
+      "accepted": false,
+      "reason": "regression",
+      "current": "1.1.0",
+      "events": 7
+    },
+    "current_after": "1.1.0"
+  },
+  "round3": {
+    "rollback": {
+      "changed": true,
+      "current": "1.0.0",
+      "from": "1.1.0",
+      "events": 8
+    },
+    "idempotent_rollback": {
+      "changed": false,
+      "current": "1.0.0",
+      "events": 8
+    },
+    "idempotent_no_new_event": true,
+    "replay_consistent": true,
+    "events": 8
+  },
+  "event_types": [
+    "register",
+    "register",
+    "gate",
+    "promote",
+    "register",
+    "gate",
+    "reject",
+    "rollback"
+  ],
+  "mutated_model_weights": false,
+  "generated_at": "2026-12-19T15:06:39Z"
+}
