@@ -107,12 +107,12 @@ def test_train_replay_student_cpu_smoke_and_dual_dev_curve():
 
 
 @pytest.mark.skipif(
-    not (_STEP29 / "results" / "domain_replay10.json").exists(),
+    not (_STEP29 / "results" / "domain_replay_10.json").exists(),
     reason="requires archived #21c T4 artifacts",
 )
 def test_archived_replay_artifacts_recompute_exactly():
     result = verify_replay.verify_package(
-        _STEP29 / "results" / "domain_replay10.json",
+        _STEP29 / "results" / "domain_replay_10.json",
         _STEP29 / "results" / "domain_replay_10_blocks.npz",
         _STEP29 / "results" / "domain_replay_10_provenance.json",
     )

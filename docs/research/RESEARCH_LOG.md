@@ -38,6 +38,7 @@
 | 2026-12-19 | #23 在线学习（反馈→候选→门禁→回滚，CPU） | Round1 诱导 `(({a}+{b})*{c})`：eval 0.0→1.0 Δ+1.0 CI [1,1]，guard 0 回归 → promote；Round2 坏反馈诱导 `(({a}*{b})-{c})`：eval Δ−0.9，guard 12 回归 → reject；rollback 幂等、事件重放一致 | **confirmed**（合成任务+有界表达式空间） |
 | 2026-12-20 | #21 领域蒸馏（IMDb + WikiText-103，共享 tokenizer，有效教师门槛，3 seeds，T4） | gate ΔCE −0.3467 CI [−0.3498,−0.3435]；H1 domain_kd vs domain_base ΔCE −0.0681 CI [−0.0694,−0.0668]；H2 domain_kd vs general_base ΔCE −0.4634 CI [−0.4697,−0.4572]；general test 回归 +0.4013 CI [0.3880,0.4141]（诊断） | **confirmed**（H1/H2，单领域单预算） |
 | 2026-12-20 | #21b Replay 混合领域蒸馏（80/20，3 seeds，T4，完整可验证数据包） | 数据 8 SHA 与 #21 全匹配；gate 通过；benefit：general `replay−domain_kd` ΔCE −0.2522 CI [−0.2624,−0.2418]，回归 gap 缩小 62.8%；retention：domain `replay−domain_base` ΔCE −0.0248 CI [−0.0261,−0.0235]，仅保留 36.4% H1 效应（阈值 ≥80%） | **partial**（遗忘缓解通过；领域收益保留未达标） |
+| 2026-12-21 | #21c Replay 10%（90/10，3 seeds，T4，完整可验证数据包） | 数据 8 SHA 匹配；gate 通过；benefit：general ΔCE −0.1695 CI [−0.1774,−0.1618]，gap 缩小 42.2%（<50%）；retention：domain ΔCE −0.0506 CI [−0.0519,−0.0492]，保留 74.3% H1（<80%） | **not_confirmed**（两项阈值均未过） |
 | 2026-12-10 | RQ-03b 噪声轨迹归纳 | 30% 噪声下有效轨迹 0.667；模板与真值一致；OOD 1.00 vs 0.00 | confirmed（单骨架，预算构造） |
 | 2026-12-08 | 回填 v7：CLIP（T4，300 步） | digit acc 0.879，caption R@1 0.299，loss 4.884→3.016 | confirmed（可跑通） |
 | 2026-12-08 | 回填 v7：caption（冻结视觉，200 步） | exact-match 0.83，token acc 0.993，loss 1.997→0.021 | confirmed（可跑通） |

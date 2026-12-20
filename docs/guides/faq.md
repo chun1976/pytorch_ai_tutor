@@ -52,7 +52,7 @@ A：部分 smoke/实验会重写结果 JSON/CSV。提交前用 `git status` 检�
 A：`ONLY=step25 make smoke`、`TIMEOUT=1800 make smoke`；日志在 `smoke_logs/`，失败时脚本会打印对应日志末尾。
 
 **Q：测试全量有多少项？**
-A：当前为 **638 passed**（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
+A：当前为 **645 passed**（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
 
 **Q：Step 15/23 checkpoint 不能互相加载？**
 A：模型架构/键名不同（如 `model` vs `model_state_dict`），不要跨 step 传入；使用各 step 自己的 checkpoint 目录，或在适配层显式转换。
@@ -62,6 +62,9 @@ A：不会。本课程的 #23 在线学习是非参数化对象/技能版本演�
 
 **Q：#21b Replay 的结果为什么是 partial，而不是 confirmed？**
 A：预注册要求“通用回归差距缩小 ≥50%（benefit）”**且**“领域 H1 效应保留 ≥80%（retention）”同时满足。20% CE Replay 把通用 gap 缩小了 62.8%（benefit 通过），但领域 H1 只保留 36.4%（retention 未达标），所以按预注册判为 `partial`，不写成 confirmed。详见 `docs/research/domain-distillation-replay.md`。
+
+**Q：#21c Replay 10% 的结果是什么？**
+A：`not_confirmed`。10% replay 把领域 H1 保留提高到 74.3%（要求 ≥80%），但通用回归 gap 只缩小 42.2%（要求 ≥50%），两项预注册阈值均未达到。结合 #21b（20%：62.8% / 36.4%），10% 与 20% 两档都没有同时满足 benefit + retention。详见 `docs/research/domain-distillation-replay-10.md`。
 
 **Q：什么是“完整可验证数据包”？旧 E2/#21 有吗？**
 A：#21b 起归档汇总 JSON + 原始 `domain_replay_blocks.npz`（30 个块级 CE 数组）+ provenance/manifest（数据/代码/checkpoint SHA）+ 独立校验脚本 `step29/verify_replay.py`（从 npz 重算 gate/CI/PPL/verdict）；checkpoints 在 Kaggle 输出并由 manifest 记录 SHA。旧 E2 v2/#21 只有聚合指标与数据 SHA，没有 per-block 数组与 checkpoint，无法从 JSON 重算 CI；清单见 `docs/research/distillation-verifiable-data.md`。

@@ -137,3 +137,13 @@ python compare.py --out results/distill_compare.json
 - 完整可验证数据包（原始 30 个 per-block CE 数组 + 13 checkpoint SHA + manifest + 校验脚本）：
   `docs/research/distillation-verifiable-data.md`；预注册/结果见
   `docs/research/domain-distillation-replay.md` 与 `step29/results/domain_replay.json`。
+
+---
+
+## #21c Replay 10% 混合领域蒸馏（2026-12-21，T4，not_confirmed）
+
+- 唯一变量：Replay 比例 20% → 10%；结果两项阈值均未通过：通用 gap 缩小 42.2%（<50%），
+  领域 H1 保留 74.3%（<80%）→ `verdict = not_confirmed`；
+- 与 #21b 20%（gap 缩小 62.8%，保留 36.4%）合并看，10%/20% 均未同时满足 benefit 与 retention；
+- 完整可验证数据包（30 个 per-block 数组 + 13 checkpoint SHA + manifest + verify）：
+  `docs/research/distillation-verifiable-data.md`；结果 `step29/results/domain_replay_10.json`。

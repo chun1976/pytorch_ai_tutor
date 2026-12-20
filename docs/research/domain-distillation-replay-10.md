@@ -92,6 +92,65 @@
 
 ---
 
-## 结果（跑完后填写）
+## 结果（2026-12-21，Kaggle T4，单次运行）
 
-待运行。
+结果：`step29/results/domain_replay_10.json`；**verdict = not_confirmed**（benefit 与 retention 均未达到预注册阈值）；训练+评测耗时 **848.8 s**（≤30 分钟）；重建数据 8 个 SHA256 与 #21 provenance **全部匹配**（`data_match.all_match=true`）。
+
+### 1. 数据、门槛与调度
+
+- 数据 SHA 与 #21 provenance 完全一致；共享 tokenizer/domain/general 切分同 #21；
+- 教师：9,859,968 参数，1200 步，domain dev best loss 1.4873；
+- 教师门槛（domain dev，3,125 块）：`teacher − domain_base_mean` ΔCE **−0.346687**，CI **[−0.349784, −0.343527]** → 通过；
+- 调度：1000 步中 900 domain batch + 100 general replay batch（10%），
+  `domain_rng=Random(seed)`、`general_rng=Random(seed+10000)`；domain batch KD α=0.5/T=2，general batch 纯 CE；
+- 12 个学生（4 臂 × 3 seeds，508,544 参数）+ 教师评测 domain/general test（3,121 / 3,136 块）。
+
+### 2. Benefit（遗忘缓解，general test）
+
+| seed | replay_kd PPL | domain_kd PPL | ΔCE（replay − domain_kd） | 95% CI |
+|---|---|---|---|---|
+| 42 | 9.213 | 10.980 | −0.175466 | [−0.183066, −0.168140] |
+| 43 | 9.056 | 10.751 | −0.171603 | [−0.180120, −0.163140] |
+| 44 | 9.381 | 11.024 | −0.161404 | [−0.169651, −0.153353] |
+| **合并** | **9.216（均值）** | **10.918（均值）** | **−0.169491** | **[−0.177415, −0.161806]** |
+
+- 3 seeds 均值全 <0、CI 上界 <0，方向正确；但
+  `gap_domain = 0.401319`，`gap_replay = 0.231828`，
+  `gap_reduction = 0.422334`（**42.2% < 50%**）→ **benefit = failed**。
+
+### 3. Retention（领域收益保留，domain test）
+
+| seed | replay_kd PPL | domain_base PPL | ΔCE（replay − base） | 95% CI |
+|---|---|---|---|---|
+| 42 | 6.217 | 6.599 | −0.059670 | [−0.061607, −0.057712] |
+| 43 | 6.079 | 6.380 | −0.048290 | [−0.050186, −0.046555] |
+| 44 | 6.228 | 6.507 | −0.043752 | [−0.045717, −0.041854] |
+| **合并** | **6.174（均值）** | **6.495（均值）** | **−0.050571** | **[−0.051893, −0.049236]** |
+
+- 3 seeds 均值全 <0、CI 上界 <0；但 `ΔH1_control = −0.068102`，
+  预注册阈值 `Δreplay_vs_base ≤ 0.8 × ΔH1_control = −0.054482`；
+  实际 `−0.050571` 保留 **74.3%** 的 H1 效应（`0.050571/0.068102 ≈ 0.7426`），
+  仍未达到 ≥80% → **retention = failed**。
+
+### 4. 其他臂 PPL
+
+| 模型 | domain test PPL | general test PPL |
+|---|---|---|
+| teacher | 4.616 | 8.498 |
+| domain_base | 6.495 | 11.074 |
+| domain_kd | **6.067** | 10.918 |
+| replay_kd | 6.174 | **9.216** |
+| general_base | 9.644 | **7.309** |
+
+### 5. 判定与解释
+
+- 10% replay 把领域 H1 效应保留从 20% 时的 36.4% 提高到 **74.3%**，但通用回归差距缩小从
+  20% 时的 62.8% 降到 **42.2%**；两项预注册阈值均未通过 → **verdict = `not_confirmed`**；
+- 结合 #21b：在 `{10%, 20%}` 两档中，10% 更接近保留目标、20% 满足遗忘缓解目标，但
+  **没有一档同时满足 benefit（≥50% gap 缩小）与 retention（≥80% H1 保留）**；
+  若继续需要新预注册（如 15% 或课程式 replay），不能把本结果包装成 confirmed；
+- 完整可验证数据包：`domain_replay_10_blocks.npz`（30 个原始 per-block CE 数组，
+  SHA256 `395351c2d947e9b00fee0880a6ff37822e1f71efe94aa9c6523f48f68f27356d`）、
+  provenance（data_match=true、指纹/命令/产物 SHA）、manifest（13 checkpoint SHA/T4 环境）、
+  教师 JSON；`verify_replay.py` 传入 `domain_replay_10_*` 路径 + `--check-fingerprints` 退出 0；
+  checkpoints 位于 Kaggle 输出 `domain_replay10_out/checkpoints/`（不提交 git）。

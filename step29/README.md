@@ -167,3 +167,22 @@ replay_kd / general_base）× 3 seeds + 领域教师；数据 8 个 SHA256 与 #
 - checkpoints 位于 Kaggle 输出 `domain_replay_out/checkpoints/`（13 个 `.pt`，SHA256 在 manifest），
   不提交 git；旧 #21/E2 数据可验证程度见 `docs/research/distillation-verifiable-data.md`。
 - 测试：`tests/test_step29_replay.py`（7 项，含归档数据重算）。
+
+## #21c Replay 10% 混合领域蒸馏（2026-12-21，Kaggle T4，完整可验证数据包）
+
+预注册见 `docs/research/domain-distillation-replay-10.md`。与 #21b 唯一差异：Replay 比例 10%
+（900 domain + 100 general batch，10-step 循环）；数据 8 SHA 与 #21 provenance 全匹配，教师门槛通过。
+
+| 项 | 值 |
+|---|---|
+| Benefit（general test） | `replay_kd − domain_kd` ΔCE **−0.1695**，CI **[−0.1774, −0.1618]**，3 seeds 全 <0；gap 0.4013 → 0.2318，缩小 **42.2%**（要求 ≥50%）→ failed |
+| Retention（domain test） | `replay_kd − domain_base` ΔCE **−0.0506**，CI **[−0.0519, −0.0492]**，3 seeds 全 <0；保留 **74.3%** H1（要求 ≥80%）→ failed |
+| 顶层 verdict | **not_confirmed** |
+| PPL（domain / general test） | replay_kd **6.174 / 9.216**；domain_kd 6.067 / 10.918；domain_base 6.495 / 11.074；general_base 9.644 / 7.309 |
+
+对比 #21b（20%）：10% 提高领域保留（36.4%→74.3%）但通用回归缓解下降（62.8%→42.2%）；
+两档均未同时满足两项阈值。完整可验证数据包：`results/domain_replay_10.json`、
+`domain_replay_10_blocks.npz`（SHA256 `395351c2…`）、`domain_replay_10_provenance.json`、
+`domain_replay_10_manifest.json`、`domain_replay_10_teacher.json`；验证：
+`.env/bin/python step29/verify_replay.py --result step29/results/domain_replay_10.json --blocks step29/results/domain_replay_10_blocks.npz --provenance step29/results/domain_replay_10_provenance.json --check-fingerprints` → 退出 0；
+checkpoints 在 Kaggle 输出 `domain_replay10_out/checkpoints/`（13 个，SHA 在 manifest）。
