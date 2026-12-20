@@ -24,7 +24,7 @@
 | 18 | 量化 | 章节 | step15 | ✅ |
 | 19 | 推理服务 | 章节 | step17 | ✅ |
 | 20 | 评估/A-B | 章节 | step16 | ✅ |
-| 21 | 小模型专项 | 并入 | step19 + step29/domain_distill.py | ✅ 长度外推已验；领域蒸馏 confirmed（H1/H2，2026-12-20） |
+| 21 | 小模型专项 | 并入 | step19 + step29/domain_distill.py | ✅ 长度外推已验；领域蒸馏 confirmed（H1/H2，2026-12-20）；#21b Replay 复测 partial（遗忘缓解 62.8%，领域保留 36.4%） |
 | 22 | 路由/级联 | 并入 | step28 | ✅ 已实现（40 题） |
 | 23 | 在线学习 | 并入 | step27/online_update.py | ✅ 反馈→门禁→promote/reject→rollback（2026-12-19，非参数化对象；见 online-learning.md） |
 | 24 | 产品化闭环 | 章节 | step23 | ✅ |
@@ -50,5 +50,6 @@
 | 领域续训（原 Step 15） | `step12/domain_adapt.py` | 差异增益 +13.3pp（领域臂 vs 通用臂）；基座欠训，两类都提升 |
 | 蒸馏（原 Step 17） | `step29/distill.py` | v2 **confirmed**：WikiText-103 三方切分 + 有效教师门槛通过（dev PPL 5.15 vs 7.20），test PPL 蒸馏 6.782 vs 基线 7.192，ΔCE −0.0588 CI [−0.0601,−0.0573]（3 seeds 全 <0）；原/v1 负结果留档 |
 | 领域蒸馏（#21） | `step29/domain_distill.py` | **confirmed**：IMDb 有效教师门槛通过；H1 ΔCE −0.0681 CI [−0.0694,−0.0668]，H2 ΔCE −0.4634 CI [−0.4697,−0.4572]；通用 test 回归 +0.4013（诊断） |
+| 领域蒸馏 Replay（#21b） | `step29/domain_replay.py` | **partial**（预注册）：通用 gap 缩小 62.8%（benefit passed），领域仅保留 36.4% H1（retention failed）；完整可验证数据包见 `distillation-verifiable-data.md` |
 
 其余“并入”项（22/31/32）的规格已在 `steps-25-29-plan.md`；#21 领域蒸馏已由 `step29/domain_distill.py` 补齐（2026-12-20），#23 在线学习已由 `step27/online_update.py` 补齐（2026-12-19）。选修（26/28）与不设章节（29/35）不再补规划。

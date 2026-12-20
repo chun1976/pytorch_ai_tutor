@@ -253,6 +253,9 @@ torch-ai-tutor/
 │   ├── domain_corpus.py       # #21 IMDb clean/dedupe/3-way split
 │   ├── domain_distill.py      # #21 H1/H2 domain KD vs domain/general CE
 │   ├── domain_distill_kernel.py # #21 Kaggle T4 kernel
+│   ├── domain_replay.py       # #21b 80/20 replay + verifiable blocks/verdicts
+│   ├── domain_replay_kernel.py # #21b Kaggle T4 kernel
+│   ├── verify_replay.py       # #21b raw-block recomputation verifier
 │   ├── kaggle_kernel.py       # GPU run entry
 │   └── README.md
 ├── experiments/               # cross-step experiments
@@ -426,5 +429,5 @@ For each step, verify:
 | 26 | 7 .py files | README.md | synthetic corpus | Four scopes, dedup, supersede margin 0.1, TTL archive, append-only log + rebuildable SQLite/vector index. RQ-02 inconclusive; RQ-02b confirmed (1.00 vs 0.688). E5: scoped 0.867 vs unscoped 0.467 vs flat 0.067 (CI exclude 0), conflict 2/2. 19 tests. |
 | 27 | 5 .py + objects | README.md | JSON objects | Knowledge objects as versioned callable units: signature, semver pinning, trace, verifier, failure containment. #23 online update: feedback→bounded synthesis→CI+zero-regression gate→promote/reject→idempotent rollback; event-log replay; Round1 promote v1.1.0 (Δ+1.0 CI [1,1]), Round2 v1.2.0 reject regression, rollback v1.0.0 → confirmed. 13 tests. |
 | 28 | 6 .py files | README.md | local KB | Two-level routing: small executor handles 75% of tasks, `unavailable` escalates once; hard errors never retry; cooperative cancel; A2A-subset peer. 40 tasks: completion 1.00 = 1.00, cost 3.00 → 1.75 (CI excludes 0), escalation 0.25. 8 tests. |
-| 29 | 14 .py files + configs | README.md | synthetic tasks + step27 objects + IMDb/WikiText | Four arms x 40 tasks: baseline 0.00, memory 0.25, skills 0.75, both 0.975 (CI [0.925, 1.0]); calls 1.75 → 1.52; one skill accepted / one rejected; rollback to 0.00. E2 v1 negative; E2 v2 (WikiText-103 tri-split, effective-teacher gate + 3 seeds, T4): gate ΔCE −0.3345 CI [−0.3387,−0.3301]; test PPL 6.782 vs 7.192, ΔCE −0.0588 CI [−0.0601,−0.0573] → **confirmed**. #21 domain distillation (IMDb + WikiText, shared tokenizer, gate passed): H1 ΔCE −0.0681 CI [−0.0694,−0.0668] vs domain_base, H2 ΔCE −0.4634 CI [−0.4697,−0.4572] vs general_base → **confirmed**; general test regression +0.4013 recorded. 16 tests. |
+| 29 | 17 .py files + configs | README.md | synthetic tasks + step27 objects + IMDb/WikiText | Four arms x 40 tasks: baseline 0.00, memory 0.25, skills 0.75, both 0.975 (CI [0.925, 1.0]); calls 1.75 → 1.52; one skill accepted / one rejected; rollback to 0.00. E2 v1 negative; E2 v2 confirmed (gate ΔCE −0.3345; test ΔCE −0.0588 CI [−0.0601,−0.0573]); #21 domain distillation confirmed (H1 ΔCE −0.0681; H2 −0.4634; general regression +0.4013); #21b replay partial (gap reduction 62.8%, domain retention 36.4%, benefit only); full verifiable package blocks.npz+manifest+verify. 23 tests. |
 | action | 6 files | (no dedicated doc) | None (live camera) | Most polished practical project. Motion detection + auto-labeling. |

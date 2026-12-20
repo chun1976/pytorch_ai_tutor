@@ -90,3 +90,4 @@
 3. Step 01/02/07 教程已补齐；Step 17 ONNX/TensorRT 评估结论为不设章节（`docs/guides/edge-deploy.md`）。
 4. E2 复测 v2 已完成（2026-12-18）：见 `docs/research/E2-retest-2.md`；后续扩展需新预注册。
 5. #23 在线学习已完成（2026-12-19，`step27/online_update.py`）；#21 领域蒸馏已完成（2026-12-20，`step29/domain_distill.py`，H1/H2 confirmed，通用集回归留档）；路线图并入项按 `roadmap-matrix.md` 全部补齐。
+6. #21b Replay 复测（2026-12-20）为 `partial`：通用回归缩小 62.8%，领域 H1 仅保留 36.4%；完整可验证数据包见 `docs/research/distillation-verifiable-data.md`；如需更小 replay 比例应另立新预注册。

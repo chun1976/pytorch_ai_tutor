@@ -92,3 +92,4 @@
 
 - [x] **#23 在线学习**（2026-12-19，`step27/online_update.py`，CPU）：有界反馈诱导候选 → CI+零回归门禁 → promote/reject → 幂等 rollback/事件重放；verdict confirmed（合成任务，非权重更新）。证据：`step27/results/online.json`、`docs/research/online-learning.md`。
 - [x] **#21 领域蒸馏**（2026-12-20，T4，`step29/domain_distill.py`）：IMDb 领域 + 共享 tokenizer + 有效教师门槛；H1 ΔCE −0.0681 CI [−0.0694, −0.0668]，H2 ΔCE −0.4634 CI [−0.4697, −0.4572] → confirmed；通用 test 回归 +0.4013 留档。
+- [x] **#21b Replay 混合领域蒸馏**（2026-12-20，T4，`step29/domain_replay.py`）：80/20 replay；benefit 通用回归 gap 缩小 62.8%（ΔCE −0.2522 CI [−0.2624,−0.2418]），retention 仅保留 36.4% H1（ΔCE −0.0248），顶层 **partial**；完整可验证数据包（blocks.npz/manifest/verify）已归档。

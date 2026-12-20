@@ -124,6 +124,78 @@
 
 ---
 
-## 结果（跑完后填写）
+## 结果（2026-12-20，Kaggle T4，单次运行）
 
-待运行。
+结果：`step29/results/domain_replay.json`；**verdict = partial**（benefit 通过，retention 未达 ≥80% 门槛）。训练+评测耗时 **833.5 s**（≤30 分钟）；数据重建 8 个 SHA256 与 #21 provenance **全部匹配**（`data_match.all_match=true`）。
+
+### 1. 数据、教师门槛与预算
+
+- 重建 IMDb/WikiText-103/共享 tokenizer 的 8 个 SHA256 与 #21 provenance 全部一致；
+  domain train/dev/test = 8,799,277 / 399,815 / 399,195 字符；general train = 8,799,753 字符；
+- 教师：9,859,968 参数，1,200 步，domain dev best loss 1.4873；
+- 有效教师门槛（domain dev，3,125 块）：`teacher − domain_base_mean` ΔCE **−0.346687**，
+  CI **[−0.349784, −0.343527]** → 通过；
+- 学生：12 个 508,544 参数模型（4 臂 × 3 seeds），1000 步 / batch 8 / seq 128；
+  replay 调度实际为 800 domain batch + 200 general batch（20%）。
+
+### 2. Benefit（遗忘缓解，general test，3,136 块）
+
+| seed | replay_kd PPL | domain_kd PPL | ΔCE（replay − domain_kd） | 95% CI |
+|---|---|---|---|---|
+| 42 | 8.650 | 10.980 | −0.238501 | [−0.248057, −0.228731] |
+| 43 | 8.334 | 10.751 | −0.254729 | [−0.265083, −0.244081] |
+| 44 | 8.472 | 11.024 | −0.263327 | [−0.274338, −0.252233] |
+| **合并** | **8.484（均值）** | **10.918（均值）** | **−0.252186** | **[−0.262355, −0.241828]** |
+
+- 3 seeds 均值全 <0，CI 上界 <0；`gap_domain = 0.401319`，`gap_replay = 0.149134`，
+  `gap_reduction = 0.628391`（**回归差距缩小 62.8% ≥50%**）；
+- **benefit = passed**。general_base PPL 7.309、teacher 8.498（复习：replay 把 domain_kd 的
+  10.918 拉回 8.484，但尚未回到 general_base 的 7.309）。
+
+### 3. Retention（领域收益保留，domain test，3,121 块）
+
+| seed | replay_kd PPL | domain_base PPL | ΔCE（replay − base） | 95% CI |
+|---|---|---|---|---|
+| 42 | 6.445 | 6.599 | −0.023524 | [−0.025443, −0.021540] |
+| 43 | 6.176 | 6.380 | −0.032382 | [−0.034240, −0.030442] |
+| 44 | 6.388 | 6.507 | −0.018460 | [−0.020285, −0.016620] |
+| **合并** | **6.336（均值）** | **6.495（均值）** | **−0.024789** | **[−0.026050, −0.023493]** |
+
+- 3 seeds 均值全 <0、CI 上界 <0；但 `ΔH1_control = −0.068102`，
+  预注册门槛 `Δreplay_vs_base ≤ 0.8 × ΔH1_control = −0.054482`；
+  实际 `−0.024789` 只保留 **36.4%** 的 H1 效应幅度（`0.024789/0.068102 ≈ 0.364`），
+  未达到 ≥80% → **retention = failed**。
+
+### 4. 其他臂 PPL 与参考
+
+| 模型 | domain test PPL | general test PPL |
+|---|---|---|
+| teacher | 4.616 | 8.498 |
+| domain_base | 6.495 | 11.074 |
+| domain_kd | **6.067** | 10.918 |
+| replay_kd | 6.336 | **8.484** |
+| general_base | 9.644 | **7.309** |
+
+（reference：`domain_kd vs domain_base` domain test H1 control ΔCE −0.068102；replay_kd vs
+general_base domain test 见 JSON `reference.h2_replay_vs_general_base`。）
+
+### 5. 判定与解释
+
+- 预注册判定：benefit 通过但 retention 未达 ≥80% → **verdict = `partial`**（不写成 confirmed）；
+- 工程含义：20% CE replay 以明显减小领域收益为代价，把通用回归差距缩小 62.8%；
+  这验证了“replay 能缓解遗忘”，但也说明当前 80/20 配比并未同时满足预注册的
+  “保留 ≥80% 领域收益”目标；
+- 若继续研究，下一步应作为新预注册实验测试更小 replay 比例/回放课程，不能把本结果包装成 confirmed。
+
+### 6. 完整可验证数据包（已归档）
+
+- `step29/results/domain_replay.json`：上述全部汇总与 per-seed 结果；
+- `step29/results/domain_replay_blocks.npz`：**30 个原始 per-block CE 数组**（gate dev + 12 学生与教师在
+  domain/general test），SHA256 `a17e4299b485018d37dc1160a9ac85dfb1c544fba651a7fee40cf05eaa98e855`；
+- `step29/results/domain_replay_provenance.json`：8 个数据 SHA 与 `data_match=true`、代码指纹、命令与产物 SHA；
+- `step29/results/domain_replay_manifest.json`：Python/PyTorch 2.11.0+cu130/Tesla T4、13 个 checkpoint
+  （12 学生 + 教师）的 SHA256 与路径；
+- `step29/results/domain_replay_teacher.json`：教师训练记录；
+- 校验：`.env/bin/python step29/verify_replay.py --check-fingerprints` 退出码 0（gate/benefit/retention/PPL
+  全部由 `.npz` 重算且 SHA/指纹一致）；
+- Checkpoints 位于 Kaggle 输出 `domain_replay_out/checkpoints/`，不在 git 中，manifest 已记录 SHA256。

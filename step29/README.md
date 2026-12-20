@@ -146,3 +146,24 @@ kernel 会先补 tokenizer，再用 `configs/cloud.yaml` 跑完整四阶段。
 代码：`domain_corpus.py`、`domain_distill.py`、`domain_distill_kernel.py`；结果：
 `results/domain_distill.json`、`domain_distill_teacher.json`、`domain_distill_provenance.json`；
 测试：`tests/test_step29_domain.py`（5 项）。
+
+## #21b Replay 混合领域蒸馏（2026-12-20，Kaggle T4，完整可验证数据包）
+
+预注册见 `docs/research/domain-distillation-replay.md`。同内核 4 臂（domain_base / domain_kd /
+replay_kd / general_base）× 3 seeds + 领域教师；数据 8 个 SHA256 与 #21 provenance 全部匹配。
+
+| 项 | 值 |
+|---|---|
+| 有效教师门槛（3,125 块） | ΔCE **−0.3467**，CI **[−0.3498, −0.3435]** → 通过 |
+| Benefit（general test） | `replay_kd − domain_kd` ΔCE **−0.2522**，CI **[−0.2624, −0.2418]**，3 seeds 全 <0；gap_domain 0.4013 → gap_replay 0.1491，回归差距缩小 **62.8%** → passed |
+| Retention（domain test） | `replay_kd − domain_base` ΔCE **−0.0248**，CI **[−0.0261, −0.0235]**，3 seeds 全 <0；但仅保留 **36.4%** H1 效应（预注册要求 ≥80%）→ failed |
+| 顶层 verdict | **partial**（遗忘缓解通过；领域收益保留未达标） |
+| PPL（domain / general test） | replay_kd **6.336 / 8.484**；domain_kd 6.067 / 10.918；domain_base 6.495 / 11.074；general_base 9.644 / 7.309 |
+
+完整可验证数据包：
+- `results/domain_replay.json`、`domain_replay_blocks.npz`（30 个原始 per-block CE 数组，SHA256 `a17e4299…`）、
+  `domain_replay_provenance.json`、`domain_replay_manifest.json`、`domain_replay_teacher.json`；
+- 校验命令 `.env/bin/python step29/verify_replay.py --check-fingerprints` → 退出码 0；
+- checkpoints 位于 Kaggle 输出 `domain_replay_out/checkpoints/`（13 个 `.pt`，SHA256 在 manifest），
+  不提交 git；旧 #21/E2 数据可验证程度见 `docs/research/distillation-verifiable-data.md`。
+- 测试：`tests/test_step29_replay.py`（7 项，含归档数据重算）。

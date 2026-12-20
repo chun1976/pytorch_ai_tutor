@@ -52,13 +52,19 @@ A：部分 smoke/实验会重写结果 JSON/CSV。提交前用 `git status` 检�
 A：`ONLY=step25 make smoke`、`TIMEOUT=1800 make smoke`；日志在 `smoke_logs/`，失败时脚本会打印对应日志末尾。
 
 **Q：测试全量有多少项？**
-A：当前为 **631 passed**（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
+A：当前为 **638 passed**（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
 
 **Q：Step 15/23 checkpoint 不能互相加载？**
 A：模型架构/键名不同（如 `model` vs `model_state_dict`），不要跨 step 传入；使用各 step 自己的 checkpoint 目录，或在适配层显式转换。
 
 **Q：Step 27 的“在线学习”会更新模型权重吗？**
 A：不会。本课程的 #23 在线学习是非参数化对象/技能版本演化：反馈 → 有界候选合成 → 留出 CI + 回归守护门禁 → promote/reject → 可审计回滚（`step27/online_update.py`）；权重在线更新与灰度/漂移监控属于边界外。详见 `docs/research/online-learning.md`。
+
+**Q：#21b Replay 的结果为什么是 partial，而不是 confirmed？**
+A：预注册要求“通用回归差距缩小 ≥50%（benefit）”**且**“领域 H1 效应保留 ≥80%（retention）”同时满足。20% CE Replay 把通用 gap 缩小了 62.8%（benefit 通过），但领域 H1 只保留 36.4%（retention 未达标），所以按预注册判为 `partial`，不写成 confirmed。详见 `docs/research/domain-distillation-replay.md`。
+
+**Q：什么是“完整可验证数据包”？旧 E2/#21 有吗？**
+A：#21b 起归档汇总 JSON + 原始 `domain_replay_blocks.npz`（30 个块级 CE 数组）+ provenance/manifest（数据/代码/checkpoint SHA）+ 独立校验脚本 `step29/verify_replay.py`（从 npz 重算 gate/CI/PPL/verdict）；checkpoints 在 Kaggle 输出并由 manifest 记录 SHA。旧 E2 v2/#21 只有聚合指标与数据 SHA，没有 per-block 数组与 checkpoint，无法从 JSON 重算 CI；清单见 `docs/research/distillation-verifiable-data.md`。
 
 **Q：#21 领域蒸馏与 E1 领域续训、E2 蒸馏有什么区别？**
 A：E1 是继续预训练不蒸馏；E2 是通用 WikiText 上的蒸馏；#21 领域蒸馏在 IMDb 领域语料上验证两件事：H1 领域内 KD 优于同领域 CE 基线，H2 领域模型优于同预算通用 CE 基线。结果见 `docs/research/domain-distillation.md`（通用集回归 +0.4013 已如实记为 trade-off）。

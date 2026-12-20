@@ -125,3 +125,15 @@ python compare.py --out results/distill_compare.json
 - H2（domain_kd vs general_base）：PPL 6.067 vs 9.644，ΔCE −0.4634 CI [−0.4697, −0.4572] → confirmed；
 - 通用 test 回归诊断：domain_kd 10.918 vs general_base 7.309，ΔCE +0.4013 CI [0.3880, 0.4141]（trade-off 如实记录）。
 - 详见 `docs/research/domain-distillation.md` 与 `step29/README.md`；结果 `step29/results/domain_distill.json`。
+
+---
+
+## #21b Replay 混合领域蒸馏（2026-12-20，T4，partial）
+
+- 在 #21 的 IMDb 领域 KD 中按 5-step 循环混入 20% 通用 WikiText batch（通用 batch 只用 CE）；
+- 结果：`verdict = partial` —— 通用 test 回归 gap 缩小 62.8%（ΔCE `replay−domain_kd` −0.2522，
+  CI [−0.2624, −0.2418]，benefit passed），但领域 test 仅保留 36.4% H1 效应（ΔCE −0.0248，
+  CI [−0.0261, −0.0235]，预注册要求 ≥80%，retention failed）；
+- 完整可验证数据包（原始 30 个 per-block CE 数组 + 13 checkpoint SHA + manifest + 校验脚本）：
+  `docs/research/distillation-verifiable-data.md`；预注册/结果见
+  `docs/research/domain-distillation-replay.md` 与 `step29/results/domain_replay.json`。
