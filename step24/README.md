@@ -147,3 +147,12 @@ python compare.py --out results/distill_compare.json
 - 与 #21b 20%（gap 缩小 62.8%，保留 36.4%）合并看，10%/20% 均未同时满足 benefit 与 retention；
 - 完整可验证数据包（30 个 per-block 数组 + 13 checkpoint SHA + manifest + verify）：
   `docs/research/distillation-verifiable-data.md`；结果 `step29/results/domain_replay_10.json`。
+
+---
+
+## #21d Late-Replay 课程（2026-12-21，T4，partial）
+
+- 前 500 步纯 domain KD，后 500 步 20% replay（总 10% replay 预算）；
+- benefit 通过（gap 缩小 58.8%，ΔCE −0.2362 CI [−0.2450,−0.2273]），retention 72.9% 未达 80%（ΔCE −0.0496 CI [−0.0510,−0.0483]）→ `verdict = partial`；
+- 三档（uniform 20 / uniform 10 / late 10）均未同时满足 benefit+retention；完整可验证数据包见
+  `docs/research/distillation-verifiable-data.md` 与 `step29/results/domain_replay_late.json`。

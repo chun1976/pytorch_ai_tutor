@@ -24,7 +24,7 @@
 | 18 | 量化 | 章节 | step15 | ✅ |
 | 19 | 推理服务 | 章节 | step17 | ✅ |
 | 20 | 评估/A-B | 章节 | step16 | ✅ |
-| 21 | 小模型专项 | 并入 | step19 + step29/domain_distill.py | ✅ 长度外推已验；领域蒸馏 confirmed（H1/H2，2026-12-20）；#21b Replay 20% partial（gap −62.8%，保留 36.4%）；#21c Replay 10% not_confirmed（gap −42.2%，保留 74.3%） |
+| 21 | 小模型专项 | 并入 | step19 + step29/domain_distill.py | ✅ 长度外推已验；领域蒸馏 confirmed（H1/H2，2026-12-20）；#21b Replay 20% partial（gap −62.8%，保留 36.4%）；#21c Replay 10% not_confirmed（gap −42.2%，保留 74.3%）；#21d Late-Replay partial（gap −58.8%，保留 72.9%） |
 | 22 | 路由/级联 | 并入 | step28 | ✅ 已实现（40 题） |
 | 23 | 在线学习 | 并入 | step27/online_update.py | ✅ 反馈→门禁→promote/reject→rollback（2026-12-19，非参数化对象；见 online-learning.md） |
 | 24 | 产品化闭环 | 章节 | step23 | ✅ |
@@ -52,5 +52,6 @@
 | 领域蒸馏（#21） | `step29/domain_distill.py` | **confirmed**：IMDb 有效教师门槛通过；H1 ΔCE −0.0681 CI [−0.0694,−0.0668]，H2 ΔCE −0.4634 CI [−0.4697,−0.4572]；通用 test 回归 +0.4013（诊断） |
 | 领域蒸馏 Replay（#21b） | `step29/domain_replay.py` | **partial**（预注册）：通用 gap 缩小 62.8%（benefit passed），领域仅保留 36.4% H1（retention failed）；完整可验证数据包见 `distillation-verifiable-data.md` |
 | 领域蒸馏 Replay 10%（#21c） | `step29/domain_replay10.py` | **not_confirmed**：gap 缩小 42.2%（<50%），领域保留 74.3%（<80%）；10%/20% 均未同时过阈值；完整可验证数据包见 `distillation-verifiable-data.md` |
+| 领域蒸馏 Late-Replay（#21d） | `step29/domain_replay_late.py` | **partial**：gap 缩小 58.8%（≥50%），领域保留 72.9%（<80%）；三档均未同时过阈值；完整可验证数据包见 `distillation-verifiable-data.md` |
 
 其余“并入”项（22/31/32）的规格已在 `steps-25-29-plan.md`；#21 领域蒸馏已由 `step29/domain_distill.py` 补齐（2026-12-20），#23 在线学习已由 `step27/online_update.py` 补齐（2026-12-19）。选修（26/28）与不设章节（29/35）不再补规划。

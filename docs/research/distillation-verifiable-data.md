@@ -14,6 +14,7 @@
 | #21 领域蒸馏（confirmed） | `step29/results/domain_distill.json` | 无（只有聚合/曲线） | 无 | `domain_distill_provenance.json`（8 文件 SHA + 指纹） | 否（需重跑） |
 | **#21b Replay（partial）** | `step29/results/domain_replay.json` | **有：`domain_replay_blocks.npz`（30 数组）** | **有：Kaggle 输出 `domain_replay_out/checkpoints/`（13 个 `.pt`，manifest 记 SHA）** | `domain_replay_provenance.json` + `domain_replay_manifest.json` | **是：`step29/verify_replay.py`** |
 | **#21c Replay 10%（not_confirmed）** | `step29/results/domain_replay_10.json` | **有：`domain_replay_10_blocks.npz`（30 数组）** | **有：Kaggle 输出 `domain_replay10_out/checkpoints/`（13 个 `.pt`，manifest 记 SHA）** | `domain_replay_10_provenance.json` + `domain_replay_10_manifest.json` | **是：`step29/verify_replay.py`（传 `_10` 路径）** |
+| **#21d Late-Replay（partial）** | `step29/results/domain_replay_late.json` | **有：`domain_replay_late_blocks.npz`（30 数组）** | **有：Kaggle 输出 `domain_replay_late_out/checkpoints/`（13 个 `.pt`，manifest 记 SHA）** | `domain_replay_late_provenance.json` + `domain_replay_late_manifest.json` | **是：`step29/verify_replay.py`（传 `_late` 路径）** |
 
 > E2 v2 / #21 没有保存 per-block 原始数组与模型 checkpoint，因此只能复核已归档的汇总指标
 > 与 SHA/指纹；若需从原始数组重算 CI 或复现 logits，必须重跑（属于未来独立任务，旧结果不改写）。
@@ -87,7 +88,27 @@
   ```
   返回码 0（由 npz 重算 gate/benefit/retention/PPL/verdict 并核对 SHA/指纹）。
 
-## 6. 验证原则
+## 6. #21d Late-Replay 课程（2026-12-21，完整可验证数据包）
+
+- 汇总：`step29/results/domain_replay_late.json`（`verdict=partial`；benefit gap_reduction 58.8%、
+  retention 72.9% <80%）；
+- 原始块：`step29/results/domain_replay_late_blocks.npz`（30 数组，SHA256
+  `d78f7b560a4a61dbd83d1e2013be70934d446c2ba4488c6c56e5bb971c2097b7`）；
+- 来源/清单/教师：`domain_replay_late_provenance.json`、`domain_replay_late_manifest.json`、
+  `domain_replay_late_teacher.json`；data_match=true；13 checkpoint SHA/路径在 manifest；
+- checkpoints 在 Kaggle 输出 `waynechun/torch-ai-tutor-domain-replay-late` 的
+  `domain_replay_late_out/checkpoints/`（不提交 git）；
+- 校验命令：
+  ```bash
+  .env/bin/python step29/verify_replay.py \
+    --result step29/results/domain_replay_late.json \
+    --blocks step29/results/domain_replay_late_blocks.npz \
+    --provenance step29/results/domain_replay_late_provenance.json \
+    --check-fingerprints
+  ```
+  返回码 0。
+
+## 7. 验证原则
 
 - 每个结论以 `step*/results/` 的 JSON 为准；数值与 CI 必须能追溯到脚本/数据 SHA/指纹；
 - 只有 #21b 起具备“原始块 + checkpoint + manifest + 独立校验脚本”；

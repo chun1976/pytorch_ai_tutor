@@ -92,3 +92,4 @@
 5. #23 在线学习已完成（2026-12-19，`step27/online_update.py`）；#21 领域蒸馏已完成（2026-12-20，`step29/domain_distill.py`，H1/H2 confirmed，通用集回归留档）；路线图并入项按 `roadmap-matrix.md` 全部补齐。
 6. #21b Replay 复测（2026-12-20）为 `partial`：通用回归缩小 62.8%，领域 H1 仅保留 36.4%；完整可验证数据包见 `docs/research/distillation-verifiable-data.md`；如需更小 replay 比例应另立新预注册。
 7. #21c Replay 10%（2026-12-21）为 `not_confirmed`：gap 缩小 42.2%、领域保留 74.3%，两项阈值均未过；10%/20% 两档均未同时满足 benefit+retention，继续需新预注册（如 15%/课程式 replay）。
+8. #21d Late-Replay 课程（2026-12-21）为 `partial`：benefit 通过（gap 缩小 58.8%），retention 72.9% 未达 80%；uniform20/uniform10/late10 三档均未同时满足两阈值，继续需新预注册（如不同 replay 损失/配比或参数隔离）。

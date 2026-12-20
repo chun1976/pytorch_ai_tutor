@@ -186,3 +186,22 @@ replay_kd / general_base）× 3 seeds + 领域教师；数据 8 个 SHA256 与 #
 `domain_replay_10_manifest.json`、`domain_replay_10_teacher.json`；验证：
 `.env/bin/python step29/verify_replay.py --result step29/results/domain_replay_10.json --blocks step29/results/domain_replay_10_blocks.npz --provenance step29/results/domain_replay_10_provenance.json --check-fingerprints` → 退出 0；
 checkpoints 在 Kaggle 输出 `domain_replay10_out/checkpoints/`（13 个，SHA 在 manifest）。
+
+## #21d Late-Replay 课程（2026-12-21，Kaggle T4，完整可验证数据包）
+
+预注册见 `docs/research/domain-distillation-replay-late.md`。前 500 步纯 domain KD，后 500 步按
+20% replay（总 100 general / 900 domain = 10% 总预算）；数据 8 SHA 与 #21 全匹配，教师门槛通过。
+
+| 项 | 值 |
+|---|---|
+| Benefit（general test） | `replay_kd − domain_kd` ΔCE **−0.2362**，CI **[−0.2450, −0.2273]**，3 seeds 全 <0；gap 0.4013 → 0.1652，缩小 **58.8%**（≥50%）→ passed |
+| Retention（domain test） | `replay_kd − domain_base` ΔCE **−0.0496**，CI **[−0.0510, −0.0483]**，3 seeds 全 <0；保留 **72.9%** H1（<80%）→ failed |
+| 顶层 verdict | **partial** |
+| PPL（domain / general test） | replay_kd **6.180 / 8.621**；domain_kd 6.067 / 10.918；domain_base 6.495 / 11.074；general_base 9.644 / 7.309 |
+
+三档对比：uniform 20%（62.8% / 36.4%，partial）、uniform 10%（42.2% / 74.3%，not_confirmed）、
+late 10% total（58.8% / 72.9%，partial）——均未同时达到 benefit≥50% 且 retention≥80%。
+完整可验证数据包：`results/domain_replay_late.json`、`domain_replay_late_blocks.npz`（SHA256 `d78f7b56…`）、
+`domain_replay_late_provenance.json`、`domain_replay_late_manifest.json`、`domain_replay_late_teacher.json`；
+`verify_replay.py` 传 `domain_replay_late_*` 路径 + `--check-fingerprints` 退出 0；checkpoints 在 Kaggle 输出
+`domain_replay_late_out/checkpoints/`（13 个，SHA 在 manifest）。

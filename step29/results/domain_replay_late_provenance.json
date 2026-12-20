@@ -1,0 +1,194 @@
+{
+  "fingerprints": {
+    "step29/domain_replay_late.py": "417eacd56c",
+    "step29/domain_replay_late_kernel.py": "71a80dd5f9",
+    "step29/domain_corpus.py": "eea923a1ce",
+    "step29/domain_distill.py": "85b22e4a85",
+    "step29/distill.py": "b9d4249c4b",
+    "step29/e2_retest_v2.py": "a39141fbfb",
+    "step18/build_corpus.py": "70c8454eeb",
+    "step12/train_pretrain.py": "d22db6a0a3",
+    "step12/tokenizer.py": "bb9c753258",
+    "step12/model.py": "7f8a14f711"
+  },
+  "repo_version": "f9fc1fb",
+  "corpus_stats": {
+    "domain": {
+      "source": "stanfordnlp/imdb",
+      "raw_train_reviews": 25000,
+      "raw_test_reviews": 25000,
+      "unique_train_reviews": 24902,
+      "unique_test_reviews": 24676,
+      "split": "train/dev/test",
+      "seed": 42,
+      "train_chars": 8799277,
+      "dev_chars": 399815,
+      "test_chars": 399195,
+      "train_lines": 6788,
+      "dev_lines": 302,
+      "test_lines": 332,
+      "target_train_chars": 8800000,
+      "target_dev_chars": 400000,
+      "target_test_chars": 400000,
+      "overlap_train_dev": 0,
+      "overlap_train_test": 0,
+      "overlap_dev_test": 0,
+      "overlap_lines": 0,
+      "name": "imdb_reviews_domain",
+      "sha256": {
+        "train.txt": "98d1bdce460bd645f4b548156e3cf648cf095caa80c0d09edfdebf289b8eb16c",
+        "dev.txt": "fde7a5022187a083b2955765d3ad8d1b8f3677072aa72fd6ef173580cb23c070",
+        "test.txt": "2b6ddc44d632366e20bf867f99aea2be3735a1922c8d1b76786fd42b567489df"
+      },
+      "generated_at": "2026-12-20T17:46:09Z"
+    },
+    "general": {
+      "name": "wikitext103_general",
+      "source": "hf",
+      "source_chars": 87286461,
+      "unique_lines": 408487,
+      "split": "95/2.5/2.5",
+      "train_chars": 8799753,
+      "dev_chars": 399963,
+      "test_chars": 399689,
+      "train_lines": 40826,
+      "dev_lines": 1875,
+      "test_lines": 1839,
+      "train_repeat_rounds": 1,
+      "dev_repeat_rounds": 1,
+      "test_repeat_rounds": 1,
+      "target_train_chars": 8800000,
+      "target_dev_chars": 400000,
+      "target_test_chars": 400000,
+      "seed": 42,
+      "overlap_train_dev": 0,
+      "overlap_train_test": 0,
+      "overlap_dev_test": 0,
+      "overlap_lines": 0
+    }
+  },
+  "sha256": {
+    "domain/train.txt": "98d1bdce460bd645f4b548156e3cf648cf095caa80c0d09edfdebf289b8eb16c",
+    "domain/dev.txt": "fde7a5022187a083b2955765d3ad8d1b8f3677072aa72fd6ef173580cb23c070",
+    "domain/test.txt": "2b6ddc44d632366e20bf867f99aea2be3735a1922c8d1b76786fd42b567489df",
+    "general/train.txt": "25bc9abcb8c765e599efd0e82bc77d5296fc2d0ad2f7fdbe7a18adc99002b71f",
+    "general/dev.txt": "96bdc533065bd5fc653f0beaf89d827599babbc47df2b08bd261ef8efd9e5f2a",
+    "general/test.txt": "4e9abad4f4879eec5dcc87eb9c776672305a470e103fc903c5f6c60cc3af9320",
+    "tokenizer.json": "9d58f0e00a308e61769a216ff572baae17f4c6fe45e058d539ba2e92e36193d5",
+    "shared_train.txt": "81ef9f63cae8cf4b2509bbdf84b14cc22e9576adbcec38afb68dee3f5eb2d1ab"
+  },
+  "data_match": {
+    "source": "step29/results/domain_distill_provenance.json",
+    "keys": [
+      "domain/train.txt",
+      "domain/dev.txt",
+      "domain/test.txt",
+      "general/train.txt",
+      "general/dev.txt",
+      "general/test.txt",
+      "tokenizer.json",
+      "shared_train.txt"
+    ],
+    "all_match": true,
+    "mismatches": {}
+  },
+  "command_teacher": {
+    "preset": "small",
+    "max_steps": 1200,
+    "batch_size": 16,
+    "grad_accum": 1,
+    "seq_len": 256,
+    "lr": 0.0003,
+    "seed": 42,
+    "checkpoint_selection": "domain dev best.pt"
+  },
+  "command_students": {
+    "steps": 1000,
+    "batch_size": 8,
+    "seq_len": 128,
+    "lr": 0.0003,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "alpha": 0.5,
+    "temperature": 2.0,
+    "arms": [
+      "domain_base",
+      "domain_kd",
+      "replay_kd",
+      "general_base"
+    ],
+    "replay": {
+      "ratio": "10% total (late)",
+      "every": 5,
+      "start_step": 500,
+      "domain_rng": "Random(seed)",
+      "general_rng": "Random(seed+10000)",
+      "general_loss": "CE only"
+    },
+    "dev_every": 200
+  },
+  "artifacts": {
+    "blocks_npz": {
+      "file": "domain_replay_late_blocks.npz",
+      "sha256": "d78f7b560a4a61dbd83d1e2013be70934d446c2ba4488c6c56e5bb971c2097b7",
+      "bytes": 375790
+    },
+    "checkpoints": {
+      "domain_base/seed42.pt": {
+        "sha256": "1e1fab4f654da86d46193557eed032b32e1d10333d6145272b9eb59b5ef533aa",
+        "bytes": 2173373
+      },
+      "domain_base/seed43.pt": {
+        "sha256": "985d5f221e1c4d7e5063dac3287ae7b4c6c0cd86740102ce78c463a94b0d9f62",
+        "bytes": 2173373
+      },
+      "domain_base/seed44.pt": {
+        "sha256": "8a935dd6d4ff98bb9d4eed35dbdaa23b57e6b3a6066097130a99ae7bda5fc978",
+        "bytes": 2173373
+      },
+      "domain_kd/seed42.pt": {
+        "sha256": "f5b45e98c6e77c410bd55c288a609268639f70439c340b472a0ddcba52e797dc",
+        "bytes": 2173373
+      },
+      "domain_kd/seed43.pt": {
+        "sha256": "a31daf53ab98ecc0f533c352a0b23cec466bd6ca8e736f5c58c7b77179118bad",
+        "bytes": 2173373
+      },
+      "domain_kd/seed44.pt": {
+        "sha256": "adf952a81ec292eceb79e9e96461bbf79b7849b936e53a30f0d05673c1efb760",
+        "bytes": 2173373
+      },
+      "general_base/seed42.pt": {
+        "sha256": "d9e674b8378008b48377da37f7555bf6be660b6a5a5da17add1314eac5b756e5",
+        "bytes": 2173373
+      },
+      "general_base/seed43.pt": {
+        "sha256": "8b2ae4a20bbd7ca5aa8d3973d5efbf90096b956ee1a3a4e2e3092d6458efa1c1",
+        "bytes": 2173373
+      },
+      "general_base/seed44.pt": {
+        "sha256": "e65e7617985bc91999dacfd49aa9d842a84bb846b245b112e30a1feb272ea82f",
+        "bytes": 2173373
+      },
+      "replay_kd/seed42.pt": {
+        "sha256": "e7a2b5c3801f60604715b2f6959368a762f4612cc1d07bbba03ee9cc78d199ad",
+        "bytes": 2173373
+      },
+      "replay_kd/seed43.pt": {
+        "sha256": "49d1708f8f2bb3b4bf5945f912446857565e519ec67e69c622b3069bff3c4393",
+        "bytes": 2173373
+      },
+      "replay_kd/seed44.pt": {
+        "sha256": "833cdb188232152385e957e10733a44babbae0297bfe0c81fe3ca2c06c8c5f82",
+        "bytes": 2173373
+      },
+      "teacher/seed42_best.pt": {
+        "sha256": "d4c72a27b36c30370df3e419692c29b098d09dcea7c34f6d2a21f1811041aee1",
+        "bytes": 118774417
+      }
+    }
+  }
+}

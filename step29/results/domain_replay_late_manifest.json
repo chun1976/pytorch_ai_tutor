@@ -1,0 +1,78 @@
+{
+  "kernel_slug": "waynechun/torch-ai-tutor-domain-replay-late",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "torch_version": "2.11.0+cu130",
+  "cuda_version": "13.0",
+  "cuda_device": "Tesla T4",
+  "commands": [
+    "build domain IMDb corpus (seed 42, 8.8M/0.4M/0.4M)",
+    "build WikiText-103 general corpus (seed 42, 8.8M/0.4M/0.4M)",
+    "train shared char tokenizer on domain train + general train",
+    "validate 8 data SHA256 against #21 provenance",
+    "domain_replay_late.py: 4 arms x 3 seeds + teacher gate, late replay schedule"
+  ],
+  "result_verdict": "partial",
+  "blocks_file": "domain_replay_late_blocks.npz",
+  "blocks_sha256": "d78f7b560a4a61dbd83d1e2013be70934d446c2ba4488c6c56e5bb971c2097b7",
+  "checkpoints_dir": "domain_replay_late_out/checkpoints",
+  "checkpoints": {
+    "domain_base/seed42.pt": {
+      "sha256": "1e1fab4f654da86d46193557eed032b32e1d10333d6145272b9eb59b5ef533aa",
+      "bytes": 2173373
+    },
+    "domain_base/seed43.pt": {
+      "sha256": "985d5f221e1c4d7e5063dac3287ae7b4c6c0cd86740102ce78c463a94b0d9f62",
+      "bytes": 2173373
+    },
+    "domain_base/seed44.pt": {
+      "sha256": "8a935dd6d4ff98bb9d4eed35dbdaa23b57e6b3a6066097130a99ae7bda5fc978",
+      "bytes": 2173373
+    },
+    "domain_kd/seed42.pt": {
+      "sha256": "f5b45e98c6e77c410bd55c288a609268639f70439c340b472a0ddcba52e797dc",
+      "bytes": 2173373
+    },
+    "domain_kd/seed43.pt": {
+      "sha256": "a31daf53ab98ecc0f533c352a0b23cec466bd6ca8e736f5c58c7b77179118bad",
+      "bytes": 2173373
+    },
+    "domain_kd/seed44.pt": {
+      "sha256": "adf952a81ec292eceb79e9e96461bbf79b7849b936e53a30f0d05673c1efb760",
+      "bytes": 2173373
+    },
+    "general_base/seed42.pt": {
+      "sha256": "d9e674b8378008b48377da37f7555bf6be660b6a5a5da17add1314eac5b756e5",
+      "bytes": 2173373
+    },
+    "general_base/seed43.pt": {
+      "sha256": "8b2ae4a20bbd7ca5aa8d3973d5efbf90096b956ee1a3a4e2e3092d6458efa1c1",
+      "bytes": 2173373
+    },
+    "general_base/seed44.pt": {
+      "sha256": "e65e7617985bc91999dacfd49aa9d842a84bb846b245b112e30a1feb272ea82f",
+      "bytes": 2173373
+    },
+    "replay_kd/seed42.pt": {
+      "sha256": "e7a2b5c3801f60604715b2f6959368a762f4612cc1d07bbba03ee9cc78d199ad",
+      "bytes": 2173373
+    },
+    "replay_kd/seed43.pt": {
+      "sha256": "49d1708f8f2bb3b4bf5945f912446857565e519ec67e69c622b3069bff3c4393",
+      "bytes": 2173373
+    },
+    "replay_kd/seed44.pt": {
+      "sha256": "833cdb188232152385e957e10733a44babbae0297bfe0c81fe3ca2c06c8c5f82",
+      "bytes": 2173373
+    },
+    "teacher/seed42_best.pt": {
+      "sha256": "d4c72a27b36c30370df3e419692c29b098d09dcea7c34f6d2a21f1811041aee1",
+      "bytes": 118774417
+    }
+  },
+  "targeted_hypotheses": [
+    "benefit (forgetting relief)",
+    "retention (domain gain)"
+  ],
+  "generated_at": "2026-12-20T18:02:12Z"
+}

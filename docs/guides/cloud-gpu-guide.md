@@ -144,6 +144,7 @@ python qlora_nf4.py --steps 200 --device cuda
 - **#21 领域蒸馏**：IMDb + WikiText 共享 tokenizer，教师门槛通过，H1/H2 confirmed；单内核 T4 822.1 s；通用 test 回归 +0.4013 留档；
 - **#21b Replay**：80/20 混合领域蒸馏，数据 8 SHA 与 #21 全匹配；单内核 T4 833.5 s；benefit 通过（gap 缩小 62.8%），retention 未达 ≥80%（36.4%）→ **partial**；完整可验证数据包（blocks.npz + 13 checkpoint SHA + verify 脚本）；
 - **#21c Replay 10%**：90/10 混合领域蒸馏；单内核 T4 848.8 s；benefit gap 缩小 42.2%（<50%）、retention 74.3%（<80%）→ **not_confirmed**；完整可验证数据包同标准；
+- **#21d Late-Replay**：前 500 步 domain、后 500 步 20% replay；单内核 T4 871.4 s；benefit gap 缩小 58.8%（过）、retention 72.9%（<80%）→ **partial**；完整可验证数据包同标准；
 - **E2 蒸馏复测 v2**：WikiText-103 三方切分 + 有效教师门槛 + 3 seeds，单内核 T4 721.9 s；
   gate ΔCE −0.3345 CI [−0.3387,−0.3301]；test PPL 6.782 vs 7.192，ΔCE −0.0588 CI [−0.0601,−0.0573] → confirmed；
 - **队列**：排队不消耗 GPU 配额；结果用 `step23/kaggle` + `collect_results.py` 回传。

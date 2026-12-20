@@ -98,6 +98,70 @@
 
 ---
 
-## 结果（跑完后填写）
+## 结果（2026-12-21，Kaggle T4，单次运行）
 
-待运行。
+结果：`step29/results/domain_replay_late.json`；**verdict = partial**（benefit 通过，retention 未达 ≥80% 门槛）；训练+评测耗时 **871.4 s**（≤30 分钟）；重建数据 8 个 SHA256 与 #21 provenance 全部匹配（`data_match.all_match=true`）。
+
+### 1. 数据、门槛与调度
+
+- 数据 SHA 与 #21 provenance 一致；共享 tokenizer/domain/general 切分同 #21；
+- 教师：9,859,968 参数，1200 步，domain dev best loss 1.4873；
+- 教师门槛（domain dev，3,125 块）：`teacher − domain_base_mean` ΔCE **−0.346687**，CI **[−0.349784, −0.343527]** → 通过；
+- 调度实际：900 domain batch + 100 general replay batch（phase1 1..500 全 domain；phase2 501..1000 每 5 步 replay 1 步，共 100 general）；
+- 12 个学生（4 臂 × 3 seeds，508,544 参数）+ 教师在 domain/general test（3,121 / 3,136 块）评测。
+
+### 2. Benefit（遗忘缓解，general test）
+
+| seed | replay_kd PPL | domain_kd PPL | ΔCE（replay − domain_kd） | 95% CI |
+|---|---|---|---|---|
+| 42 | 8.747 | 10.980 | −0.227385 | [−0.235475, −0.218933] |
+| 43 | 8.414 | 10.751 | −0.245116 | [−0.254423, −0.235581] |
+| 44 | 8.707 | 11.024 | −0.235992 | [−0.245195, −0.226832] |
+| **合并** | **8.621（均值）** | **10.918（均值）** | **−0.236164** | **[−0.245044, −0.227328]** |
+
+- 3 seeds 均值全 <0、CI 上界 <0；`gap_domain = 0.401319`，`gap_replay = 0.165155`，
+  `gap_reduction = 0.588470`（**58.8% ≥50%**）→ **benefit = passed**。
+
+### 3. Retention（领域收益保留，domain test）
+
+| seed | replay_kd PPL | domain_base PPL | ΔCE（replay − base） | 95% CI |
+|---|---|---|---|---|
+| 42 | 6.249 | 6.599 | −0.054495 | [−0.056425, −0.052519] |
+| 43 | 6.083 | 6.380 | −0.047646 | [−0.049573, −0.045765] |
+| 44 | 6.210 | 6.507 | −0.046789 | [−0.048647, −0.045011] |
+| **合并** | **6.180（均值）** | **6.495（均值）** | **−0.049643** | **[−0.050977, −0.048322]** |
+
+- 3 seeds 均值全 <0、CI 上界 <0；但 `ΔH1_control = −0.068102`，
+  阈值 `Δreplay_vs_base ≤ 0.8 × ΔH1_control = −0.054482`；
+  实际 `−0.049643` 保留 **72.9%** 的 H1 效应，未达 ≥80% → **retention = failed**。
+
+### 4. 其他臂 PPL 与三档对比
+
+| 模型 | domain test PPL | general test PPL |
+|---|---|---|
+| teacher | 4.616 | 8.498 |
+| domain_base | 6.495 | 11.074 |
+| domain_kd | **6.067** | 10.918 |
+| replay_kd (late) | 6.180 | **8.621** |
+| general_base | 9.644 | **7.309** |
+
+| Replay 策略 | 通用 gap 缩小 | 领域 H1 保留 | verdict |
+|---|---|---|---|
+| #21b uniform 20% | 62.8% ✅ | 36.4% ❌ | partial |
+| #21c uniform 10% | 42.2% ❌ | 74.3% ❌ | not_confirmed |
+| **#21d late 10% total** | **58.8% ✅** | **72.9% ❌** | **partial** |
+
+- Late-Replay 相比 uniform 20% 在相近的通用回归缓解（58.8% vs 62.8%）下大幅提高了领域保留
+  （72.9% vs 36.4%），但 retention 仍低于 80% 阈值 → **verdict = `partial`**；
+- 三种方案均未同时满足 benefit（≥50%）与 retention（≥80%）；继续需新预注册（如不同
+  replay 损失/配比、参数隔离等），不能把本结果包装成 confirmed。
+
+### 5. 完整可验证数据包
+
+- `step29/results/domain_replay_late_blocks.npz`：30 个原始 per-block CE 数组，SHA256
+  `d78f7b560a4a61dbd83d1e2013be70934d446c2ba4488c6c56e5bb971c2097b7`；
+- `domain_replay_late_provenance.json`（data_match=true、指纹/命令/产物 SHA）、
+  `domain_replay_late_manifest.json`（T4/PyTorch、13 checkpoint SHA/路径）、
+  `domain_replay_late_teacher.json`；
+- 校验：`step29/verify_replay.py --result step29/results/domain_replay_late.json --blocks step29/results/domain_replay_late_blocks.npz --provenance step29/results/domain_replay_late_provenance.json --check-fingerprints` → 退出 0；
+- checkpoints 在 Kaggle 输出 `domain_replay_late_out/checkpoints/`（不提交 git）。

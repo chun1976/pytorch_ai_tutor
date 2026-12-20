@@ -33,7 +33,7 @@
 | 26 | 长期记忆：作用域、去重/冲突/TTL、向量+RRF | `(cd step26 && python eval_retrieval.py && python eval_multiscope.py)` | `results/retrieval.json`、`e5_multiscope.json` |
 | 27 | 知识对象：签名、semver、调用链、verifier；#23 在线更新门禁/回滚 | `(cd step27 && python -c "from registry import Registry; print(Registry('objects').resolve('add_2_3').version)" && python eval_online.py)` | 解析版本号；`results/online.json`（反馈→门禁→promote/reject/rollback） |
 | 28 | 多 Agent：两級路由、预算、协作取消、A2A 子集 | `(cd step28 && python eval_multi.py)` | `results/multi_agent.json`、trace |
-| 29 | Capstone II：四臂 × 40 题、门禁、回滚、E2 蒸馏、#21 领域蒸馏、#21b Replay | `(cd step29 && python capstone2_pipeline.py --config configs/tiny.yaml --skip-train)` | `results/metrics.json`、`report.md`；E2 v2 `e2_retest_v2.json`；#21 `domain_distill.json`；#21b `domain_replay.json`+`domain_replay_blocks.npz`；#21c `domain_replay_10.json`+`domain_replay_10_blocks.npz`（`verify_replay.py` 可复算） |
+| 29 | Capstone II：四臂 × 40 题、门禁、回滚、E2 蒸馏、#21 领域蒸馏、#21b Replay | `(cd step29 && python capstone2_pipeline.py --config configs/tiny.yaml --skip-train)` | `results/metrics.json`、`report.md`；E2 v2 `e2_retest_v2.json`；#21 `domain_distill.json`；#21b `domain_replay.json`+`domain_replay_blocks.npz`；#21c `domain_replay_10.json`+`domain_replay_10_blocks.npz`；#21d `domain_replay_late.json`+`domain_replay_late_blocks.npz`（`verify_replay.py` 可复算） |
 
 ## 约定
 

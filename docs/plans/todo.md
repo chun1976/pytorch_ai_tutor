@@ -94,3 +94,4 @@
 - [x] **#21 领域蒸馏**（2026-12-20，T4，`step29/domain_distill.py`）：IMDb 领域 + 共享 tokenizer + 有效教师门槛；H1 ΔCE −0.0681 CI [−0.0694, −0.0668]，H2 ΔCE −0.4634 CI [−0.4697, −0.4572] → confirmed；通用 test 回归 +0.4013 留档。
 - [x] **#21b Replay 混合领域蒸馏**（2026-12-20，T4，`step29/domain_replay.py`）：80/20 replay；benefit 通用回归 gap 缩小 62.8%（ΔCE −0.2522 CI [−0.2624,−0.2418]），retention 仅保留 36.4% H1（ΔCE −0.0248），顶层 **partial**；完整可验证数据包（blocks.npz/manifest/verify）已归档。
 - [x] **#21c Replay 10%**（2026-12-21，T4，`step29/domain_replay10.py`）：90/10 replay；benefit gap 缩小 42.2%（<50%，ΔCE −0.1695 CI [−0.1774,−0.1618]），retention 保留 74.3%（<80%，ΔCE −0.0506），顶层 **not_confirmed**；完整可验证数据包（blocks.npz/manifest/verify）已归档。
+- [x] **#21d Late-Replay**（2026-12-21，T4，`step29/domain_replay_late.py`）：前 500 步 domain、后 500 步 20% replay（总 10%）；benefit gap 缩小 58.8%（ΔCE −0.2362 CI [−0.2450,−0.2273]），retention 保留 72.9%（<80%，ΔCE −0.0496），顶层 **partial**；完整可验证数据包已归档。

@@ -58,7 +58,7 @@ torch-ai-tutor/
 ├── step26/                 长期记忆（四层 + 索引与日志 + 冲突/遗忘 + RQ-02 / E5 多作用域）
 ├── step27/                 知识对象（版本化可调用单元 + 在线更新门禁/回滚）
 ├── step28/                 多 Agent 路由（A2A 子集 / 预算 / 协作取消）
-├── step29/                 Capstone II（四臂消融 / 回滚 / E2 蒸馏 / #21 领域蒸馏 / #21b–c Replay）
+├── step29/                 Capstone II（四臂消融 / 回滚 / E2 蒸馏 / #21 领域蒸馏 / #21b–d Replay）
 ├── experiments/            跨章节实验（GPU 回填、存储基准、设备一致性）
 ├── mathviz/                数学可视化生成器（27 张图 → docs/figures）
 ├── scripts/                冒烟与 README 一致性检查（smoke.sh / check_readme.py）
