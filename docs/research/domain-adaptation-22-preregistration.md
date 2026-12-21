@@ -38,8 +38,10 @@
   - `general_base/seed42.pt` SHA256 `1f59b382abd7622929d6ad5edefdaec77d5c9000e83e87a1c463c07663241295`（2,173,373 bytes）
   - `general_base/seed43.pt` SHA256 `d262da52875ff1b0d6b275797df8c0179619c9a1f95845b000fb4a6f2432ce57`（2,173,373 bytes）
   - `general_base/seed44.pt` SHA256 `c7eda5ef87ed1632285d6c99f740de5e5a60ab7963779870f0fd56ef738d1665`（2,173,373 bytes）
-- 基座配置：step29 学生 GPT，约 508,544 参数（d128 / 2 层 / GQA 4:2 / ffn 352 / vocab 1076 /
+- 基座配置：step29 学生 GPT，约 508,544 参数（d128 / 2 层 / GQA 4:2 / ffn 352 / vocab 1088 /
   max_seq_len 256）；对应 seed 的基座仅作为该 seed 的冻结初始权重。
+  （勘误 2026-12-21：原文误写 vocab 1076；#21 tokenizer SHA 实测 len=1088，与 #21
+  `student_params=508,544` 一致；不改变任何冻结 SHA/输入/阈值。）
 - 数据一致性：IMDb/WikiText/共享 char tokenizer 8 个文件 SHA256 必须匹配 #21 provenance
   （见 `domain-adaptation-22-data-contract.md`）；不一致 → `integrity_failed`。
 

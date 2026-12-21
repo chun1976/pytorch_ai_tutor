@@ -221,5 +221,5 @@ late 10% total（58.8% / 72.9%，partial）——均未同时达到 benefit≥50
 P0 已有 checkpoint/曲线 Pareto 分析（2026-12-21）：三档各 13 个 checkpoint 仅存最终 step1000，
 45/45 条 dev 曲线单调不增，未发现已有更优 checkpoint；见 `docs/research/domain-pareto-analysis.md`。
 
-#22 参数隔离领域适配协议已 FROZEN + CPU 实现审查通过（2026-12-21；未跑 GPU，待 Gate 4 授权）：见
+#22 参数隔离领域适配协议已 FROZEN；核心 LoRA 实现/CPU 测试通过，但 Gate 3 未完全通过（P1/P2/P3 编排与 P2 未实现，未跑 GPU）：见
 `docs/research/domain-adaptation-22-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、`-data-contract.md`、`-implementation-review.md`。

@@ -32,8 +32,10 @@
 | seed43 base | `domain_replay_out/checkpoints/general_base/seed43.pt` | `d262da52875ff1b0d6b275797df8c0179619c9a1f95845b000fb4a6f2432ce57` | 2,173,373 B |
 | seed44 base | `domain_replay_out/checkpoints/general_base/seed44.pt` | `c7eda5ef87ed1632285d6c99f740de5e5a60ab7963779870f0fd56ef738d1665` | 2,173,373 B |
 
-- 基座配置：d128 / 2 层 / 4 heads / 2 kv heads / ffn 352 / vocab 1076 / max_seq_len 256，
+- 基座配置：d128 / 2 层 / 4 heads / 2 kv heads / ffn 352 / vocab 1088 / max_seq_len 256，
   508,544 参数（step29 学生 GPT，tie_weights=True，RMSNorm）；
+  （勘误 2026-12-21：原文误写 vocab 1076；#21 tokenizer SHA `9d58f0…` 实测 len=1088，
+  与 #21 `student_params=508,544` 一致；不改变任何冻结 SHA/输入/阈值）
 - 不在 git 中提交 `.pt`；实现/运行阶段通过 Kaggle 输出拉取并核对 SHA256；
 - **不使用** #21c/#21d 的 general_base checkpoint（SHA 不同）。
 

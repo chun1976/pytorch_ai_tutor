@@ -43,7 +43,7 @@
 | 2026-12-21 | #21 Replay 系列收口（20% uniform / 10% uniform / late 10%） | 三档 benefit/retention：62.8%/36.4%（partial）、42.2%/74.3%（not_confirmed）、58.8%/72.9%（partial）；无策略同时满足 ≥50% 与 ≥80% | **已收口（停止该线，不再跑 GPU）**，见 `domain-replay-tradeoff.md` |
 | 2026-12-21 | P0 已有 checkpoint/曲线 Pareto 检查 | 三档各 13 个 checkpoint 均只存最终 step1000；45/45 条 dev 曲线单调不增（replay_kd 的 domain/general dev 均降）；无中间权重可重评 | **未发现已有更优 checkpoint**（中间 test Pareto 未验证）；见 `domain-pareto-analysis.md` |
 | 2026-12-21 | #22 参数隔离领域适配（协议冻结） | 四份协议文档 FROZEN（preregistration/metrics/experiment-matrix/data-contract）；未实现、未启动 GPU；基座/教师/数据 SHA 已冻结 | **FROZEN（待实现审查/GPU 授权）** |
-| 2026-12-21 | #22 实现与 CPU 测试审查 | LoRA(W_q/W_k/W_v) 注入/基座冻结/梯度隔离/OFF=基座/checkpoint/指标/校验脚本；新测试 6 项（5 通过 +1 归档 skip）；全量 657 passed, 1 skipped；CPU smoke errors=[] | **Gate 3 通过（未跑 GPU，待 Gate 4 授权 + 冻结 checkpoint 数据集上传）** |
+| 2026-12-21 | #22 实现与 CPU 测试审查 | 核心 LoRA 注入/基座冻结/梯度隔离/OFF=基座/checkpoint/指标/校验脚本通过；6 项测试（5 pass+1 skip）；全量 657 passed, 1 skipped；**复查发现 P1/P2/P3 编排与 P2 rank/alpha 未实现、kernel 缺 `import os`、结果契约字段缺口、gate 未复用三 seed 归档、vocab 文档笔误（实测 1088）** | **Gate 3 未完全通过（待补全；未跑 GPU）** |
 | 2026-12-10 | RQ-03b 噪声轨迹归纳 | 30% 噪声下有效轨迹 0.667；模板与真值一致；OOD 1.00 vs 0.00 | confirmed（单骨架，预算构造） |
 | 2026-12-08 | 回填 v7：CLIP（T4，300 步） | digit acc 0.879，caption R@1 0.299，loss 4.884→3.016 | confirmed（可跑通） |
 | 2026-12-08 | 回填 v7：caption（冻结视觉，200 步） | exact-match 0.83，token acc 0.993，loss 1.997→0.021 | confirmed（可跑通） |

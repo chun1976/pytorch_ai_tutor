@@ -102,6 +102,7 @@
 
 - [x] 四份协议澄清稿：`domain-adaptation-22-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、`-data-contract.md`（2026-12-21；未实现、未跑 GPU）
 - [x] 协议冻结确认（2026-12-21：四份文档 FROZEN 并提交）
-- [x] 实现与测试审查（2026-12-21：`domain_adapt22.py`/`verify_domain_adaptation22.py`/`domain_adapt22_kernel.py`/6 tests；CPU smoke 通过；见 `docs/research/domain-adaptation-22-implementation-review.md`；未跑 GPU）
+- [x] 核心 LoRA 实现与 CPU 测试（`domain_adapt22.py`/`verify_domain_adaptation22.py`/6 tests；CPU smoke 通过；见 `docs/research/domain-adaptation-22-implementation-review.md`）
+- [ ] Gate 3 补全：P1/P2/P3 阶段编排、P2 rank/alpha 容量诊断（r2/a4、r8/a16）、LoRA init_rng 记录、kernel `import os` 缺失修复、结果契约字段（`data_sha256`/`adapter_off_equals_base`/`gap_adapter` CI/`gap_reduction`）、三 seed gate 复用、verifier 冻结 SHA 校验、真实冻结 checkpoint 数据集与 SHA 验证
 - [ ] GPU 实验授权（实现审查通过后；P1→P2→P3→P4 按矩阵门禁）
 - [ ] 结果归档与文档同步（完整可验证数据包 + verdict）
