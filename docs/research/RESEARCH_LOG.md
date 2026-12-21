@@ -44,6 +44,7 @@
 | 2026-12-21 | P0 已有 checkpoint/曲线 Pareto 检查 | 三档各 13 个 checkpoint 均只存最终 step1000；45/45 条 dev 曲线单调不增（replay_kd 的 domain/general dev 均降）；无中间权重可重评 | **未发现已有更优 checkpoint**（中间 test Pareto 未验证）；见 `domain-pareto-analysis.md` |
 | 2026-12-21 | #22 参数隔离领域适配（协议冻结） | 四份协议文档 FROZEN（preregistration/metrics/experiment-matrix/data-contract）；未实现、未启动 GPU；基座/教师/数据 SHA 已冻结 | **FROZEN（待实现审查/GPU 授权）** |
 | 2026-12-21 | #22 实现与 CPU 测试审查 | 核心 LoRA 注入/基座冻结/梯度隔离/OFF=基座/checkpoint/指标/校验脚本通过；6 项测试（5 pass+1 skip）；全量 657 passed, 1 skipped；**复查发现 P1/P2/P3 编排与 P2 rank/alpha 未实现、kernel 缺 `import os`、结果契约字段缺口、gate 未复用三 seed 归档、vocab 文档笔误（实测 1088）** | **Gate 3 未完全通过（待补全；未跑 GPU）** |
+| 2026-12-21 | #22 Gate 3 补全与复审 | 补齐 P1/P2/P3 编排与 P2 (2,4)/(8,16) 诊断、P1/P2 仅诊断不产出最终 verdict、kernel `import os`、结果契约字段（`data_sha256`/`adapter_off_equals_base`/`gap_adapter` CI/`gap_reduction`/`delta_replay_vs_base`/`init_rng`）、三 seed gate 复用、verifier 严格冻结 SHA；真实 base×3/teacher checkpoint SHA 与加载验证；测试 9 项（8 pass+1 skip）；全量 **660 passed, 1 skipped** | **Gate 3 通过（CPU；未跑 GPU，待 Gate 4 授权）** |
 | 2026-12-10 | RQ-03b 噪声轨迹归纳 | 30% 噪声下有效轨迹 0.667；模板与真值一致；OOD 1.00 vs 0.00 | confirmed（单骨架，预算构造） |
 | 2026-12-08 | 回填 v7：CLIP（T4，300 步） | digit acc 0.879，caption R@1 0.299，loss 4.884→3.016 | confirmed（可跑通） |
 | 2026-12-08 | 回填 v7：caption（冻结视觉，200 步） | exact-match 0.83，token acc 0.993，loss 1.997→0.021 | confirmed（可跑通） |

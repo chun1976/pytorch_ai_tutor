@@ -30,6 +30,30 @@ from e2_retest_v2 import eval_blocks, final_metrics, gate_metrics  # noqa: E402
 
 ROOT = HERE.parent
 DEFAULT_TARGETS = ("W_q", "W_k", "W_v")
+STAGE_SEEDS = {"P1": [42], "P2": [42], "P3": [42, 43, 44]}
+GATE_SEEDS = (42, 43, 44)
+P2_DIAGNOSTIC_CONFIGS = (
+    {"name": "r2a4", "rank": 2, "alpha": 4.0},
+    {"name": "r8a16", "rank": 8, "alpha": 16.0},
+)
+DATA_SHA_KEYS = (
+    "domain/train.txt", "domain/dev.txt", "domain/test.txt",
+    "general/train.txt", "general/dev.txt", "general/test.txt",
+    "tokenizer.json", "shared_train.txt",
+)
+
+
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def compute_data_sha256(paths: dict[str, Path | None]) -> dict[str, str | None]:
+    return {key: (file_sha256(paths[key]) if paths.get(key) is not None else None)
+            for key in DATA_SHA_KEYS}
 
 
 class LoRALinear(nn.Module):
@@ -272,6 +296,7 @@ def summarize_adapt22(blocks: dict[str, dict[str, dict[int, list[float]]]],
     )
 
     interference_general = pooled_ce_delta(off_g, on_g, rounds=rounds)
+    gap_adapter_stats = pooled_ce_delta(off_g, on_g, rounds=rounds)
     domain_effect = pooled_ce_delta(off_d, on_d, rounds=rounds)
     int_ci = interference_general["ci95"]
     if int_ci[0] > 0:
@@ -310,6 +335,8 @@ def summarize_adapt22(blocks: dict[str, dict[str, dict[int, list[float]]]],
             if "general_test" in blocks["domain_base"] else None,
         },
     }
+    ppl["domain_test"]["base_off"] = ppl["domain_test"]["adapter_off"]
+    ppl["general_test"]["base_off"] = ppl["general_test"]["adapter_off"]
     return {
         "verdict": verdict,
         "benefit": {
@@ -320,6 +347,9 @@ def summarize_adapt22(blocks: dict[str, dict[str, dict[int, list[float]]]],
             "all_seeds_better": benefit_delta["all_seeds_better"],
             "gap_domain": round(gap_domain, 6),
             "gap_adapter": round(gap_adapter, 6),
+            "gap_adapter_ci95": gap_adapter_stats["ci95"],
+            "gap_adapter_per_seed": gap_adapter_stats["per_seed"],
+            "gap_reduction": round(benefit_value, 6) if benefit_value is not None else None,
             "benefit": round(benefit_value, 6) if benefit_value is not None else None,
         },
         "retention": {
@@ -329,6 +359,7 @@ def summarize_adapt22(blocks: dict[str, dict[str, dict[int, list[float]]]],
             "per_seed": retention_delta["per_seed"],
             "all_seeds_better": retention_delta["all_seeds_better"],
             "delta_adapter_vs_base": round(delta_adapter_vs_base, 6),
+            "delta_replay_vs_base": round(delta_adapter_vs_base, 6),
             "delta_h1_control": round(delta_h1_control, 6),
             "retention_ratio": round(retention_ratio, 6) if retention_ratio is not None else None,
         },
@@ -373,12 +404,55 @@ def _load_baseline_blocks(path: Path, seeds: list[int]) -> dict:
     }
 
 
-def _load_baseline_gate(path: Path, seeds: list[int]) -> dict:
+def _load_baseline_gate(path: Path) -> dict:
+    """Recompute the archived #21b effective-teacher gate on all three gate seeds."""
     z = np.load(path, allow_pickle=False)
     teacher = [float(x) for x in z["gate/teacher/domain_dev"]]
     base = {seed: [float(x) for x in z[f"gate/domain_base/seed{seed}/domain_dev"]]
-            for seed in seeds}
+            for seed in GATE_SEEDS}
     return gate_metrics(teacher, base)
+
+
+def manipulation_passed(result: dict) -> bool:
+    """Check frozen-base / LoRA-isolation manipulation gates recorded in a result."""
+    man = result.get("manipulation") or {}
+    return bool(
+        man.get("base_weight_drift") == 0
+        and man.get("base_sha_before_after_equal") is True
+        and man.get("only_lora_gradients") is True
+        and man.get("adapter_off_equals_base") is True
+        and float(man.get("adapter_off_max_logit_diff", 1.0)) <= 1e-7
+        and float(man.get("adapter_off_vs_baseline_max_abs_diff", 1.0)) <= 1e-4
+        and not man.get("errors")
+    )
+
+
+def stage_passed(result: dict, stage: str) -> bool:
+    """Stage gate for the frozen P1/P2/P3 matrix.
+
+    P1/P2 are single-seed diagnostics and must not emit a final verdict.
+    P3 must be the 3-seed final run with final_verdict_applicable=True.
+    """
+    if result.get("stage") != stage:
+        return False
+    if result.get("verdict") in ("integrity_failed", "manipulation_failed"):
+        return False
+    if not manipulation_passed(result):
+        return False
+    if stage in ("P1", "P2"):
+        return bool(
+            result.get("verdict") == "diagnostic_only"
+            and result.get("diagnostic_only") is True
+            and result.get("final_verdict_applicable") is False
+        )
+    if stage == "P3":
+        return bool(
+            result.get("diagnostic_only") is False
+            and result.get("final_verdict_applicable") is True
+            and result.get("verdict") in
+            ("confirmed", "partial", "refuted", "not_confirmed")
+        )
+    return False
 
 
 def _save_json(path: Path, payload: dict) -> None:
@@ -410,8 +484,16 @@ def main() -> None:
     parser.add_argument("--domain-test", required=True)
     parser.add_argument("--general-dev", required=True)
     parser.add_argument("--general-test", required=True)
+    parser.add_argument("--general-train", default=None,
+                        help="optional: included in data_sha256 (all 8 contract files)")
+    parser.add_argument("--shared-train", default=None,
+                        help="optional: included in data_sha256 (all 8 contract files)")
     parser.add_argument("--baseline-blocks", required=True,
                         help="#21b domain_replay_blocks.npz (read-only baseline)")
+    parser.add_argument("--stage", choices=("P1", "P2", "P3"), default="P3",
+                        help="frozen experiment matrix stage (P1/P2 diagnostic, P3 final)")
+    parser.add_argument("--diagnostic-label", default=None,
+                        help="label for P2 capacity diagnostic (e.g. r2a4)")
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     parser.add_argument("--steps", type=int, default=1000)
     parser.add_argument("--batch-size", type=int, default=8)
@@ -431,6 +513,14 @@ def main() -> None:
     parser.add_argument("--checkpoint-dir", default=None)
     args = parser.parse_args()
 
+    expected_seeds = STAGE_SEEDS[args.stage]
+    if list(args.seeds) != expected_seeds:
+        raise SystemExit(
+            f"[stage {args.stage}] requires seeds {expected_seeds}, got {args.seeds}")
+    diagnostic_only = args.stage in ("P1", "P2")
+    if args.stage == "P2" and not args.diagnostic_label:
+        args.diagnostic_label = f"r{args.lora_rank}a{args.lora_alpha:g}"
+
     if args.device == "cuda" or (args.device == "auto" and torch.cuda.is_available()):
         device, device_name = torch.device("cuda"), "cuda"
     else:
@@ -445,6 +535,29 @@ def main() -> None:
         "rank": args.lora_rank, "alpha": args.lora_alpha,
         "dropout": args.lora_dropout, "target_modules": list(args.targets),
         "scale": args.lora_alpha / args.lora_rank,
+        "init_rng": "torch.manual_seed(seed) before inject_lora",
+        "A_init": "kaiming_uniform_(a=sqrt(5))",
+        "B_init": "zeros",
+    }
+    data_sha256 = compute_data_sha256({
+        "domain/train.txt": Path(args.domain_train),
+        "domain/dev.txt": Path(args.domain_dev),
+        "domain/test.txt": Path(args.domain_test),
+        "general/train.txt": Path(args.general_train) if args.general_train else None,
+        "general/dev.txt": Path(args.general_dev),
+        "general/test.txt": Path(args.general_test),
+        "tokenizer.json": Path(args.tokenizer),
+        "shared_train.txt": Path(args.shared_train) if args.shared_train else None,
+    })
+    base_fields = {
+        "experiment": "#22-parameter-isolated-domain-adaptation",
+        "stage": args.stage,
+        "diagnostic_only": diagnostic_only,
+        "final_verdict_applicable": not diagnostic_only,
+        "diagnostic_label": args.diagnostic_label,
+        "seeds": args.seeds,
+        "lora": lora_cfg,
+        "data_sha256": data_sha256,
     }
     started = time.perf_counter()
     tokenizer = BPETokenizer.load(args.tokenizer)
@@ -453,10 +566,10 @@ def main() -> None:
     d_dev = load_ids(tokenizer, Path(args.domain_dev))
     g_dev = load_ids(tokenizer, Path(args.general_dev))
 
-    baseline_gate = _load_baseline_gate(Path(args.baseline_blocks), args.seeds)
+    baseline_gate = _load_baseline_gate(Path(args.baseline_blocks))
     if not baseline_gate.get("passed", False):
         _save_json(out_path, {
-            "experiment": "#22-parameter-isolated-domain-adaptation",
+            **base_fields,
             "verdict": "manipulation_failed",
             "reason": "archived #21b teacher gate did not pass",
             "gate_reference": baseline_gate,
@@ -488,7 +601,7 @@ def main() -> None:
         base_path = Path(args.base_dir) / f"seed{seed}.pt"
         if not base_path.exists():
             _save_json(out_path, {
-                "experiment": "#22-parameter-isolated-domain-adaptation",
+                **base_fields,
                 "verdict": "integrity_failed",
                 "reason": f"missing base checkpoint: {base_path}",
                 "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -599,7 +712,7 @@ def main() -> None:
             f"adapter OFF differs from archived general_base blocks: {off_vs_baseline_max:.3e}")
     else:
         summary = summarize_adapt22(blocks, gate_passed=True)
-        verdict = summary["verdict"]
+        verdict = "diagnostic_only" if diagnostic_only else summary["verdict"]
 
     blocks_arrays = {}
     for arm in ("adapter_off", "adapter_on"):
@@ -617,16 +730,14 @@ def main() -> None:
     }
 
     result = {
-        "experiment": "#22-parameter-isolated-domain-adaptation",
+        **base_fields,
         "verdict": verdict,
-        "seeds": args.seeds,
         "steps": args.steps,
         "batch_size": args.batch_size,
         "seq_len": args.seq_len,
         "lr": args.lr,
         "alpha": args.alpha,
         "temperature": args.temperature,
-        "lora": lora_cfg,
         "base_checkpoints": base_checkpoints,
         "teacher_checkpoint": teacher_meta,
         "gate_reference": baseline_gate,
@@ -639,6 +750,7 @@ def main() -> None:
             if trainable_count and total_count else None,
             "only_lora_gradients": bool(only_lora_grads_all),
             "adapter_off_max_logit_diff": max_off_diff_logits,
+            "adapter_off_equals_base": bool(max_off_diff_logits <= 1e-7),
             "adapter_off_vs_baseline_max_abs_diff": off_vs_baseline_max,
             "errors": manipulation_errors,
         },
@@ -647,6 +759,8 @@ def main() -> None:
         "interference": summary["interference"] if summary else None,
         "ppl": summary["ppl"] if summary else None,
         "arm_mean_ce": summary["arm_mean_ce"] if summary else None,
+        "diagnostic_summary_verdict": (summary["verdict"]
+                                       if diagnostic_only and summary else None),
         "blocks": {
             "domain_test": len(blocks["adapter_off"]["domain_test"][args.seeds[0]]),
             "general_test": len(blocks["adapter_off"]["general_test"][args.seeds[0]]),

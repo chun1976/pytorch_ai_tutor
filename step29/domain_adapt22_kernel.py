@@ -3,6 +3,12 @@
 
 NOTE: not run until protocol freeze + implementation review + explicit GPU authorization.
 Requires frozen #21b base/teacher checkpoints staged under /kaggle/input/**/adapt22_checkpoints/.
+
+Executes the frozen experiment matrix in order:
+  P1 main config seed42 (diagnostic + manipulation gate; failure stops)
+  P2 rank/alpha capacity diagnostics seed42 (r=2,a=4 and r=8,a=16; does not change main verdict)
+  P3 main config seeds 42/43/44 (final result)
+  P4 package verification + provenance/manifest/checkpoints archive
 """
 from __future__ import annotations
 
@@ -10,6 +16,7 @@ import glob
 import hashlib
 import importlib.util
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -28,6 +35,13 @@ EXPECTED_BASE_SHA = {
 }
 EXPECTED_TEACHER_SHA = "d9cd371cabe7776b7817c56253f1f5474db255f18d59b69e0a41e3cdab5bea98"
 EXPECTED_BASELINE_BLOCKS_SHA = "a17e4299b485018d37dc1160a9ac85dfb1c544fba651a7fee40cf05eaa98e855"
+MAIN_LORA = {"rank": 4, "alpha": 8.0, "dropout": 0.1,
+             "targets": ["W_q", "W_k", "W_v"]}
+P2_CONFIGS = (
+    {"name": "r2a4", "rank": 2, "alpha": 4.0},
+    {"name": "r8a16", "rank": 8, "alpha": 16.0},
+)
+STAGE_SEEDS = {"P1": [42], "P2": [42], "P3": [42, 43, 44]}
 
 
 def find_repo(timeout_s: int = 300) -> Path:
@@ -71,6 +85,15 @@ def find_checkpoint(pattern: str, timeout_s: int = 60) -> Path | None:
         time.sleep(10)
 
 
+def hash_checkpoints(ckpt_dir: Path) -> dict:
+    hashes = {}
+    if ckpt_dir.exists():
+        for path in sorted(ckpt_dir.glob("*.pt")):
+            hashes[path.name] = {"sha256": sha256_file(path),
+                                 "bytes": path.stat().st_size}
+    return hashes
+
+
 def main() -> int:
     repo = find_repo()
     probes = ("step29/domain_adapt22.py", "step29/domain_adapt22_kernel.py",
@@ -89,14 +112,17 @@ def main() -> int:
         shutil.rmtree(REPO)
     shutil.copytree(repo, REPO, symlinks=True)
     step12, step18, step29 = REPO / "step12", REPO / "step18", REPO / "step29"
-    result_path = step29 / "results" / "domain_adapt22.json"
+    results_dir = step29 / "results"
+    result_path = results_dir / "domain_adapt22.json"
+    sys.path.insert(0, str(step29))
+    from domain_adapt22 import stage_passed  # noqa: E402
 
     def fail(verdict: str, reason: str, extra: dict | None = None) -> int:
         payload = {"experiment": "#22-parameter-isolated-domain-adaptation",
                    "verdict": verdict, "reason": reason, "fingerprints": fingerprints}
         if extra:
             payload.update(extra)
-        result_path.parent.mkdir(parents=True, exist_ok=True)
+        results_dir.mkdir(parents=True, exist_ok=True)
         result_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
                                encoding="utf-8")
         print("[fail]", verdict, reason, flush=True)
@@ -123,7 +149,7 @@ def main() -> int:
         return fail("integrity_failed", "missing frozen teacher checkpoint")
     if sha256_file(teacher_src) != EXPECTED_TEACHER_SHA:
         return fail("integrity_failed", "teacher checkpoint SHA mismatch")
-    baseline_blocks = step29 / "results" / "domain_replay_blocks.npz"
+    baseline_blocks = results_dir / "domain_replay_blocks.npz"
     if not baseline_blocks.exists() or sha256_file(baseline_blocks) != EXPECTED_BASELINE_BLOCKS_SHA:
         return fail("integrity_failed", "baseline #21b blocks missing or SHA mismatch")
 
@@ -153,7 +179,7 @@ def main() -> int:
          "--vocab-size", "1024", "--mode", "char", "--out", str(tokenizer_path)],
         step12)
 
-    expected = json.loads((REPO / "step29" / "results" / "domain_distill_provenance.json")
+    expected = json.loads((results_dir / "domain_distill_provenance.json")
                           .read_text(encoding="utf-8"))
     actual_sha = {
         "domain/train.txt": sha256_file(domain_dir / "train.txt"),
@@ -185,33 +211,144 @@ def main() -> int:
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    ckpt_dir = out_dir / "checkpoints"
-    blocks_path = step29 / "results" / "domain_adapt22_blocks.npz"
-    run([sys.executable, str(step29 / "domain_adapt22.py"),
-         "--base-dir", str(inputs_dir / "base"),
-         "--teacher", str(inputs_dir / "teacher.pt"),
-         "--tokenizer", str(tokenizer_path),
-         "--domain-train", str(domain_dir / "train.txt"),
-         "--domain-dev", str(domain_dir / "dev.txt"),
-         "--domain-test", str(domain_dir / "test.txt"),
-         "--general-dev", str(general_dir / "dev.txt"),
-         "--general-test", str(general_dir / "test.txt"),
-         "--baseline-blocks", str(baseline_blocks),
-         "--steps", "1000", "--batch-size", "8", "--seq-len", "128",
-         "--lr", "3e-4", "--alpha", "0.5", "--temperature", "2.0",
-         "--lora-rank", "4", "--lora-alpha", "8.0", "--lora-dropout", "0.1",
-         "--seeds", "42", "43", "44", "--dev-every", "200",
-         "--device", "cuda", "--out", str(result_path),
-         "--blocks-out", str(blocks_path), "--checkpoint-dir", str(ckpt_dir)], step29)
+    common = [
+        "--base-dir", str(inputs_dir / "base"),
+        "--teacher", str(inputs_dir / "teacher.pt"),
+        "--tokenizer", str(tokenizer_path),
+        "--domain-train", str(domain_dir / "train.txt"),
+        "--domain-dev", str(domain_dir / "dev.txt"),
+        "--domain-test", str(domain_dir / "test.txt"),
+        "--general-train", str(general_dir / "train.txt"),
+        "--general-dev", str(general_dir / "dev.txt"),
+        "--general-test", str(general_dir / "test.txt"),
+        "--shared-train", str(shared_train),
+        "--baseline-blocks", str(baseline_blocks),
+        "--steps", "1000", "--batch-size", "8", "--seq-len", "128",
+        "--lr", "3e-4", "--alpha", "0.5", "--temperature", "2.0",
+        "--lora-dropout", str(MAIN_LORA["dropout"]),
+        "--targets", *MAIN_LORA["targets"],
+        "--dev-every", "200", "--device", "cuda",
+    ]
 
-    if not result_path.exists():
-        raise SystemExit("[fail] domain_adapt22.json missing")
+    def run_stage(stage: str, rank: int, alpha: float, label: str | None,
+                  out_path: Path, blocks_path: Path, ckpt_dir: Path) -> int:
+        cmd = [sys.executable, str(step29 / "domain_adapt22.py"),
+               *common,
+               "--stage", stage,
+               "--seeds", *[str(s) for s in STAGE_SEEDS[stage]],
+               "--lora-rank", str(rank), "--lora-alpha", str(alpha),
+               "--out", str(out_path), "--blocks-out", str(blocks_path),
+               "--checkpoint-dir", str(ckpt_dir)]
+        if label:
+            cmd += ["--diagnostic-label", label]
+        print(f"[stage {stage}] rank={rank} alpha={alpha} label={label}", flush=True)
+        proc = subprocess.run(cmd, cwd=str(step29), check=False)
+        print(f"[stage {stage}] returncode={proc.returncode}", flush=True)
+        return proc.returncode
+
+    # ---------------- P1: single-seed manipulation gate ----------------
+    p1_result = results_dir / "domain_adapt22_p1.json"
+    p1_blocks = results_dir / "domain_adapt22_p1_blocks.npz"
+    p1_ckpt_dir = out_dir / "checkpoints_p1"
+    p1_rc = run_stage("P1", MAIN_LORA["rank"], MAIN_LORA["alpha"], None,
+                      p1_result, p1_blocks, p1_ckpt_dir)
+    p1_payload = (json.loads(p1_result.read_text(encoding="utf-8"))
+                  if p1_result.exists() else None)
+    if p1_rc != 0 or p1_payload is None or not stage_passed(p1_payload, "P1"):
+        verdict = (p1_payload or {}).get("verdict")
+        if verdict not in ("integrity_failed", "manipulation_failed"):
+            verdict = "manipulation_failed"
+        reason = (f"P1 gate failed: returncode={p1_rc} "
+                  f"verdict={(p1_payload or {}).get('verdict')}")
+        payload = {
+            **(p1_payload or {}),
+            "experiment": "#22-parameter-isolated-domain-adaptation",
+            "verdict": verdict,
+            "reason": reason,
+            "stage_failed": "P1",
+            "fingerprints": fingerprints,
+            "data_match": data_match,
+            "p1_result_file": p1_result.name if p1_result.exists() else None,
+        }
+        results_dir.mkdir(parents=True, exist_ok=True)
+        result_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                               encoding="utf-8")
+        print("[fail] P1", json.dumps({
+            "verdict": verdict, "reason": reason,
+            "manipulation": payload.get("manipulation"),
+        }, ensure_ascii=False), flush=True)
+        return 0
+
+    # ---------------- P2: rank/alpha capacity diagnostics ----------------
+    p2_summary = {
+        "stage": "P2",
+        "seeds": STAGE_SEEDS["P2"],
+        "does_not_change_main_config": True,
+        "does_not_participate_in_main_verdict": True,
+        "configs": [],
+    }
+    p2_artifacts: dict[str, dict] = {}
+    for cfg in P2_CONFIGS:
+        name = cfg["name"]
+        p2_result = results_dir / f"domain_adapt22_p2_{name}.json"
+        p2_blocks = results_dir / f"domain_adapt22_p2_{name}_blocks.npz"
+        p2_ckpt_dir = out_dir / f"checkpoints_p2_{name}"
+        rc = run_stage("P2", cfg["rank"], cfg["alpha"], name,
+                       p2_result, p2_blocks, p2_ckpt_dir)
+        payload = (json.loads(p2_result.read_text(encoding="utf-8"))
+                   if p2_result.exists() else None)
+        passed = bool(rc == 0 and payload is not None
+                      and stage_passed(payload, "P2"))
+        entry = {
+            "name": name,
+            "rank": cfg["rank"],
+            "alpha": cfg["alpha"],
+            "scale": cfg["alpha"] / cfg["rank"],
+            "returncode": rc,
+            "passed": passed,
+            "verdict": (payload or {}).get("verdict"),
+            "final_verdict_applicable": (payload or {}).get("final_verdict_applicable"),
+            "manipulation": (payload or {}).get("manipulation"),
+            "benefit": (payload or {}).get("benefit"),
+            "retention": (payload or {}).get("retention"),
+            "interference": (payload or {}).get("interference"),
+            "ppl": (payload or {}).get("ppl"),
+            "result_file": p2_result.name if p2_result.exists() else None,
+            "blocks_file": p2_blocks.name if p2_blocks.exists() else None,
+            "checkpoints_dir": f"domain_adapt22_out/checkpoints_p2_{name}",
+        }
+        p2_summary["configs"].append(entry)
+        p2_artifacts[name] = {
+            "result": ({"file": p2_result.name, "sha256": sha256_file(p2_result),
+                        "bytes": p2_result.stat().st_size} if p2_result.exists() else None),
+            "blocks": ({"file": p2_blocks.name, "sha256": sha256_file(p2_blocks),
+                        "bytes": p2_blocks.stat().st_size} if p2_blocks.exists() else None),
+            "checkpoints": hash_checkpoints(p2_ckpt_dir),
+        }
+    p2_summary_path = results_dir / "domain_adapt22_p2_summary.json"
+    p2_summary_path.write_text(json.dumps(p2_summary, indent=2, ensure_ascii=False) + "\n",
+                               encoding="utf-8")
+
+    # ---------------- P3: main config full 3-seed run ----------------
+    blocks_path = results_dir / "domain_adapt22_blocks.npz"
+    ckpt_dir = out_dir / "checkpoints"
+    p3_rc = run_stage("P3", MAIN_LORA["rank"], MAIN_LORA["alpha"], None,
+                      result_path, blocks_path, ckpt_dir)
+    if p3_rc != 0 or not result_path.exists():
+        return fail("integrity_failed",
+                    f"P3 main run failed: returncode={p3_rc}",
+                    {"stage_failed": "P3", "data_match": data_match,
+                     "fingerprints": fingerprints})
     payload = json.loads(result_path.read_text(encoding="utf-8"))
-    checkpoint_hashes = {}
-    if ckpt_dir.exists():
-        for path in sorted(ckpt_dir.glob("*.pt")):
-            checkpoint_hashes[path.name] = {
-                "sha256": sha256_file(path), "bytes": path.stat().st_size}
+
+    checkpoint_hashes = hash_checkpoints(ckpt_dir)
+    p1_artifacts = {
+        "result": ({"file": p1_result.name, "sha256": sha256_file(p1_result),
+                    "bytes": p1_result.stat().st_size} if p1_result.exists() else None),
+        "blocks": ({"file": p1_blocks.name, "sha256": sha256_file(p1_blocks),
+                    "bytes": p1_blocks.stat().st_size} if p1_blocks.exists() else None),
+        "checkpoints": hash_checkpoints(p1_ckpt_dir),
+    }
     blocks_sha = sha256_file(blocks_path) if blocks_path.exists() else None
     provenance = {
         "fingerprints": fingerprints,
@@ -233,16 +370,86 @@ def main() -> int:
                            "sha256": blocks_sha,
                            "bytes": blocks_path.stat().st_size if blocks_path.exists() else 0},
             "checkpoints": checkpoint_hashes,
+            "p1_diagnostic": p1_artifacts,
+            "p2_diagnostics": {
+                "summary": {"file": p2_summary_path.name,
+                            "sha256": sha256_file(p2_summary_path),
+                            "bytes": p2_summary_path.stat().st_size},
+                "configs": p2_artifacts,
+            },
         },
         "commands": {
             "protocol": "docs/research/domain-adaptation-22-preregistration.md",
-            "lora": {"targets": ["W_q", "W_k", "W_v"], "rank": 4, "alpha": 8.0,
-                     "dropout": 0.1},
+            "lora": {"targets": MAIN_LORA["targets"], "rank": MAIN_LORA["rank"],
+                     "alpha": MAIN_LORA["alpha"], "dropout": MAIN_LORA["dropout"],
+                     "init_rng": "torch.manual_seed(seed) before inject_lora",
+                     "A_init": "kaiming_uniform_(a=sqrt(5))", "B_init": "zeros"},
             "training": {"steps": 1000, "batch_size": 8, "seq_len": 128,
-                         "lr": 3e-4, "alpha": 0.5, "temperature": 2.0,
-                         "seeds": [42, 43, 44]},
+                         "lr": 3e-4, "alpha": 0.5, "temperature": 2.0},
+            "stages": {
+                "P1": {"seeds": STAGE_SEEDS["P1"],
+                       "lora": {"rank": MAIN_LORA["rank"], "alpha": MAIN_LORA["alpha"]}},
+                "P2": {"seeds": STAGE_SEEDS["P2"], "configs": list(P2_CONFIGS),
+                       "diagnostic_only": True},
+                "P3": {"seeds": STAGE_SEEDS["P3"],
+                       "lora": {"rank": MAIN_LORA["rank"], "alpha": MAIN_LORA["alpha"]}},
+                "P4": {"verification": "verify_domain_adaptation22.py"},
+            },
         },
     }
+    prov_path = results_dir / "domain_adapt22_provenance.json"
+    prov_path.write_text(json.dumps(provenance, indent=2, ensure_ascii=False) + "\n",
+                         encoding="utf-8")
+    payload["data_match"] = data_match
+    payload["provenance"] = provenance
+    payload["p1_diagnostic"] = {
+        "result_file": p1_result.name,
+        "blocks_file": p1_blocks.name,
+        "checkpoints_dir": "domain_adapt22_out/checkpoints_p1",
+        "verdict": p1_payload.get("verdict"),
+        "manipulation": p1_payload.get("manipulation"),
+    }
+    payload["p2_diagnostics"] = {
+        "summary_file": p2_summary_path.name,
+        "summary_sha256": sha256_file(p2_summary_path),
+        "configs": [{"name": e["name"], "rank": e["rank"], "alpha": e["alpha"],
+                     "scale": e["scale"], "passed": e["passed"],
+                     "verdict": e["verdict"]} for e in p2_summary["configs"]],
+        "does_not_participate_in_main_verdict": True,
+    }
+    result_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                           encoding="utf-8")
+
+    # ---------------- P4: recomputation / package verification ----------------
+    verify_cmd = [
+        sys.executable, str(step29 / "verify_domain_adaptation22.py"),
+        "--result", str(result_path),
+        "--blocks", str(blocks_path),
+        "--baseline-blocks", str(baseline_blocks),
+        "--provenance", str(prov_path),
+        "--check-fingerprints",
+    ]
+    print("[P4 verify]", " ".join(verify_cmd), flush=True)
+    vproc = subprocess.run(verify_cmd, cwd=str(step29), capture_output=True,
+                           text=True, check=False)
+    verify_json_path = results_dir / "domain_adapt22_p4_verification.json"
+    try:
+        verify_payload = json.loads(vproc.stdout)
+    except Exception:
+        verify_payload = {"ok": False, "stdout": vproc.stdout,
+                          "stderr": vproc.stderr, "returncode": vproc.returncode}
+    verify_payload["returncode"] = vproc.returncode
+    verify_json_path.write_text(json.dumps(verify_payload, indent=2, ensure_ascii=False) + "\n",
+                                encoding="utf-8")
+    payload["p4_verification"] = {
+        "file": verify_json_path.name,
+        "sha256": sha256_file(verify_json_path),
+        "ok": bool(verify_payload.get("ok")),
+        "returncode": vproc.returncode,
+    }
+    result_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                           encoding="utf-8")
+
     cuda_name = cuda_version = torch_version = None
     try:
         import torch
@@ -260,26 +467,35 @@ def main() -> int:
         "cuda_version": cuda_version,
         "cuda_device": cuda_name,
         "result_verdict": payload.get("verdict"),
+        "p4_verification_ok": bool(verify_payload.get("ok")),
         "blocks_file": "domain_adapt22_blocks.npz",
         "blocks_sha256": blocks_sha,
+        "result_file": result_path.name,
+        "result_sha256": sha256_file(result_path),
+        "provenance_file": prov_path.name,
+        "provenance_sha256": sha256_file(prov_path),
         "checkpoints_dir": "domain_adapt22_out/checkpoints",
         "checkpoints": checkpoint_hashes,
+        "p1_checkpoints": p1_artifacts["checkpoints"],
+        "p2_checkpoints": {name: art["checkpoints"]
+                           for name, art in p2_artifacts.items()},
+        "p2_summary_file": p2_summary_path.name,
+        "p2_summary_sha256": sha256_file(p2_summary_path),
+        "p4_verification_file": verify_json_path.name,
+        "p4_verification_sha256": sha256_file(verify_json_path),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-    payload["data_match"] = data_match
-    payload["provenance"] = provenance
-    result_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-                           encoding="utf-8")
-    (step29 / "results" / "domain_adapt22_provenance.json").write_text(
-        json.dumps(provenance, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (step29 / "results" / "domain_adapt22_manifest.json").write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    manifest_path = results_dir / "domain_adapt22_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                             encoding="utf-8")
     print("[result]", json.dumps({
         "verdict": payload.get("verdict"),
+        "p4_verification_ok": bool(verify_payload.get("ok")),
         "manipulation": payload.get("manipulation"),
         "benefit": (payload.get("benefit") or {}).get("delta"),
         "retention": (payload.get("retention") or {}).get("delta"),
         "interference": ((payload.get("interference") or {}).get("general") or {}),
+        "p2_diagnostics": payload.get("p2_diagnostics"),
         "seconds": payload.get("seconds"),
     }, ensure_ascii=False, indent=2), flush=True)
     return 0

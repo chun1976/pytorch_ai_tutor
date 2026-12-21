@@ -52,7 +52,7 @@ A：部分 smoke/实验会重写结果 JSON/CSV。提交前用 `git status` 检�
 A：`ONLY=step25 make smoke`、`TIMEOUT=1800 make smoke`；日志在 `smoke_logs/`，失败时脚本会打印对应日志末尾。
 
 **Q：测试全量有多少项？**
-A：当前为 **657 passed, 1 skipped**（skip 为 #22 归档重算测试，待 GPU 产物）（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
+A：当前为 **660 passed, 1 skipped**（skip 为 #22 归档重算测试，待 GPU 产物）（`.env/bin/python -m pytest -q`）；各 step 的 README 还列出单步测试命令。
 
 **Q：Step 15/23 checkpoint 不能互相加载？**
 A：模型架构/键名不同（如 `model` vs `model_state_dict`），不要跨 step 传入；使用各 step 自己的 checkpoint 目录，或在适配层显式转换。
