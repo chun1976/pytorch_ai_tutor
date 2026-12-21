@@ -32,7 +32,7 @@
 
 ## #22 参数隔离领域适配（协议澄清阶段）
 
-> **状态：FROZEN（2026-12-21 冻结）——未实现、未启动 GPU。** 冻结后进入实现与测试审查；GPU 需另行授权。
+> **状态：FROZEN（2026-12-21 冻结）+ 实现审查通过（CPU，2026-12-21）；未启动 GPU，待 GPU 授权。**
 
 | 文档 | 说明 |
 |---|---|
@@ -40,3 +40,4 @@
 | [domain-adaptation-22-metrics.md](domain-adaptation-22-metrics.md) | Benefit / Retention / Interference 精确定义与 verdict |
 | [domain-adaptation-22-experiment-matrix.md](domain-adaptation-22-experiment-matrix.md) | P0–P4 阶段、配置矩阵、执行门禁、预算 |
 | [domain-adaptation-22-data-contract.md](domain-adaptation-22-data-contract.md) | 数据/基座/教师 SHA、基线数组、输出契约 |
+| [domain-adaptation-22-implementation-review.md](domain-adaptation-22-implementation-review.md) | CPU 实现审查：冻结/梯度隔离/ON-OFF/指标/校验测试结果（Gate 3） |

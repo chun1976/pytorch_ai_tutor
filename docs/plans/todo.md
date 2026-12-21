@@ -102,6 +102,6 @@
 
 - [x] 四份协议澄清稿：`domain-adaptation-22-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、`-data-contract.md`（2026-12-21；未实现、未跑 GPU）
 - [x] 协议冻结确认（2026-12-21：四份文档 FROZEN 并提交）
-- [ ] 实现与测试审查（参数冻结/梯度隔离/Adapter ON-OFF/checkpoint/校验脚本；冻结后才开始）
+- [x] 实现与测试审查（2026-12-21：`domain_adapt22.py`/`verify_domain_adaptation22.py`/`domain_adapt22_kernel.py`/6 tests；CPU smoke 通过；见 `docs/research/domain-adaptation-22-implementation-review.md`；未跑 GPU）
 - [ ] GPU 实验授权（实现审查通过后；P1→P2→P3→P4 按矩阵门禁）
 - [ ] 结果归档与文档同步（完整可验证数据包 + verdict）
