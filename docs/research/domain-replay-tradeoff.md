@@ -51,7 +51,9 @@
    该线收口为 trade-off 曲线与负结果，不写成成功。
 3. **P0 检查（2026-12-21）**：已有最终 checkpoint 与 45/45 条 dev 曲线分析见
    `docs/research/domain-pareto-analysis.md`；未发现已有更优 checkpoint，中间权重未保存。
-4. **如未来继续**，必须另立新预注册并改变机制而非继续调 replay 比例，候选：
+4. **#22 后续**：参数隔离领域适配的协议澄清稿（DRAFT，未冻结/未实现/未跑 GPU）见
+   `docs/research/domain-adaptation-22-preregistration.md` 及同目录 3 份配套文档。
+5. **如未来继续**，必须另立新预注册并改变机制而非继续调 replay 比例，候选：
    - 双教师 KD（domain teacher 监督 domain batch + general teacher 监督 general replay batch）；
    - 参数隔离/LoRA 风格领域适配器（从结构上减少遗忘）；
    - 中间 checkpoint/曲线 Pareto 分析（当前只评测最终 checkpoint）。

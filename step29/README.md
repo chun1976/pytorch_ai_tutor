@@ -220,3 +220,6 @@ late 10% total（58.8% / 72.9%，partial）——均未同时达到 benefit≥50
 
 P0 已有 checkpoint/曲线 Pareto 分析（2026-12-21）：三档各 13 个 checkpoint 仅存最终 step1000，
 45/45 条 dev 曲线单调不增，未发现已有更优 checkpoint；见 `docs/research/domain-pareto-analysis.md`。
+
+#22 参数隔离领域适配已进入协议澄清阶段（DRAFT，未冻结/未实现/未跑 GPU）：见
+`docs/research/domain-adaptation-22-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、`-data-contract.md`。

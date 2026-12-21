@@ -97,3 +97,11 @@
 - [x] **#21d Late-Replay**（2026-12-21，T4，`step29/domain_replay_late.py`）：前 500 步 domain、后 500 步 20% replay（总 10%）；benefit gap 缩小 58.8%（ΔCE −0.2362 CI [−0.2450,−0.2273]），retention 保留 72.9%（<80%，ΔCE −0.0496），顶层 **partial**；完整可验证数据包已归档。
 - [x] **#21 Replay 系列收口**（2026-12-21）：三档（uniform20 / uniform10 / late10）均未同时满足 benefit≥50% + retention≥80%，停止该线、不再跑 GPU；trade-off 总结归档 `docs/research/domain-replay-tradeoff.md`。
 - [x] **P0 已有 checkpoint/曲线 Pareto 分析**（2026-12-21）：39 个 checkpoint 均只保存最终 step1000；45/45 条 dev 曲线单调不增；无中间权重，无法重评中间 test Pareto；未发现已有更优 checkpoint；见 `docs/research/domain-pareto-analysis.md`。
+
+## #22 参数隔离领域适配（协议澄清阶段）
+
+- [x] 四份协议澄清稿：`domain-adaptation-22-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、`-data-contract.md`（2026-12-21；未实现、未跑 GPU）
+- [ ] 协议冻结确认（确认后改 DRAFT→FROZEN 并提交）
+- [ ] 实现与测试审查（参数冻结/梯度隔离/Adapter ON-OFF/checkpoint/校验脚本；冻结后才开始）
+- [ ] GPU 实验授权（实现审查通过后；P1→P2→P3→P4 按矩阵门禁）
+- [ ] 结果归档与文档同步（完整可验证数据包 + verdict）
