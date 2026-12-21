@@ -56,6 +56,6 @@
 
 > Replay 线已收口（2026-12-21）：三档均未同时满足 benefit≥50% 与 retention≥80%，不再跑 GPU；总结见 `docs/research/domain-replay-tradeoff.md`。
 > P0 已有 checkpoint/曲线 Pareto 分析已完成（2026-12-21）：未发现更优已有 checkpoint；见 `docs/research/domain-pareto-analysis.md`。
-> #22 参数隔离领域适配（新机制实验）：协议 FROZEN + Gate 3 CPU 实现审查通过（2026-12-21；P1/P2/P3 编排、P2 诊断、契约字段、严格校验、真实 base/teacher SHA 验证）；未跑 GPU，待 Gate 4 授权；见 `docs/research/domain-adaptation-22-implementation-review.md`。
+> #22 参数隔离领域适配（新机制实验）：协议 FROZEN + Gate 3/4 完成（2026-12-21，T4，kernel v2/commit `703e048`）；顶层 verdict **partial**（Benefit 58.3% 通过；Retention Δ +0.3266 失败；Interference_general +0.1673 positive_interference）；完整可验证数据包见 `step29/results/domain_adapt22*` 与 `docs/research/domain-adaptation-22-results.md`；不追加 seeds/调参，后续需新预注册。
 
 其余“并入”项（22/31/32）的规格已在 `steps-25-29-plan.md`；#21 领域蒸馏已由 `step29/domain_distill.py` 补齐（2026-12-20），#23 在线学习已由 `step27/online_update.py` 补齐（2026-12-19）。选修（26/28）与不设章节（29/35）不再补规划。

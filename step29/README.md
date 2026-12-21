@@ -221,5 +221,23 @@ late 10% total（58.8% / 72.9%，partial）——均未同时达到 benefit≥50
 P0 已有 checkpoint/曲线 Pareto 分析（2026-12-21）：三档各 13 个 checkpoint 仅存最终 step1000，
 45/45 条 dev 曲线单调不增，未发现已有更优 checkpoint；见 `docs/research/domain-pareto-analysis.md`。
 
-#22 参数隔离领域适配协议已 FROZEN + Gate 3 CPU 实现审查通过（P1/P2/P3 编排、P2 诊断、契约字段、严格校验、真实 base/teacher SHA 验证；未跑 GPU，待 Gate 4 授权）：见
-`docs/research/domain-adaptation-22-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、`-data-contract.md`、`-implementation-review.md`。
+#22 参数隔离领域适配（2026-12-21，T4，`domain_adapt22.py` / `domain_adapt22_kernel.py`）：冻结 #21b
+general_base（seed 42/43/44）+ 领域 LoRA（W_q/W_k/W_v，r=4/α=8/dropout=0.1），基座完全冻结；
+P1（seed42 门禁）→ P2（r2/a4、r8/a16 仅诊断）→ P3（3 seeds）→ P4（重算校验）全部完成。
+
+| 指标 | 结果 |
+|---|---|
+| 操纵检查 | drift=0；ON/OFF 开关；OFF==基座 logits 差 0.0；OFF vs #21b general_base 块最大差 0.0；5,120/513,664 trainable |
+| Benefit | **passed**：general `adapter_ON − domain_kd` ΔCE −0.233988 CI [−0.245108,−0.222385]；gap_adapter 0.167331 CI [0.164591,0.170009]；gap_domain 0.401319；Benefit **58.3%** |
+| Retention | **failed**：domain `adapter_ON − domain_base` ΔCE +0.326603 CI [0.321835,0.331381]；ΔH1 −0.068102；ratio −4.796（方向相反） |
+| Interference_general | +0.167331 CI [0.164591,0.170009] → **positive_interference**（general PPL OFF 7.309 → ON 8.640） |
+| Domain effect | −0.068718 CI [−0.070732,−0.066701]（domain PPL OFF 9.644 → ON 9.003） |
+| P2 诊断（seed42） | r2/a4：Benefit 63.8%，Retention Δ +0.3571；r8/a16：Benefit 54.7%，Retention Δ +0.3091；均不改主配置/verdict |
+| 顶层 verdict | **`partial`**（Benefit 通过，Retention 未通过；不追加 seeds/调参） |
+
+数据包：`step29/results/domain_adapt22.json`、`domain_adapt22_blocks.npz`、`domain_adapt22_provenance.json`、
+`domain_adapt22_manifest.json`、`domain_adapt22_p1*`、`domain_adapt22_p2_*`、`domain_adapt22_p4_verification.json`
+（checkpoints 留存 Kaggle 输出，SHA 在 manifest/provenance）。验证：
+`.env/bin/python step29/verify_domain_adaptation22.py --check-fingerprints`（`ok=true`）。
+文档：`docs/research/domain-adaptation-22-results.md`、`-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、
+`-data-contract.md`、`-implementation-review.md`。

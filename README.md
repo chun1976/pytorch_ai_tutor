@@ -207,8 +207,9 @@ pip install ultralytics opencv-python Pillow
 | [常见问题 FAQ](docs/guides/faq.md) | 环境、CPU/GPU、数据下载、smoke、复现与术语常见坑 |
 | [研究协议](docs/research/research-protocol.md) | RQ 预注册、判据、停止条件；允许 inconclusive |
 | [研究文档总览](docs/research/README.md) | 全部实验协议/结果/负结果索引 |
-| [#22 参数隔离领域适配协议](docs/research/domain-adaptation-22-preregistration.md) | 协议 FROZEN + Gate 3 CPU 实现审查通过（未跑 GPU，待 Gate 4 授权） |
-| [#22 实现审查](docs/research/domain-adaptation-22-implementation-review.md) | Gate 3 通过：P1/P2/P3 编排、契约字段、严格校验、真实 checkpoint SHA 验证 |
+| [#22 参数隔离领域适配协议](docs/research/domain-adaptation-22-preregistration.md) | 协议 FROZEN；Gate 3 通过；T4 结果 **partial** |
+| [#22 实现审查](docs/research/domain-adaptation-22-implementation-review.md) | Gate 3/4 记录：P1–P4、严格校验、真实 checkpoint SHA 验证 |
+| [#22 实验结果](docs/research/domain-adaptation-22-results.md) | T4 partial：Benefit 58.3% 通过；Retention 失败；positive interference |
 | [研究日志](docs/research/RESEARCH_LOG.md) | 负结果优先的结论登记 |
 | [RQ 预注册](docs/research/RQ-01.md) | RQ-01 / 01b / 02 / 02b / 03 / 03b 的判据与结果 |
 | [Replay 系列收口](docs/research/domain-replay-tradeoff.md) | #21b/#21c/#21d 三档 Replay 的 trade-off 总结与停止决定 |

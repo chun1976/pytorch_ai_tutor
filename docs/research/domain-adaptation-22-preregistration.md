@@ -2,7 +2,7 @@
 
 > **状态：FROZEN（2026-12-21 冻结）——尚未实现、尚未启动 GPU（冻结后进入实现与测试审查）。**
 > 先确认本协议并冻结后，才允许写实现代码/启动训练；不得先实现再倒推判据。
-> 实现与 CPU 测试审查记录见 `domain-adaptation-22-implementation-review.md`（Gate 3 通过 2026-12-21，未跑 GPU，待 Gate 4 授权）。
+> 实现与 CPU 测试审查见 `domain-adaptation-22-implementation-review.md`（Gate 3 通过；Gate 4 T4 运行完成 2026-12-21）；结果见 `domain-adaptation-22-results.md`（verdict `partial`）。
 > 历史 #21b/#21c/#21d 的结果、阈值与结论不可修改；P0 的局限性（Dev 曲线单调不下降
 > 不能解释为 Test Pareto 最优已证明）保留在研究记录中。
 

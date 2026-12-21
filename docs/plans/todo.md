@@ -98,11 +98,11 @@
 - [x] **#21 Replay 系列收口**（2026-12-21）：三档（uniform20 / uniform10 / late10）均未同时满足 benefit≥50% + retention≥80%，停止该线、不再跑 GPU；trade-off 总结归档 `docs/research/domain-replay-tradeoff.md`。
 - [x] **P0 已有 checkpoint/曲线 Pareto 分析**（2026-12-21）：39 个 checkpoint 均只保存最终 step1000；45/45 条 dev 曲线单调不增；无中间权重，无法重评中间 test Pareto；未发现已有更优 checkpoint；见 `docs/research/domain-pareto-analysis.md`。
 
-## #22 参数隔离领域适配（协议 FROZEN + Gate 3 通过，待 Gate 4）
+## #22 参数隔离领域适配（协议 FROZEN + Gate 3/4 完成，结果 partial）
 
 - [x] 四份协议澄清稿：`domain-adaptation-22-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、`-data-contract.md`（2026-12-21；未实现、未跑 GPU）
 - [x] 协议冻结确认（2026-12-21：四份文档 FROZEN 并提交）
 - [x] 核心 LoRA 实现与 CPU 测试（`domain_adapt22.py`/`verify_domain_adaptation22.py`/`domain_adapt22_kernel.py`/9 tests；CPU smoke 通过；见 `docs/research/domain-adaptation-22-implementation-review.md`）
-- [x] Gate 3 补全与复审（2026-12-21：P1/P2/P3 编排、P2 r2/a4 与 r8/a16 诊断、诊断不产出最终 verdict、kernel `import os`、结果契约字段、三 seed gate 复用、verifier 严格冻结 SHA、真实 base/teacher checkpoint SHA 验证；9 项测试 8 pass+1 skip；全量 660 passed, 1 skipped；见 `docs/research/domain-adaptation-22-implementation-review.md`）
-- [ ] GPU 实验授权（Gate 3 已通过；P1→P2→P3→P4 按矩阵门禁；需先上传冻结 checkpoint 数据集）
-- [ ] 结果归档与文档同步（完整可验证数据包 + verdict）
+- [x] Gate 3 补全与复审（2026-12-21：P1/P2/P3 编排、P2 r2/a4 与 r8/a16 诊断、诊断不产出最终 verdict、kernel `import os`、结果契约字段、三 seed gate 复用、verifier 严格冻结 SHA、真实 base/teacher checkpoint SHA 验证；见 `docs/research/domain-adaptation-22-implementation-review.md`）
+- [x] GPU 实验授权与 T4 运行（2026-12-21：kernel version 2，commit `703e048`；P1→P2→P3→P4 完成；result **partial**：Benefit 58.3% 通过、Retention 失败、positive interference；P4 verify ok=true；见 `docs/research/domain-adaptation-22-results.md`）
+- [x] 结果归档与文档同步（2026-12-21：`step29/results/domain_adapt22*` 完整包；9 项 #22 测试全部通过；全量 661 passed, 0 skipped；不追加 seeds/调参，后续需新预注册）

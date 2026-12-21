@@ -30,9 +30,9 @@
 | [domain-pareto-analysis.md](domain-pareto-analysis.md) | P0 已有 checkpoint/dev 曲线 Pareto 分析 | 已完成（未发现更优已有 checkpoint） |
 | [distillation-verifiable-data.md](distillation-verifiable-data.md) | 蒸馏数据可验证程度与完整数据包清单 | 持续更新 |
 
-## #22 参数隔离领域适配（协议 FROZEN + Gate 3 通过，未跑 GPU）
+## #22 参数隔离领域适配（协议 FROZEN + Gate 3/4 完成，结果 partial）
 
-> **状态：FROZEN（2026-12-21）+ Gate 3 实现与 CPU 测试审查通过（2026-12-21）；未启动 GPU，待 Gate 4 实验授权。**
+> **状态：FROZEN + Gate 3 CPU 审查通过 + Gate 4 T4 实验完成（2026-12-21）；顶层 verdict `partial`（Benefit 58.3% 通过，Retention 失败，H3 positive interference）。**
 
 | 文档 | 说明 |
 |---|---|
@@ -40,4 +40,5 @@
 | [domain-adaptation-22-metrics.md](domain-adaptation-22-metrics.md) | Benefit / Retention / Interference 精确定义与 verdict |
 | [domain-adaptation-22-experiment-matrix.md](domain-adaptation-22-experiment-matrix.md) | P0–P4 阶段、配置矩阵、执行门禁、预算 |
 | [domain-adaptation-22-data-contract.md](domain-adaptation-22-data-contract.md) | 数据/基座/教师 SHA、基线数组、输出契约 |
-| [domain-adaptation-22-implementation-review.md](domain-adaptation-22-implementation-review.md) | Gate 3 通过：冻结/梯度隔离/ON-OFF/P1–P3 编排/契约字段/严格校验/真实 checkpoint SHA 验证 |
+| [domain-adaptation-22-implementation-review.md](domain-adaptation-22-implementation-review.md) | Gate 3/4 记录：冻结/梯度隔离/ON-OFF/P1–P3 编排/契约字段/严格校验/真实 checkpoint SHA 验证/T4 运行 |
+| [domain-adaptation-22-results.md](domain-adaptation-22-results.md) | T4 结果：verdict partial；Benefit/Retention/Interference；P1/P2 诊断；完整数据包与局限 |

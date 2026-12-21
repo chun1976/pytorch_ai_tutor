@@ -375,10 +375,30 @@ def test_train_lora_adapter_cpu_smoke():
     reason="requires archived #22 T4 artifacts",
 )
 def test_archived_domain_adapt22_artifacts_recompute_exactly():
-    result = verify22.verify_package(
-        _STEP29 / "results" / "domain_adapt22.json",
-        _STEP29 / "results" / "domain_adapt22_blocks.npz",
-        _STEP29 / "results" / "domain_replay_blocks.npz",
-        _STEP29 / "results" / "domain_adapt22_provenance.json",
-    )
-    assert result["ok"], result["errors"]
+    packages = [
+        ("domain_adapt22.json", "domain_adapt22_blocks.npz",
+         "domain_adapt22_provenance.json"),
+    ]
+    for result_name, blocks_name, prov_name in packages:
+        result = verify22.verify_package(
+            _STEP29 / "results" / result_name,
+            _STEP29 / "results" / blocks_name,
+            _STEP29 / "results" / "domain_replay_blocks.npz",
+            _STEP29 / "results" / prov_name if prov_name else None,
+            check_fingerprints=prov_name is not None,
+            check_frozen_inputs=True,
+        )
+        assert result["ok"], (result_name, result["errors"])
+    for name, blocks in (
+        ("domain_adapt22_p1.json", "domain_adapt22_p1_blocks.npz"),
+        ("domain_adapt22_p2_r2a4.json", "domain_adapt22_p2_r2a4_blocks.npz"),
+        ("domain_adapt22_p2_r8a16.json", "domain_adapt22_p2_r8a16_blocks.npz"),
+    ):
+        payload = json.loads((_STEP29 / "results" / name).read_text(encoding="utf-8"))
+        assert payload["verdict"] == "diagnostic_only"
+        assert payload["final_verdict_applicable"] is False
+        assert payload["manipulation"]["adapter_off_equals_base"] is True
+        assert (_STEP29 / "results" / blocks).exists()
+        assert bool(payload["gate_reference"]["passed"]) is True
+        assert set(payload["gate_reference"]["per_seed_teacher_minus_baseline"]) == \
+            {"42", "43", "44"}

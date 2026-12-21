@@ -1,7 +1,7 @@
 # #22 实现与测试审查（CPU 阶段）
 
-> 状态：**Gate 3（实现与 CPU 测试审查）通过（2026-12-21）——尚未启动 GPU，待 Gate 4 实验授权。**
-> 依据：`domain-adaptation-22-preregistration.md`（FROZEN 2026-12-21）及 metrics / experiment-matrix / data-contract。
+> 状态：**Gate 3（实现与 CPU 测试审查）通过（2026-12-21）；Gate 4 T4 实验已完成（2026-12-21，verdict `partial`）。**  
+> 结果与数据包见 `domain-adaptation-22-results.md`；依据：`domain-adaptation-22-preregistration.md`（FROZEN 2026-12-21）及 metrics / experiment-matrix / data-contract。
 
 ## 1. 审查范围
 
@@ -10,7 +10,7 @@
 | `step29/domain_adapt22.py` | 冻结基座 + LoRA（W_q/W_k/W_v）、ON/OFF 开关、训练、阶段门禁、指标汇总、adapter checkpoint |
 | `step29/verify_domain_adaptation22.py` | 从原始 blocks + #21b 基线 blocks 重算指标并核对冻结 data/base/teacher/baseline SHA、provenance、指纹 |
 | `step29/domain_adapt22_kernel.py` | 未来 Kaggle T4 运行入口：按 P1→P2→P3→P4 编排（**未运行**；要求冻结 checkpoint 数据集挂载） |
-| `tests/test_step29_domain_adapt22.py` | 9 项 CPU 测试（8 通过 + 1 项归档重算待 GPU 产物 skip） |
+| `tests/test_step29_domain_adapt22.py` | 9 项 CPU 测试（全部通过；含归档 #22 数据包重算） |
 
 ## 2. Gate 3 阻塞项修复对照
 
@@ -44,13 +44,13 @@
 
 ## 4. 测试与证据
 
-- 新增/更新测试：`tests/test_step29_domain_adapt22.py` 共 9 项（8 通过 + 1 归档重算 skip）：
+- 新增/更新测试：`tests/test_step29_domain_adapt22.py` 共 9 项（全部通过，含归档主包严格重算）：
   - LoRA 注入/冻结/OFF=基座；梯度隔离与基座哈希；
   - summarize confirmed/partial/refuted/not_confirmed 与新增字段；
   - 阶段门禁与 P2 配置冻结；kernel `import os` 与 P1/P2/P3 编排静态检查；
   - CPU 主流程 P1/P2/P3 smoke 契约（含 `data_sha256`、`adapter_off_equals_base`、`init_rng`、`gap_adapter_ci95`、`gap_reduction`、`delta_replay_vs_base`、三 seed gate、诊断不产生最终 verdict）；
   - CPU 训练 smoke；归档重算 skipif。
-- 全量 pytest：**660 passed, 1 skipped**（skip 为待 GPU 归档产物的重算测试）。
+- 全量 pytest：**661 passed, 0 skipped**（归档 #22 主包重算测试通过；无 skip）。
 - 真实冻结 checkpoint 本地验证（拉取自 #21b Kaggle 输出，不提交 git）：
   - base seed42/43/44：2,173,373 B，SHA256 与 data contract 全部一致；
   - teacher seed42_best：118,774,417 B，SHA256 `d9cd371c…` 一致，9,859,968 参数；
@@ -61,17 +61,32 @@
   - P3 3 seeds `final_verdict_applicable=true`、`stage_passed(P3)=True`；
   - 非严格 verifier 对诊断包 `ok=True`；严格模式拒绝合成输入。
 
-## 5. 尚未完成 / Gate 4 前置条件
+## 5. Gate 4 运行与结果（2026-12-21）
 
-1. **GPU 实验未授权/未运行**：本轮没有启动任何 GPU 任务；归档重算测试仍为 skip；#22 实验数据尚未生成；
-2. **冻结 checkpoint 数据集待上传 Kaggle 输入**：本地已核对 SHA 的真实 base/teacher 需打包为 Kaggle 数据集，挂载为
-   `adapt22_checkpoints/general_base/seed{42,43,44}.pt` 与 `adapt22_checkpoints/teacher/seed42_best.pt`；
-3. **GPU 授权后执行**：推送 `torch-ai-tutor-domain-adapt22` 内核并运行 P1→P2→P3→P4；
-   P1 失败即停；P2 诊断照实记录；P3 产出主结果；P4 生成 provenance/manifest/校验结果与最终 verdict；
-4. **真实数据 SHA 校验**：8 个数据文件在 GPU 运行阶段由 kernel 重新生成并与 #21 provenance 比对（不一致即 `integrity_failed`）。
+1. **GPU 运行已完成**：Kaggle T4（kernel `waynechun/torch-ai-tutor-domain-adapt22` version 2，commit `703e048`），
+   平台 PyTorch 2.11.0+cu130 / CUDA 13.0；P1→P2→P3→P4 全部完成；日志运行耗时约 803s（含数据准备，≤30 分钟预算）；
+2. **首次尝试记录**：version 1 在 P1 第一步因新建 LoRA 模块在 CPU、基座在 CUDA 而 device mismatch 失败
+   （非实验结果）；已修复为 LoRA 权重跟随基座 device/dtype（`703e048`）并重新运行 version 2；
+3. **冻结输入校验**：8 个数据文件 SHA、3 个 base SHA、teacher SHA、#21b baseline blocks SHA 全部匹配；
+   真实数据生成于 GPU 运行阶段并由 kernel 校验；
+4. **操纵检查**：基座权重漂移 0、仅 LoRA 梯度、OFF==基座（logits 差 0.0）、OFF vs #21b general_base
+   归档块最大差 0.0、可训练参数 5,120/513,664；全部通过；
+5. **结果（verdict `partial`）**：
+   - Benefit 通过：general `adapter_ON − domain_kd` ΔCE −0.233988 CI [−0.245108,−0.222385]；
+     gap_adapter 0.167331 CI [0.164591,0.170009]，gap_domain 0.401319，Benefit 58.3%；
+   - Retention 未通过：domain `adapter_ON − domain_base` ΔCE +0.326603 CI [0.321835,0.331381]，
+     retention ratio −4.795760（方向相反）；
+   - Interference_general：+0.167331 CI [0.164591,0.170009] → `positive_interference`；
+     Domain effect：−0.068718 CI [−0.070732,−0.066701]；
+   - P2 容量诊断（seed42）：r2/a4 Benefit 63.8% / Retention Δ +0.3571；r8/a16 Benefit 54.7% /
+     Retention Δ +0.3091；均未改变主配置/verdict；
+6. **P4 归档与校验**：主结果、blocks、provenance、manifest、P1/P2 诊断文件、P4 verification 归档
+   `step29/results/domain_adapt22*`；本地 `verify_domain_adaptation22.py --check-fingerprints`
+   返回 `ok=true, errors=[]`；P4 verification `ok=true`；adapter checkpoints 留在 Kaggle 输出，
+   SHA 记录在 manifest/provenance（不提交 git）。
 
 ## 6. 审查结论
 
-**Gate 3 通过（CPU 实现与测试审查）**：上述阻塞项已修复并有测试/真实 checkpoint 验证证据；
-但 **Gate 4（GPU 实验授权）尚未通过**，#22 结果仍为空。不得把 CPU smoke 当作实验结果，
-也不得在未授权情况下启动 GPU。
+**Gate 3 通过（CPU 实现与测试审查）+ Gate 4 完成（T4 运行、verdict `partial`）**；
+完整可验证数据包已归档并通过重算校验。#22 未突破 #21 权衡，不追加 seeds/调参、不修改冻结阈值；
+后续若继续需新预注册。详见 `domain-adaptation-22-results.md`。

@@ -1,0 +1,56 @@
+{
+  "kernel_slug": "waynechun/torch-ai-tutor-domain-adapt22",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "torch_version": "2.11.0+cu130",
+  "cuda_version": "13.0",
+  "cuda_device": "Tesla T4",
+  "result_verdict": "partial",
+  "p4_verification_ok": true,
+  "blocks_file": "domain_adapt22_blocks.npz",
+  "blocks_sha256": "cdcdfab2acc51a7e77eca6cca25e309bb82668334441335ef572883a2229b789",
+  "result_file": "domain_adapt22.json",
+  "result_sha256": "2db25a231f1cf9422a634d809052e73180db1d3a1a0328dba2124c85cfc63cc9",
+  "provenance_file": "domain_adapt22_provenance.json",
+  "provenance_sha256": "2ce0bdabca04fa5fb592ed33cb0796ef562b3a2981a923bf1897923ae84f0fbe",
+  "checkpoints_dir": "domain_adapt22_out/checkpoints",
+  "checkpoints": {
+    "seed42.pt": {
+      "sha256": "2d9e104a76540c44fb9d43053980ad14c2746b20f985216762651efecb2206a7",
+      "bytes": 24877
+    },
+    "seed43.pt": {
+      "sha256": "a65252a8639c2665d4cab4df420cbb1d2d1339ac348237ab5e6fec0ea9b9e6f8",
+      "bytes": 24877
+    },
+    "seed44.pt": {
+      "sha256": "27f5c0a31309225b60cf5f6b42476d06853b8d7d853cc41dfe39e289407a38ce",
+      "bytes": 24877
+    }
+  },
+  "p1_checkpoints": {
+    "seed42.pt": {
+      "sha256": "37f2cfc79b278e24f4e94727a9341fb423e4576a685d77d154ea644ee2c049d5",
+      "bytes": 24877
+    }
+  },
+  "p2_checkpoints": {
+    "r2a4": {
+      "seed42.pt": {
+        "sha256": "2208dd7b449f58553bfea6989a8c1b23a24be49a4e3a77b6aadc5ccfb5b13b0a",
+        "bytes": 14637
+      }
+    },
+    "r8a16": {
+      "seed42.pt": {
+        "sha256": "871059931727eb103dbeaa78d3c068a93cad6a748306514c07ea50b2951edf0b",
+        "bytes": 45357
+      }
+    }
+  },
+  "p2_summary_file": "domain_adapt22_p2_summary.json",
+  "p2_summary_sha256": "865d00634f9d02cbe7876c1399bebdc7f24b86abe946225a6fc210df27756231",
+  "p4_verification_file": "domain_adapt22_p4_verification.json",
+  "p4_verification_sha256": "a19a46c1df1a63b370305d9117fa9899ee7c8edae88b32aae1153d689bfeb829",
+  "generated_at": "2026-12-21T14:48:24Z"
+}
