@@ -66,6 +66,9 @@ A：预注册要求“通用回归差距缩小 ≥50%（benefit）”**且**“�
 **Q：#21c Replay 10% 的结果是什么？**
 A：`not_confirmed`。10% replay 把领域 H1 保留提高到 74.3%（要求 ≥80%），但通用回归 gap 只缩小 42.2%（要求 ≥50%），两项预注册阈值均未达到。结合 #21b（20%：62.8% / 36.4%），10% 与 20% 两档都没有同时满足 benefit + retention。详见 `docs/research/domain-distillation-replay-10.md`。
 
+**Q：#21 Replay 系列最终结论是什么？**
+A：三档 Replay（uniform 20% / uniform 10% / late 10%）均未同时满足预注册的 benefit≥50% 与 retention≥80%，该线已收口停止（不再跑 GPU）。总结见 `docs/research/domain-replay-tradeoff.md`；三个完整可验证数据包均保留。
+
 **Q：#21d Late-Replay 结果如何？**
 A：`partial`。前 500 步纯 domain KD、后 500 步 20% replay（总 10%）：benefit 通过（通用 gap 缩小 58.8%，ΔCE −0.2362 CI [−0.2450,−0.2273]），retention 保留 72.9% 未达 80%（ΔCE −0.0496 CI [−0.0510,−0.0483]）。uniform 20%、uniform 10%、late 10% 三档都未同时满足 benefit+retention；详见 `docs/research/domain-distillation-replay-late.md`。
 

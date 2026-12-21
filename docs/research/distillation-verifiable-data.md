@@ -108,7 +108,13 @@
   ```
   返回码 0。
 
-## 7. 验证原则
+## 7. Replay 系列收口
+
+三档 Replay（#21b uniform 20% / #21c uniform 10% / #21d late 10%）的结果、trade-off 与停止决定见
+`docs/research/domain-replay-tradeoff.md`。三档均具备本文件定义的完整可验证数据包（blocks.npz +
+provenance + manifest + verify），并均可由 `step29/verify_replay.py` 复算。
+
+## 8. 验证原则
 
 - 每个结论以 `step*/results/` 的 JSON 为准；数值与 CI 必须能追溯到脚本/数据 SHA/指纹；
 - 只有 #21b 起具备“原始块 + checkpoint + manifest + 独立校验脚本”；

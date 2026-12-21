@@ -156,3 +156,10 @@ python compare.py --out results/distill_compare.json
 - benefit 通过（gap 缩小 58.8%，ΔCE −0.2362 CI [−0.2450,−0.2273]），retention 72.9% 未达 80%（ΔCE −0.0496 CI [−0.0510,−0.0483]）→ `verdict = partial`；
 - 三档（uniform 20 / uniform 10 / late 10）均未同时满足 benefit+retention；完整可验证数据包见
   `docs/research/distillation-verifiable-data.md` 与 `step29/results/domain_replay_late.json`。
+
+---
+
+## Replay 系列收口（2026-12-21）
+
+#21b（20%）、#21c（10%）、#21d（late 10%）三档均未同时满足 benefit≥50% 与 retention≥80%；
+该线停止，不再跑 GPU。总结见 `docs/research/domain-replay-tradeoff.md`。

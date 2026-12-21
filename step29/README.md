@@ -205,3 +205,15 @@ late 10% total（58.8% / 72.9%，partial）——均未同时达到 benefit≥50
 `domain_replay_late_provenance.json`、`domain_replay_late_manifest.json`、`domain_replay_late_teacher.json`；
 `verify_replay.py` 传 `domain_replay_late_*` 路径 + `--check-fingerprints` 退出 0；checkpoints 在 Kaggle 输出
 `domain_replay_late_out/checkpoints/`（13 个，SHA 在 manifest）。
+
+## Replay 系列收口（2026-12-21）
+
+三档 Replay 均未同时满足预注册的 benefit（gap 缩小 ≥50%）与 retention（H1 保留 ≥80%）：
+
+| 策略 | gap 缩小 | H1 保留 | verdict |
+|---|---|---|---|
+| Uniform 20%（#21b） | 62.8% | 36.4% | partial |
+| Uniform 10%（#21c） | 42.2% | 74.3% | not_confirmed |
+| Late-Replay 10% total（#21d） | 58.8% | 72.9% | partial |
+
+该线**已收口，停止运行 GPU**；总结与后续候选机制见 `docs/research/domain-replay-tradeoff.md`。
