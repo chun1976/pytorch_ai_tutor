@@ -207,7 +207,7 @@ pip install ultralytics opencv-python Pillow
 | [常见问题 FAQ](docs/guides/faq.md) | 环境、CPU/GPU、数据下载、smoke、复现与术语常见坑 |
 | [研究协议](docs/research/research-protocol.md) | RQ 预注册、判据、停止条件；允许 inconclusive |
 | [研究文档总览](docs/research/README.md) | 全部实验协议/结果/负结果索引 |
-| [#22 参数隔离领域适配协议](docs/research/domain-adaptation-22-preregistration.md) | 协议澄清稿（DRAFT，未冻结/未实现/未跑 GPU） |
+| [#22 参数隔离领域适配协议](docs/research/domain-adaptation-22-preregistration.md) | 协议已 FROZEN（未实现/未跑 GPU） |
 | [研究日志](docs/research/RESEARCH_LOG.md) | 负结果优先的结论登记 |
 | [RQ 预注册](docs/research/RQ-01.md) | RQ-01 / 01b / 02 / 02b / 03 / 03b 的判据与结果 |
 | [Replay 系列收口](docs/research/domain-replay-tradeoff.md) | #21b/#21c/#21d 三档 Replay 的 trade-off 总结与停止决定 |

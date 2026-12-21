@@ -1,6 +1,6 @@
 # #22 指标定义（协议澄清稿）：Benefit / Retention / Interference
 
-> 状态：**DRAFT（未冻结、未实现、未跑 GPU）**。  
+> 状态：**FROZEN（2026-12-21 冻结）——未实现、未跑 GPU（冻结后进入实现与测试审查）。**  
 > 口径与 #21b/#21c/#21d 完全一致：129-token 窗口、stride 128、全量块、块级配对 bootstrap
 > 2000 次（seed=42，2.5%/97.5% 分位）；PPL = `exp(mean(CE))`（仅报告）。
 

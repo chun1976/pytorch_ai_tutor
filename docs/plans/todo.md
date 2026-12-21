@@ -101,7 +101,7 @@
 ## #22 参数隔离领域适配（协议澄清阶段）
 
 - [x] 四份协议澄清稿：`domain-adaptation-22-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、`-data-contract.md`（2026-12-21；未实现、未跑 GPU）
-- [ ] 协议冻结确认（确认后改 DRAFT→FROZEN 并提交）
+- [x] 协议冻结确认（2026-12-21：四份文档 FROZEN 并提交）
 - [ ] 实现与测试审查（参数冻结/梯度隔离/Adapter ON-OFF/checkpoint/校验脚本；冻结后才开始）
 - [ ] GPU 实验授权（实现审查通过后；P1→P2→P3→P4 按矩阵门禁）
 - [ ] 结果归档与文档同步（完整可验证数据包 + verdict）

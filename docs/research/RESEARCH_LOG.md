@@ -42,7 +42,7 @@
 | 2026-12-21 | #21d Late-Replay（前500步domain后500步20% replay，总10%，3 seeds，T4） | 数据 8 SHA 匹配；gate 通过；benefit：general ΔCE −0.2362 CI [−0.2450,−0.2273]，gap 缩小 58.8%（≥50%）；retention：domain ΔCE −0.0496 CI [−0.0510,−0.0483]，保留 72.9% H1（<80%） | **partial**（benefit 过；retention 未达） |
 | 2026-12-21 | #21 Replay 系列收口（20% uniform / 10% uniform / late 10%） | 三档 benefit/retention：62.8%/36.4%（partial）、42.2%/74.3%（not_confirmed）、58.8%/72.9%（partial）；无策略同时满足 ≥50% 与 ≥80% | **已收口（停止该线，不再跑 GPU）**，见 `domain-replay-tradeoff.md` |
 | 2026-12-21 | P0 已有 checkpoint/曲线 Pareto 检查 | 三档各 13 个 checkpoint 均只存最终 step1000；45/45 条 dev 曲线单调不增（replay_kd 的 domain/general dev 均降）；无中间权重可重评 | **未发现已有更优 checkpoint**（中间 test Pareto 未验证）；见 `domain-pareto-analysis.md` |
-| 2026-12-21 | #22 参数隔离领域适配（协议澄清） | 四份协议文档已起草（preregistration/metrics/experiment-matrix/data-contract）；未冻结、未实现、未启动 GPU；基座/教师/数据 SHA 已冻结在 data contract | **pending（DRAFT，待冻结确认）** |
+| 2026-12-21 | #22 参数隔离领域适配（协议冻结） | 四份协议文档 FROZEN（preregistration/metrics/experiment-matrix/data-contract）；未实现、未启动 GPU；基座/教师/数据 SHA 已冻结 | **FROZEN（待实现审查/GPU 授权）** |
 | 2026-12-10 | RQ-03b 噪声轨迹归纳 | 30% 噪声下有效轨迹 0.667；模板与真值一致；OOD 1.00 vs 0.00 | confirmed（单骨架，预算构造） |
 | 2026-12-08 | 回填 v7：CLIP（T4，300 步） | digit acc 0.879，caption R@1 0.299，loss 4.884→3.016 | confirmed（可跑通） |
 | 2026-12-08 | 回填 v7：caption（冻结视觉，200 步） | exact-match 0.83，token acc 0.993，loss 1.997→0.021 | confirmed（可跑通） |
