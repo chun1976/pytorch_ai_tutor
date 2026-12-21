@@ -38,6 +38,12 @@ def test_lora_injection_freezes_base_and_toggle_off_is_exact():
     torch.manual_seed(1)
     replaced = da.inject_lora(model, rank=4, alpha=8.0, dropout=0.1)
     assert replaced == 6                      # 2 layers x (W_q, W_k, W_v)
+    for module in model.modules():
+        if isinstance(module, da.LoRALinear):
+            assert module.lora_A.weight.device == module.base.weight.device
+            assert module.lora_B.weight.device == module.base.weight.device
+            assert module.lora_A.weight.dtype == module.base.weight.dtype
+            assert module.lora_B.weight.dtype == module.base.weight.dtype
     da.freeze_non_lora(model)
     trainable, total = da.count_parameters(model)
     assert trainable > 0 and total == sum(p.numel() for p in model.parameters())

@@ -66,8 +66,10 @@ class LoRALinear(nn.Module):
         self.rank = rank
         self.alpha = float(alpha)
         self.scale = self.alpha / rank
-        self.lora_A = nn.Linear(base.in_features, rank, bias=False)
-        self.lora_B = nn.Linear(rank, base.out_features, bias=False)
+        self.lora_A = nn.Linear(base.in_features, rank, bias=False).to(
+            device=base.weight.device, dtype=base.weight.dtype)
+        self.lora_B = nn.Linear(rank, base.out_features, bias=False).to(
+            device=base.weight.device, dtype=base.weight.dtype)
         self.dropout = nn.Dropout(dropout)
         self.adapter_enabled = True
         nn.init.kaiming_uniform_(self.lora_A.weight, a=math.sqrt(5))
