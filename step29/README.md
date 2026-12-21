@@ -217,3 +217,6 @@ late 10% total（58.8% / 72.9%，partial）——均未同时达到 benefit≥50
 | Late-Replay 10% total（#21d） | 58.8% | 72.9% | partial |
 
 该线**已收口，停止运行 GPU**；总结与后续候选机制见 `docs/research/domain-replay-tradeoff.md`。
+
+P0 已有 checkpoint/曲线 Pareto 分析（2026-12-21）：三档各 13 个 checkpoint 仅存最终 step1000，
+45/45 条 dev 曲线单调不增，未发现已有更优 checkpoint；见 `docs/research/domain-pareto-analysis.md`。

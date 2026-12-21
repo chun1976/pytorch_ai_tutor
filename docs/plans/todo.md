@@ -96,3 +96,4 @@
 - [x] **#21c Replay 10%**（2026-12-21，T4，`step29/domain_replay10.py`）：90/10 replay；benefit gap 缩小 42.2%（<50%，ΔCE −0.1695 CI [−0.1774,−0.1618]），retention 保留 74.3%（<80%，ΔCE −0.0506），顶层 **not_confirmed**；完整可验证数据包（blocks.npz/manifest/verify）已归档。
 - [x] **#21d Late-Replay**（2026-12-21，T4，`step29/domain_replay_late.py`）：前 500 步 domain、后 500 步 20% replay（总 10%）；benefit gap 缩小 58.8%（ΔCE −0.2362 CI [−0.2450,−0.2273]），retention 保留 72.9%（<80%，ΔCE −0.0496），顶层 **partial**；完整可验证数据包已归档。
 - [x] **#21 Replay 系列收口**（2026-12-21）：三档（uniform20 / uniform10 / late10）均未同时满足 benefit≥50% + retention≥80%，停止该线、不再跑 GPU；trade-off 总结归档 `docs/research/domain-replay-tradeoff.md`。
+- [x] **P0 已有 checkpoint/曲线 Pareto 分析**（2026-12-21）：39 个 checkpoint 均只保存最终 step1000；45/45 条 dev 曲线单调不增；无中间权重，无法重评中间 test Pareto；未发现已有更优 checkpoint；见 `docs/research/domain-pareto-analysis.md`。

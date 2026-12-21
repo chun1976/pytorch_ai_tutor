@@ -209,6 +209,7 @@ pip install ultralytics opencv-python Pillow
 | [研究日志](docs/research/RESEARCH_LOG.md) | 负结果优先的结论登记 |
 | [RQ 预注册](docs/research/RQ-01.md) | RQ-01 / 01b / 02 / 02b / 03 / 03b 的判据与结果 |
 | [Replay 系列收口](docs/research/domain-replay-tradeoff.md) | #21b/#21c/#21d 三档 Replay 的 trade-off 总结与停止决定 |
+| [P0 Checkpoint Pareto 分析](docs/research/domain-pareto-analysis.md) | 已有 checkpoint/dev 曲线是否隐藏更优 Pareto 点 |
 | [设备一致性](docs/research/device-parity.md) | 同权重 CPU/GPU 数值差（fp32 3.7e-06） |
 | [Step 25–29 规划](docs/plans/steps-25-29-plan.md) | 记忆与累积改进段的规格与验收 |
 | [边界规划](docs/plans/boundaries-25-29.md) | 接口/数据/评测/资源/失败边界 |

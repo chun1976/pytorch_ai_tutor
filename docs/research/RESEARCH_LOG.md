@@ -41,6 +41,7 @@
 | 2026-12-21 | #21c Replay 10%（90/10，3 seeds，T4，完整可验证数据包） | 数据 8 SHA 匹配；gate 通过；benefit：general ΔCE −0.1695 CI [−0.1774,−0.1618]，gap 缩小 42.2%（<50%）；retention：domain ΔCE −0.0506 CI [−0.0519,−0.0492]，保留 74.3% H1（<80%） | **not_confirmed**（两项阈值均未过） |
 | 2026-12-21 | #21d Late-Replay（前500步domain后500步20% replay，总10%，3 seeds，T4） | 数据 8 SHA 匹配；gate 通过；benefit：general ΔCE −0.2362 CI [−0.2450,−0.2273]，gap 缩小 58.8%（≥50%）；retention：domain ΔCE −0.0496 CI [−0.0510,−0.0483]，保留 72.9% H1（<80%） | **partial**（benefit 过；retention 未达） |
 | 2026-12-21 | #21 Replay 系列收口（20% uniform / 10% uniform / late 10%） | 三档 benefit/retention：62.8%/36.4%（partial）、42.2%/74.3%（not_confirmed）、58.8%/72.9%（partial）；无策略同时满足 ≥50% 与 ≥80% | **已收口（停止该线，不再跑 GPU）**，见 `domain-replay-tradeoff.md` |
+| 2026-12-21 | P0 已有 checkpoint/曲线 Pareto 检查 | 三档各 13 个 checkpoint 均只存最终 step1000；45/45 条 dev 曲线单调不增（replay_kd 的 domain/general dev 均降）；无中间权重可重评 | **未发现已有更优 checkpoint**（中间 test Pareto 未验证）；见 `domain-pareto-analysis.md` |
 | 2026-12-10 | RQ-03b 噪声轨迹归纳 | 30% 噪声下有效轨迹 0.667；模板与真值一致；OOD 1.00 vs 0.00 | confirmed（单骨架，预算构造） |
 | 2026-12-08 | 回填 v7：CLIP（T4，300 步） | digit acc 0.879，caption R@1 0.299，loss 4.884→3.016 | confirmed（可跑通） |
 | 2026-12-08 | 回填 v7：caption（冻结视觉，200 步） | exact-match 0.83，token acc 0.993，loss 1.997→0.021 | confirmed（可跑通） |

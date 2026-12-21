@@ -111,7 +111,7 @@
 ## 7. Replay 系列收口
 
 三档 Replay（#21b uniform 20% / #21c uniform 10% / #21d late 10%）的结果、trade-off 与停止决定见
-`docs/research/domain-replay-tradeoff.md`。三档均具备本文件定义的完整可验证数据包（blocks.npz +
+`docs/research/domain-replay-tradeoff.md`。 P0 已有 checkpoint/曲线 Pareto 分析见 `docs/research/domain-pareto-analysis.md`。三档均具备本文件定义的完整可验证数据包（blocks.npz +
 provenance + manifest + verify），并均可由 `step29/verify_replay.py` 复算。
 
 ## 8. 验证原则

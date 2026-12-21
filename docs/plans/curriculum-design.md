@@ -94,3 +94,4 @@
 7. #21c Replay 10%（2026-12-21）为 `not_confirmed`：gap 缩小 42.2%、领域保留 74.3%，两项阈值均未过；10%/20% 两档均未同时满足 benefit+retention，继续需新预注册（如 15%/课程式 replay）。
 8. #21d Late-Replay 课程（2026-12-21）为 `partial`：benefit 通过（gap 缩小 58.8%），retention 72.9% 未达 80%；uniform20/uniform10/late10 三档均未同时满足两阈值，继续需新预注册（如不同 replay 损失/配比或参数隔离）。
 9. #21 Replay 系列已收口（2026-12-21）：三档（uniform20/uniform10/late10）均未同时满足两阈值，停止该线；总结见 `docs/research/domain-replay-tradeoff.md`。
+10. P0 已有 checkpoint/曲线 Pareto 检查已完成（2026-12-21）：未发现已有更优 checkpoint，见 `docs/research/domain-pareto-analysis.md`；#22（参数隔离领域适配）协议待冻结。

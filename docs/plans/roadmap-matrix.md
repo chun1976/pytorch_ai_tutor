@@ -55,5 +55,6 @@
 | 领域蒸馏 Late-Replay（#21d） | `step29/domain_replay_late.py` | **partial**：gap 缩小 58.8%（≥50%），领域保留 72.9%（<80%）；三档均未同时过阈值；完整可验证数据包见 `distillation-verifiable-data.md` |
 
 > Replay 线已收口（2026-12-21）：三档均未同时满足 benefit≥50% 与 retention≥80%，不再跑 GPU；总结见 `docs/research/domain-replay-tradeoff.md`。
+> P0 已有 checkpoint/曲线 Pareto 分析已完成（2026-12-21）：未发现更优已有 checkpoint；见 `docs/research/domain-pareto-analysis.md`。
 
 其余“并入”项（22/31/32）的规格已在 `steps-25-29-plan.md`；#21 领域蒸馏已由 `step29/domain_distill.py` 补齐（2026-12-20），#23 在线学习已由 `step27/online_update.py` 补齐（2026-12-19）。选修（26/28）与不设章节（29/35）不再补规划。
