@@ -7,6 +7,6 @@ fastapi
 uvicorn
 httpx
 
-# Optional: ONNX export is described in the tutorial only, not shipped as a script.
+# Optional: ONNX export exercise (step17/export_onnx.py); not needed for CPU smoke.
 # onnx
 # onnxruntime

@@ -50,7 +50,7 @@
   - 阶段门禁与 P2 配置冻结；kernel `import os` 与 P1/P2/P3 编排静态检查；
   - CPU 主流程 P1/P2/P3 smoke 契约（含 `data_sha256`、`adapter_off_equals_base`、`init_rng`、`gap_adapter_ci95`、`gap_reduction`、`delta_replay_vs_base`、三 seed gate、诊断不产生最终 verdict）；
   - CPU 训练 smoke；归档重算 skipif。
-- 全量 pytest：**661 passed, 0 skipped**（归档 #22 主包重算测试通过；无 skip）。
+- 全量 pytest：归档 #22 时 **661 passed, 0 skipped**；2026-12-22 加入可选 ONNX 导出测试后 **662 passed, 0 skipped**（归档 #22 主包重算通过；无 skip）。
 - 真实冻结 checkpoint 本地验证（拉取自 #21b Kaggle 输出，不提交 git）：
   - base seed42/43/44：2,173,373 B，SHA256 与 data contract 全部一致；
   - teacher seed42_best：118,774,417 B，SHA256 `d9cd371c…` 一致，9,859,968 参数；

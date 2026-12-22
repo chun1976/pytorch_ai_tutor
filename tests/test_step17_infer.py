@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -37,6 +38,24 @@ from continuous_batching import ContinuousBatcher, batched_decode, run_static_ba
 from speculative import build_draft, speculative_generate  # noqa: E402
 from server import InferenceEngine, create_app  # noqa: E402
 import bench as bench_mod  # noqa: E402
+
+
+def test_onnx_export_optional(tmp_path):
+    """Optional Step 17 exercise: exported full-forward matches ONNX Runtime."""
+    if importlib.util.find_spec("onnx") is None or \
+       importlib.util.find_spec("onnxruntime") is None:
+        pytest.skip("optional onnx/onnxruntime not installed")
+    import export_onnx as ox  # noqa: E402
+    model, meta = ox.build_tiny_model(seed=0)
+    assert meta["trained"] is False
+    out = tmp_path / "tiny_full.onnx"
+    export = ox.export_full_forward(model, out, seq_len=8, batch_size=1, seed=0)
+    assert export["ok"], export
+    assert out.exists() and export["bytes"] > 0
+    verify = ox.verify_with_onnxruntime(model, out, seq_len=8, batch_size=1, seed=0)
+    assert verify["available"] is True
+    assert verify["passed"] is True, verify
+    assert verify["max_abs_diff"] < 1e-4
 
 
 # ---------------------------------------------------------------------------

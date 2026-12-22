@@ -95,7 +95,7 @@ pip install ultralytics opencv-python Pillow
 > 下列命令用 CPU smoke 验证流程；正式训练请改用云端 GPU（≥8GB）并把 `--device cpu` 换成 `--device cuda`。
 > 想一次性验证这些命令：`make smoke`（逐条执行 README 命令，日志在 `smoke_logs/`）；
 > 只跑一章：`ONLY=step25 make smoke`。
-> 最近一次全量：**2026-12-17，24/24 通过，CPU 约 22 分钟**（日志在 `smoke_logs/`）。
+> 最近一次全量：**2026-12-22，24/24 通过，CPU 约 25 分钟**（日志在 `smoke_logs/`）。
 
 ```bash
 # 所有命令都从仓库根目录执行；括号内切换到对应章节
@@ -204,6 +204,7 @@ pip install ultralytics opencv-python Pillow
 | [大模型课程规划](docs/plans/大模型课程规划.md) | Step 10–29 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 → Agent |
 | [云端 GPU 运行指南](docs/guides/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
 | [章节快速参考](docs/guides/step-quick-reference.md) | 28 个可运行章节的命令 / 核心概念 / 产物速查 |
+| [课程完成报告](docs/guides/course-completion-report.md) | 最终验收（662 tests / smoke 24/24）、章节与研究结论、局限与产物索引 |
 | [常见问题 FAQ](docs/guides/faq.md) | 环境、CPU/GPU、数据下载、smoke、复现与术语常见坑 |
 | [研究协议](docs/research/research-protocol.md) | RQ 预注册、判据、停止条件；允许 inconclusive |
 | [研究文档总览](docs/research/README.md) | 全部实验协议/结果/负结果索引 |

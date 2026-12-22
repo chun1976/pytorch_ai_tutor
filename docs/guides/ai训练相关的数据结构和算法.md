@@ -1,6 +1,6 @@
 # AI 训练相关的数据结构、算法与技术栈
 
-> 本文档基于 [ai_grow_path.md](ai_grow_path.md) 的完整成长路径结构编写，覆盖从初级 AI 工程师 → 中级 → 高级 → AI 科学家的全部关键技术栈。每个阶段对应 torch-ai-tutor 项目的实际代码目录，可直接对照学习。
+> 本文档基于 [ai_grow_path.md](../plans/ai_grow_path.md) 的完整成长路径结构编写，覆盖从初级 AI 工程师 → 中级 → 高级 → AI 科学家的全部关键技术栈。每个阶段对应 torch-ai-tutor 项目的实际代码目录，可直接对照学习。
 
 ---
 
@@ -519,7 +519,7 @@ model = FSDP(model, mixed_precision=True, cpu_offload=False)
 
 ## 附录：工程化落地项目推荐
 
-基于 [ai_grow_path.md](ai_grow_path.md) 的工程化落地项目推荐表，每个 Step 都有对应的现实项目：
+基于 [ai_grow_path.md](../plans/ai_grow_path.md) 的工程化落地项目推荐表，每个 Step 都有对应的现实项目：
 
 | 阶段 | 核心技能 | 工程化落地项目推荐 |
 |------|----------|-------------------|
@@ -552,7 +552,7 @@ model = FSDP(model, mixed_precision=True, cpu_offload=False)
 | `step09/` | 数据工程（tokenizer / 去重 / 混合 / 预处理） | 初级→中级过渡 |
 | `action/` | 实战项目：运动检测与自动标注 | 初级 |
 
-> 完整 36 步详细任务分解见 [ai_grow_path.md](ai_grow_path.md)。
+> 完整 36 步详细任务分解见 [ai_grow_path.md](../plans/ai_grow_path.md)。
 
 ---
 

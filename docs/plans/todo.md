@@ -74,7 +74,7 @@
 - [x] Step 07 DDP 确保 `torchrun` 可执行（T4×2 已验证，2026-12-16）
 - [x] 所有 `.md` 教程检查链接与引用（2026-12-17；Step 01 补齐、Step 02/07 对齐代码）
 - [x] 统一命名规范（kebab-case）：审计完成；Step08 `train_amp.py`/`train_fsdp.py`/`train_deepspeed.py` 修正为 snake_case；Python 代码 snake_case / 教程文档 kebab-case，历史 `.py-explain.py` 后缀与旧教程名保留（AGENTS.md）
-- [x] `pytest` 全量通过（631 项，CPU，2026-12-20）
+- [x] `pytest` 全量通过（**662 passed, 0 skipped**，CPU，2026-12-22；含可选 ONNX 测试）
 
 ## 文档完善
 
@@ -83,6 +83,7 @@
 - [x] 添加常见问题 FAQ（`docs/guides/faq.md`，README/docs 导航已链接）
 - [ ] 创建 Docker 开发环境配置 —— **跳过（用户环境无 Docker，不执行）**
 - [x] 维护 [大模型课程规划](大模型课程规划.md) 的进度看板（Step10–29 + E2 v2/E5/50 题同步，2026-12-18）
+- [x] 最终验收与课程收尾（2026-12-22）：`make smoke` 24/24 通过（CPU 约 25 分钟）；全量 pytest 662 passed, 0 skipped；可选 ONNX/TensorRT 练习（`step17/export_onnx.py` + 教程 §8）；本地清理旧 Kaggle 输出/暂存 ~1.4GB；最终报告 `docs/guides/course-completion-report.md`
 
 ## 复测记录
 

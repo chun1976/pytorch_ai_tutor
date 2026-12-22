@@ -34,7 +34,8 @@ step17/
 ├── speculative.py         # 2 层 draft 蒸馏 + 贪心验证 + 接受率
 ├── server.py              # FastAPI /health /generate /stats
 ├── bench.py               # uvicorn 线程内启动 + 并发压测 → CSV
-├── requirements.txt       # torch / numpy / fastapi / uvicorn / httpx
+├── export_onnx.py         # 可选练习：全量前向 ONNX 导出 + ONNX Runtime 对比
+├── requirements.txt       # torch / numpy / fastapi / uvicorn / httpx（ONNX 依赖可选）
 ├── results/               # infer.json、bench.csv（生成物）
 └── step-17-inference.md   # 中文教程
 ```
@@ -173,9 +174,13 @@ python speculative.py --train-steps 500 --k 2 4 6
 # 起服务 + 压测
 python server.py --port 8000
 python bench.py --concurrency 1 2 4 8 --requests 20
+
+# 可选练习：ONNX 导出 + ONNX Runtime 对比（需 pip install onnx onnxruntime）
+python export_onnx.py --out results/gpt_full.onnx --seq-len 16
 ```
 
 所有脚本都支持 `--json`，结果写入 `results/infer.json`（按 section 合并）与 `results/bench.csv`。
+可选 ONNX/TensorRT 练习说明见 `step-17-inference.md` 第 8 节；默认 tiny GPT 无需 checkpoint。
 
 ---
 
@@ -183,7 +188,7 @@ python bench.py --concurrency 1 2 4 8 --requests 20
 
 ```bash
 CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step17_infer.py -q
-# 30 passed
+# 31 passed（含 1 项可选 ONNX 导出测试；未安装 onnx/onnxruntime 时该项 skip）
 ```
 
 覆盖：cache 等价性（prefill / 逐 token / 多 token 偏移验证）、`truncate` 回滚、超长拒绝、
@@ -203,7 +208,7 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 | Continuous batching | 吞吐高于静态 | 1.32x，槽位 100% vs 62.5% | ✅ |
 | 投机解码 | 报告接受率与加速比 | rollout 100% / 1.11x；corpus 0%（负结果） | ✅ |
 | 服务 | 200 + p95 可复现 | 见 3.6 | ✅ |
-| ONNX（可选） | onnxruntime 一致 | 移出 v1，仅教程说明 | ➖ |
+| ONNX（可选练习） | onnxruntime 一致 | `export_onnx.py` 全量前向练习（可选依赖，不进 CPU smoke） | ➖ |
 
 ---
 
@@ -214,7 +219,9 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 - 连续批处理每次 decode 仍在 Python 里拼 padding 张量，batch 越大开销越明显。
 - 投机解码只做贪心；采样版本需要拒绝采样，接受率会低于 100%。
 - 服务单进程单模型、全局锁；bench 的并发曲线就是 GIL 的形状。
-- 教程里给出的 ONNX/TensorRT 只是路径说明，不提供脚本、不进 DoD。
+- ONNX/TensorRT 为可选练习：`export_onnx.py` 可导出全量前向并与 ONNX Runtime 对比 logits
+  （需自行 `pip install onnx onnxruntime`），TensorRT GPU 练习步骤见
+  `step-17-inference.md` 第 8 节；均不进 CPU smoke / DoD。
 
 ---
 
@@ -239,5 +246,5 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 - [x] CPU smoke < 5 分钟（不含服务压测；实测约 2 分钟）
 - [x] `results/infer.json`、`results/bench.csv`
 - [x] 教程覆盖原理、代码走读、命令、预期输出、思考题
-- [x] `tests/test_step17_infer.py` 通过（30 项）
+- [x] `tests/test_step17_infer.py` 通过（31 项，含 1 项可选 ONNX 测试）
 - [x] 根 `README.md` / `AGENTS.md` 登记

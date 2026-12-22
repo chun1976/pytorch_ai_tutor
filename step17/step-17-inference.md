@@ -391,25 +391,78 @@ curl -s -X POST localhost:8000/generate \
 
 ---
 
-## 8. 可选：ONNX / TensorRT 为什么没进 v1
+## 8. 可选练习：ONNX 导出与 TensorRT
 
-`torch.onnx.export` + `onnxruntime` 能验证"图导出前后 logits 一致"，但它和本章的三个核心问题
+`torch.onnx.export` + `onnxruntime` 能验证“图导出前后 logits 一致”，但它和本章的三个核心问题
 （cache 布局、调度、投机）没有交集，而且：
 
 - CPU 上 ONNX Runtime 的收益主要来自算子融合，与 GPU 是完全不同的故事；
 - TensorRT 需要 NVIDIA 环境与 engine 构建步骤，无法进入 CPU smoke；
 - 真正值得比较的是 GPU 上的 kernel 融合与 paged attention 实现，那是 vLLM/SGLang 的地盘。
 
-所以 v1 只在教程里保留命令示例，不提供脚本、不进 DoD。要做的话建议单独开一节：
+所以 ONNX/TensorRT 仍**不进 CPU smoke / DoD**，但保留可运行练习脚本 `export_onnx.py` 与
+下面的 TensorRT GPU 练习，方便部署方向继续动手。
 
-```python
-torch.onnx.export(model, (ids,), "gpt.onnx",
-                  input_names=["input_ids"], output_names=["logits"],
-                  dynamic_axes={"input_ids": {0: "batch", 1: "seq"}})
+### 8.1 ONNX 练习（可选依赖）
+
+```bash
+cd step17
+pip install onnx onnxruntime          # 仅在本地做这个可选练习时需要
+# 默认 tiny random GPT（无需 checkpoint）；也可导出 step12 checkpoint
+python export_onnx.py --out results/gpt_full.onnx --seq-len 16
+python export_onnx.py --checkpoint ../step12/checkpoints/sft.pt \
+    --out results/sft_full.onnx --seq-len 16 --json
 ```
 
-注意：带 KV cache 的导出需要把 cache 作为显式输入输出（past_key_values），否则只是导出了
-"全量前向"，没有推理价值。
+脚本做三件事：
+
+1. 把 GPT 包成 `input_ids -> logits` 的单输入单输出模块，导出 opset 17、
+   `dynamic_axes` 支持动态 batch / seq；
+2. 用 ONNX Runtime CPU（`CPUExecutionProvider`）加载并推理，与 PyTorch 全量前向比较
+   `max|Δlogits|`（目标 <1e-4）；
+3. 结果合并到 `results/infer.json` 的 `onnx` section，失败时打印缺少的依赖或错误。
+
+注意：
+- 这里导出的是**全量前向**（没有 KV cache）；带 cache 的部署导出需要把 `past_key_values`
+  作为显式的图输入/输出，否则只有训练/预填充价值，不能增量解码；
+- PyTorch 2.9 默认新 Dynamo exporter 需要 `onnxscript`；脚本使用 `dynamo=False`
+  的 legacy TorchScript exporter 以保持最小依赖（会有 DeprecationWarning，属正常）；
+- 若本机没有 `onnx`/`onnxruntime`，脚本会返回非零并提示安装命令，不影响其余章节。
+
+### 8.2 TensorRT 练习（仅 NVIDIA GPU，非 CPU smoke）
+
+目标：在 T4/其它 NVIDIA GPU 上把同一个 ONNX 图编译成 TensorRT engine，验证数值一致并
+比较延迟。步骤（只做练习记录，不提交 `.plan` engine，engine 与显卡/TRT 版本绑定）：
+
+```bash
+# 1) 在 NVIDIA 环境安装 TensorRT（或使用带 TRT 的容器）
+# 2) 用 trtexec 构建 fp16 engine（动态 batch/seq 需要显式 optimization profile）
+trtexec --onnx=gpt_full.onnx --saveEngine=gpt_full_fp16.plan --fp16 \
+  --minShapes=input_ids:1x1 --optShapes=input_ids:1x16 --maxShapes=input_ids:1x64
+
+# 3) 计时并记录吞吐/延迟（示例）
+trtexec --loadEngine=gpt_full_fp16.plan --iterations=100 --warmUp=1000
+```
+
+Python API 侧的最小验证思路（伪代码，按本机 TensorRT 版本补全）：
+
+```python
+import tensorrt as trt
+logger = trt.Logger(trt.Logger.WARNING)
+with open("gpt_full_fp16.plan", "rb") as f, trt.Runtime(logger) as runtime:
+    engine = runtime.deserialize_cuda_engine(f.read())
+context = engine.create_execution_context()
+# 设置动态 shape（如 input_ids: 1x16），分配 device buffers，
+# 将 numpy int64 input_ids 拷入，enqueueV3 / execute_async_v3 后拷回 logits
+# 与 PyTorch/ONNX Runtime logits 做 max|Δ| 对比并记录 latency
+```
+
+验收要求（练习自评）：
+1. 记录 `max|Δlogits|`（fp16/fp32 容差不同，需注明精度）；
+2. 记录 TensorRT vs ONNX Runtime/PyTorch 的延迟与显存；
+3. 说明限制：engine 不能跨 GPU/TRT 版本复用；带 KV cache 的增量推理必须把 cache
+   显式导出为图输入/输出，或改用 paged KV/专用推理引擎；
+4. 不把 TensorRT 结果写入 CPU smoke 或 step17 DoD；无 GPU 时只提交文档与命令。
 
 ---
 
