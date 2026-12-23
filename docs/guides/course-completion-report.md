@@ -16,7 +16,7 @@
   - #22 参数隔离领域适配：**partial**（Benefit 58.3% 通过；Retention 失败；positive interference），完整可验证数据包归档；
   - #23 在线学习：**confirmed**（固定 3 轮门禁/回滚）；E5 多作用域记忆、RQ-02b、RQ-01b、RQ-03 等均有数字结论。
 - **保留负结果**：Step 17/19 的负结果、Step 21 本地 rerank inconclusive、Step 22 本地策略 refuted、E2 v1/v2、Replay 未同时过双阈值、#22 Retention 失败、设备逐位可复现不成立等均保留在 `docs/research/RESEARCH_LOG.md`。
-- **明确跳过/边界**：Docker 开发环境按用户环境约定跳过；TensorRT 练习仅提供 GPU 命令/步骤，不进入 CPU smoke；7B+ 规模只作参考目标，不承诺验收。
+- **边界**：TensorRT 练习仅提供 GPU 命令/步骤，不进入 CPU smoke；7B+ 规模只作参考目标，不承诺验收。
 
 ## 2. 章节与能力交付
 
@@ -78,7 +78,7 @@
 1. **CPU/GPU 边界**：本地只做 CPU 数据准备、smoke、推理与测试；训练/调优使用云端 GPU（单卡 T4 / 双卡上限）；7B+ 只作参考。
 2. **逐位可复现不成立**：同 seed 跨设备 PPL 存在差异（Step 23 记录），可复现的是流程、数据与指标口径，不是逐位数值。
 3. **负结果不包装**：#21 Replay 三档均未双阈值通过；#22 仅 Benefit 通过、Retention 失败；P0 因缺少中间权重无法验证中间 test Pareto；ONNX/TensorRT 仅可选练习，不进入 CPU smoke/DoD。
-4. **行业/部署范围**：Docker 未做（用户环境无 Docker）；TensorRT 需要 NVIDIA 环境，本仓库只提供命令与练习步骤；7B+ 服务化推理不在验收范围。
+4. **行业/部署范围**：TensorRT 需要 NVIDIA 环境，本仓库只提供命令与练习步骤；7B+ 服务化推理不在验收范围。
 5. **研究结论适用范围**：#21/#22 结论限于单领域、单预算、冻结数据/教师/种子配置；继续实验必须先写新预注册，不能修改旧阈值或历史结果。
 
 ## 7. 建议后续
