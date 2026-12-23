@@ -1,10 +1,11 @@
 # Step 24（可选）：知识蒸馏
 
-> **状态**：📝 规划中（可选）
+> **状态**：可选索引（不提供独立代码；蒸馏实现与实测结果已并入 `step29` 的 E2 实验）
 > **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 24
 > **依赖**：Step 12 的 base/tiny 模型 + Step 15 的压缩视角
 > **运行设备**：云端 GPU（≥8GB）
 > **目标**：用大模型（teacher）指导小模型（student），在体积/速度与质量之间取平衡。
+> 本文档保留为知识蒸馏主题索引与原始设计说明；不要在本目录实现第二套代码。
 
 ---
 
@@ -95,14 +96,14 @@ python compare.py --out results/distill_compare.json
 
 ---
 
-## 9. DoD
+## 9. 验收与实现位置
 
-- [ ] `--help` 正常
-- [ ] 云端 GPU smoke（20 步）通过
-- [ ] `results/distill_compare.json`
-- [ ] 教程覆盖 KD 公式、温度、对比、局限
-- [ ] `tests/test_step24_distill.py` 通过
-- [ ] 根 `README.md` / `AGENTS.md` 登记
+本目录是可选索引章节，不单独提供 `kd_loss.py` / `train_distill.py` / `tests/test_step24_distill.py`；
+蒸馏实现与实测验收统一在 `step29/`（E2 实验）：
+
+- 代码：`step29/distill.py`、`step29/e2_retest_v2.py`、`step29/e2_retest_v2.py` 相关测试（`tests/test_step29_v2.py`）
+- 结果：`docs/research/E2-retest-2.md`、`docs/research/RESEARCH_LOG.md`
+- 结论：E2 v2 **confirmed**（WikiText-103 三方切分 + 有效教师门槛 + 3 seeds，test ΔCE −0.0588 CI [−0.0601,−0.0573]）
 
 ---
 

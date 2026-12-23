@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import time
+import uuid
 import warnings
 from pathlib import Path
 from typing import Any
@@ -63,9 +65,16 @@ class JudgeClient:
         self.mode = mode
         self.base_url = base_url.rstrip("/")
         self.model = model
+        if api_key is None:
+            if "opencode.ai" in self.base_url:
+                api_key = os.environ.get("OPENCODE_GO_API_KEY")
+            else:
+                api_key = os.environ.get("OPENAI_API_KEY")
         self.api_key = api_key
         self.temperature = temperature
         self.timeout = timeout
+        self._is_opencode = "opencode.ai" in self.base_url
+        self._opencode_session = f"ses_{uuid.uuid4().hex[:24]}"
         self._cache_path = Path(cache_path) if cache_path else None
         self._cache: dict[str, dict] = {}
         self._raw_log: list[dict] = []
@@ -187,9 +196,14 @@ class JudgeClient:
                 {"role": "user", "content": user_msg},
             ],
             "temperature": self.temperature,
-            "max_tokens": 200,
+            "max_tokens": 400,
         }
         headers = {"Content-Type": "application/json"}
+        if self._is_opencode:
+            # OpenCode Go's OpenAI-compatible gateway requires a stable session
+            # header for routing/allowance; prompt caching is optional.
+            headers["User-Agent"] = "OpenCode/2.6.6"
+            headers["x-opencode-session"] = self._opencode_session
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
 
@@ -254,8 +268,14 @@ class JudgeClient:
                            # with mock judge they always agree
 
         raw = {
-            "order_A_first": {"score": score_a, "reason": result_a["reason"]},
-            "order_B_first": {"score": score_b, "reason": result_b["reason"]},
+            "order_A_first": {
+                "score": score_a, "reason": result_a["reason"],
+                "method": (result_a.get("raw") or {}).get("method"),
+            },
+            "order_B_first": {
+                "score": score_b, "reason": result_b["reason"],
+                "method": (result_b.get("raw") or {}).get("method"),
+            },
         }
         return {
             "winner": winner,

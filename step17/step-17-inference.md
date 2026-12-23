@@ -431,6 +431,9 @@ python export_onnx.py --checkpoint ../step12/checkpoints/sft.pt \
 
 ### 8.2 TensorRT 练习（仅 NVIDIA GPU，非 CPU smoke）
 
+> 状态：截至 2026-12-23，本仓库环境未安装 TensorRT/`trtexec`，本节仅提供可复现练习步骤，**未实测**；
+> ONNX 全量前向练习已通过（tiny GPT `max|Δlogits|≈1.3e-6`）。
+
 目标：在 T4/其它 NVIDIA GPU 上把同一个 ONNX 图编译成 TensorRT engine，验证数值一致并
 比较延迟。步骤（只做练习记录，不提交 `.plan` engine，engine 与显卡/TRT 版本绑定）：
 

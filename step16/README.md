@@ -1,6 +1,6 @@
 # Step 16：评估体系
 
-> **状态**：✅ v1 已实现（生成式 judge 支持 mock/OpenAI，OpenAI 端点需自备）
+> **状态**：✅ v1 已实现（生成式 judge 支持 mock / OpenAI-compatible；真实 OpenCode Go judge smoke 已验证）
 > **对应规划**：[docs/plans/大模型课程规划.md](../docs/plans/大模型课程规划.md) §Step 16
 > **依赖**：Step 11/13/14 的 checkpoint、Step 12/15 的历史 results
 > **运行设备**：评估 CPU 可跑；GPU（≥8GB）用于加速与真实 judge 模型
@@ -142,10 +142,15 @@ judge:
 ```
 
 - **mock**：用 rule_judge 映射到 1–5 分，CPU smoke 与测试默认
-- **openai**：调用 OpenAI 兼容端点（vLLM / llama.cpp），要求独立 judge 模型
+- **openai**：调用 OpenAI 兼容端点（vLLM / llama.cpp / OpenCode Go），要求独立 judge 模型
+- **OpenCode Go 示例**：`base_url: "https://opencode.ai/inference/openai/v1"`，
+  `model: "opencode-go/deepseek-v4.1-flash"`；key 可用环境变量 `OPENCODE_GO_API_KEY`
+  （或本机 OpenCode auth 导出），客户端会自动带 `x-opencode-session` 路由头
 - **pairwise**：A/B 双向各评一次；不一致记为 Tie，并统计 `position_bias_rate`
 - **校准**：可用人工标注计算 Cohen's kappa（`judge.cohen_kappa`）
 - **回退**：端点不可用/JSON 非法时回退 rule judge，并写 warning
+- **已做真实 smoke（2026-12-23）**：OpenCode Go `deepseek-v4.1-flash`，3 条 pointwise + 1 条 pairwise
+  全部 `method=openai`、无 fallback；记录见 `results/judge_real_smoke.json`
 
 ---
 
@@ -190,7 +195,7 @@ CUDA_VISIBLE_DEVICES="" .env/bin/python -m pytest tests/test_step16_core.py test
 - [x] 污染检测可命中注入样本
 - [x] Step 12/15 标记 historical，Step 11/13/14 可实测
 - [x] 生成式 judge（mock 已验证，OpenAI 端点需自备）
-- [ ] 真实 OpenAI judge 端到端验证（需部署 judge 模型）
+- [x] 真实 OpenAI-compatible judge 端到端验证（OpenCode Go `deepseek-v4.1-flash`；`results/judge_real_smoke.json`，3 pointwise + 1 pairwise）
 
 ---
 

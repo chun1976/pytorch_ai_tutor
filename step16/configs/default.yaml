@@ -41,11 +41,11 @@ models:
 
 # ---- Judge ----
 judge:
-  # Available modes: "mock" (rule-based), "openai" (API call)
+  # Available modes: "mock" (rule-based), "openai" (OpenAI-compatible API)
   # For openai:
-  #   base_url: "https://api.openai.com/v1"   # or your proxy
-  #   model: "gpt-4o-mini"
-  #   api_key: "sk-..."                       # or set OPENAI_API_KEY env var
+  #   base_url: "https://api.openai.com/v1"   # or proxy / OpenCode Go
+  #   model: "gpt-4o-mini"                   # or opencode-go/deepseek-v4.1-flash
+  #   api_key: "sk-..."                       # or OPENAI_API_KEY / OPENCODE_GO_API_KEY env
   mode: mock
   model: mock-model
 

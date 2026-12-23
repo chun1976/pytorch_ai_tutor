@@ -1,0 +1,66 @@
+{
+  "judge": {
+    "mode": "openai",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "base_url": "https://opencode.ai/inference/openai/v1",
+    "cache_path": null,
+    "cache_hits": 0
+  },
+  "pointwise": [
+    {
+      "prompt": "1+1=?",
+      "output": "2",
+      "reference": "2",
+      "score": 5,
+      "reason": "输出为2，与参考答案一致，正确得5分",
+      "method": "openai",
+      "latency_s": 2.23
+    },
+    {
+      "prompt": "列出中国的首都。",
+      "output": "北京",
+      "reference": "北京",
+      "score": 5,
+      "reason": "回答正确，准确列出中国首都为北京，与参考答案一致。",
+      "method": "openai",
+      "latency_s": 2.9
+    },
+    {
+      "prompt": "把 hello 翻译成中文。",
+      "output": "你好",
+      "reference": "你好",
+      "score": 5,
+      "reason": "翻译正确，与参考答案一致",
+      "method": "openai",
+      "latency_s": 1.54
+    }
+  ],
+  "pointwise_all_openai": true,
+  "pairwise": {
+    "prompt": "1+1=?",
+    "a": "2",
+    "b": "3",
+    "reference": "2",
+    "winner": "A",
+    "consistent": true,
+    "raw": {
+      "order_A_first": {
+        "score": 5,
+        "reason": "输出正确回答了 1+1=2，与参考答案一致，简洁准确。",
+        "method": "openai"
+      },
+      "order_B_first": {
+        "score": 1,
+        "reason": "输出3错误，正确答案应为2",
+        "method": "openai"
+      }
+    },
+    "all_openai": true,
+    "latency_s": 4.22
+  },
+  "all_openai": true,
+  "warnings": [],
+  "total_seconds": 10.88,
+  "generated_at": "2026-12-23T16:34:59Z",
+  "note": "Real OpenAI-compatible judge smoke via OpenCode Go DeepSeek V4.1 Flash 1214; API key not stored."
+}

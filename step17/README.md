@@ -208,7 +208,8 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 | Continuous batching | 吞吐高于静态 | 1.32x，槽位 100% vs 62.5% | ✅ |
 | 投机解码 | 报告接受率与加速比 | rollout 100% / 1.11x；corpus 0%（负结果） | ✅ |
 | 服务 | 200 + p95 可复现 | 见 3.6 | ✅ |
-| ONNX（可选练习） | onnxruntime 一致 | `export_onnx.py` 全量前向练习（可选依赖，不进 CPU smoke） | ➖ |
+| ONNX（可选练习） | onnxruntime 一致 | `export_onnx.py` 全量前向练习（可选依赖，不进 CPU smoke） | ✅ tiny GPT `max|Δlogits|≈1.3e-6` |
+| TensorRT（可选练习） | GPU 练习步骤 | 已给出 `trtexec`/Python API 步骤；本环境无 TensorRT 运行时，未实测 | ➖ |
 
 ---
 
@@ -220,8 +221,9 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 - 投机解码只做贪心；采样版本需要拒绝采样，接受率会低于 100%。
 - 服务单进程单模型、全局锁；bench 的并发曲线就是 GIL 的形状。
 - ONNX/TensorRT 为可选练习：`export_onnx.py` 可导出全量前向并与 ONNX Runtime 对比 logits
-  （需自行 `pip install onnx onnxruntime`），TensorRT GPU 练习步骤见
-  `step-17-inference.md` 第 8 节；均不进 CPU smoke / DoD。
+  （需自行 `pip install onnx onnxruntime`；tiny GPT 已验证 `max|Δlogits|≈1.3e-6`），
+  TensorRT GPU 练习步骤见 `step-17-inference.md` 第 8 节，但**本环境无 TensorRT/trtexec，未实测**；
+  均不进 CPU smoke / DoD。
 
 ---
 

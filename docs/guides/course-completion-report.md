@@ -61,6 +61,7 @@
 | #21b/#21c/#21d 数据包校验 | 原始 per-block 数组可重算；`verify_replay.py` 通过 |
 | #22 数据包校验 | `verify_domain_adaptation22.py --check-fingerprints` → `ok=true, errors=[]`；P4 verification `ok=true` |
 | 设备/云端证据 | T4/DDP/Step23 报告见 `step23/results/`（`t4_smoke/`、`ddp_t4x2/` 等） |
+| Step 16 真实 judge | OpenCode Go `deepseek-v4.1-flash` 3 pointwise + 1 pairwise 全 `method=openai`、无 fallback（`step16/results/judge_real_smoke.json`） |
 | 旧结果只读 | #21b/#21c/#21d/E2 历史结果与阈值未被后续实验修改 |
 
 ## 5. 关键产物与导航
@@ -77,9 +78,10 @@
 
 1. **CPU/GPU 边界**：本地只做 CPU 数据准备、smoke、推理与测试；训练/调优使用云端 GPU（单卡 T4 / 双卡上限）；7B+ 只作参考。
 2. **逐位可复现不成立**：同 seed 跨设备 PPL 存在差异（Step 23 记录），可复现的是流程、数据与指标口径，不是逐位数值。
-3. **负结果不包装**：#21 Replay 三档均未双阈值通过；#22 仅 Benefit 通过、Retention 失败；P0 因缺少中间权重无法验证中间 test Pareto；ONNX/TensorRT 仅可选练习，不进入 CPU smoke/DoD。
+3. **负结果与已收口局限**：Step 24 为可选索引（实现并入 step29 E2）；Step 16 真实 judge 已用 OpenCode Go 完成 smoke；Step 17 TensorRT 仅文档步骤（无 TRT 环境，未实测）；#21 Replay 三档均未双阈值通过（Replay 线已停止，不再跑 GPU）；#22 仅 Benefit 通过、Retention 失败（不追加 seeds/调参）；P0 因缺少中间权重无法验证中间 test Pareto（已作为 closed limitation 记录）；同 seed 跨设备逐位复现不成立，流程可复现成立；ONNX/TensorRT 仅可选练习，不进入 CPU smoke/DoD。
 4. **行业/部署范围**：TensorRT 需要 NVIDIA 环境，本仓库只提供命令与练习步骤；7B+ 服务化推理不在验收范围。
-5. **研究结论适用范围**：#21/#22 结论限于单领域、单预算、冻结数据/教师/种子配置；继续实验必须先写新预注册，不能修改旧阈值或历史结果。
+5. **研究结论适用范围**：#21/#22 结论限于单领域、单预算、冻结数据/教师/种子配置；P0 中间 checkpoint、#22 后续机制、Replay 后续策略均为 closed limitations，不追加 GPU；继续实验必须先写新预注册，不能修改旧阈值或历史结果。
+6. **远端 Kaggle 资产**：历史数据集/kernel 保留用于可复现与 checkpoint 追溯（本地旧输出已清理约 1.4GB），未删除远端资产。
 
 ## 7. 建议后续
 
