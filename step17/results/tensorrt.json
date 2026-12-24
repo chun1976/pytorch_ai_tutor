@@ -1,0 +1,30 @@
+{
+  "tensorrt_version": "10.16.1.11",
+  "gpu": "NVIDIA T600 Laptop GPU",
+  "precision": "fp16",
+  "onnx_file": "trt_tiny_gpt.onnx",
+  "onnx_sha256": "662a71b2ef78da5979f3001e5791e5c3cb8cdf188defc14efc7881391b803660",
+  "onnx_bytes": 403070,
+  "engine_file": "gpt_full_fp16.plan",
+  "engine_sha256": "9039eb2943320f6c5248fe4ecfbdf0619de9e8699518f6e8f3d2cdf6e198f697",
+  "engine_bytes": 792676,
+  "build_seconds": 7.56,
+  "input_shape": [
+    1,
+    16
+  ],
+  "output_shape": [
+    1,
+    16,
+    64
+  ],
+  "max_abs_diff": 1.9073486328125e-06,
+  "mean_abs_diff": 4.171062641944445e-07,
+  "atol": 0.01,
+  "passed": true,
+  "tensorrt_gpu_latency_ms": 0.1361,
+  "onnxruntime_cpu_latency_ms": 24.7051,
+  "iters": 50,
+  "note": "Tiny GPT full-forward ONNX; engine is hardware/TRT-version specific and not committed.",
+  "generated_at": "2026-12-24T06:12:43Z"
+}

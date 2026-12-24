@@ -139,6 +139,7 @@ torch-ai-tutor/
 │   ├── server.py              # FastAPI /health, /generate, /stats
 │   ├── bench.py               # concurrency → TTFT / tokens-s CSV
 │   ├── export_onnx.py         # optional exercise: full-forward ONNX + ORT parity
+│   ├── tensorrt_exercise.py   # optional exercise: ONNX -> TensorRT engine + GPU parity
 │   ├── results/               # infer.json, bench.csv (generated)
 │   └── step-17-inference.md
 ├── step18/                    # Step 18: Mixture of Experts
@@ -425,7 +426,7 @@ For each step, verify:
 | 14 | 6 .py files | step-14-ppo-grpo.md | Preferences (reused) | PPO (GAE/clip/KL) + GRPO (group-relative). Reward flat at this model scale; mechanics verified by tests. |
 | 15 | 7 .py files | step-15-quantization.md | Reuses step11 data | PTQ int8 (3.9x, +0.03 PPL), GPTQ-lite (+0.004), QAT, NF4 QLoRA (7x, 0.69% trainable). |
 | 16 | 9 .py + configs | step-16-evaluation.md, README.md | PPL holdout + 50 tasks | Unified harness: completion-only PPL, BPC, bootstrap CI, mock/OpenAI judge, 13-gram contamination. 59 tests. |
-| 17 | 8 .py files | step-17-inference.md, README.md | Step 12 `sft.pt` | KV cache 2.4e-06 equiv, 4.1x @64 / 9.3x @256 (`ctx320` measurement-only ckpt); GQA 1:0.25:0.125; paged KV 25% saved; continuous batching 1.32x (100% vs 62.5% slots); speculative 1.11x (rollout-distilled draft); FastAPI + bench; optional ONNX exercise (`export_onnx.py` + TensorRT GPU steps, not in CPU smoke). 31 tests. |
+| 17 | 9 .py files | step-17-inference.md, README.md | Step 12 `sft.pt` | KV cache 2.4e-06 equiv, 4.1x @64 / 9.3x @256 (`ctx320` measurement-only ckpt); GQA 1:0.25:0.125; paged KV 25% saved; continuous batching 1.32x (100% vs 62.5% slots); speculative 1.11x (rollout-distilled draft); FastAPI + bench; optional ONNX/TensorRT exercises verified (TensorRT 10.16.1.11/cu12 tiny GPT fp16 max|Δlogits| 1.9e-6, GPU 0.136ms). 31 tests. |
 | 18 | 7 .py files | step-18-moe.md, README.md, docs/corpus-scale-experiment.md, docs/scaling-points.md | Step 12 corpus + wikitext-103 + local books | 4 experts / top-2, matched activated FFN. Paired curves: MoE better by 0.014 (HF) / 0.035 (books) nats. Scaling sweep 1.1–8.8M tokens: crossover ≈1.98M tokens (4.6 t/p), empirical 2–4.5M; MoE worse at 5 t/p. Fixed an aux-in-eval bug worth 0.06 nats. 38 tests. |
 | 19 | 4 .py files | step-19-long-context.md, README.md | Step 12 `best.pt` + synthetic needle | PI/NTK/YaRN + needle tasks. 2k (+8–9.4pp) and 4k (+26–36pp) training-free; PI costs up to −25pp in-window; 15pp gate met at 8× not 4×. 16 tests. |
 | 20 | 4 .py files | step-20-multimodal.md, README.md | MNIST + template captions | Tiny CLIP: digit acc 0.960 (chance 0.10), caption R@1 0.321 (chance 0.033, ceiling ~1/3); frozen-vision caption: loss 2.04→0.005, exact-match 0.950. 11 tests. |

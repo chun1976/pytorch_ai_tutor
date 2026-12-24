@@ -431,20 +431,27 @@ python export_onnx.py --checkpoint ../step12/checkpoints/sft.pt \
 
 ### 8.2 TensorRT 练习（仅 NVIDIA GPU，非 CPU smoke）
 
-> 状态：截至 2026-12-23，本仓库环境未安装 TensorRT/`trtexec`，本节仅提供可复现练习步骤，**未实测**；
-> ONNX 全量前向练习已通过（tiny GPT `max|Δlogits|≈1.3e-6`）。
+> 状态（2026-12-24）：已在独立 venv `~/.venvs/tensorrt` 安装 **TensorRT 10.16.1.11 (cu12)** 并完成 tiny GPT 实测：
+> T600 Laptop GPU / fp16 engine（792,676 B，构建 7.56s），`max|Δlogits|=1.9e-6`，
+> TensorRT GPU 0.136ms vs ONNX Runtime CPU 24.7ms（仅 tiny 模型练习数字，非生产性能）。
+> 复现脚本 `tensorrt_exercise.py`；engine `.plan` 不提交 git。
 
 目标：在 T4/其它 NVIDIA GPU 上把同一个 ONNX 图编译成 TensorRT engine，验证数值一致并
 比较延迟。步骤（只做练习记录，不提交 `.plan` engine，engine 与显卡/TRT 版本绑定）：
 
 ```bash
-# 1) 在 NVIDIA 环境安装 TensorRT（或使用带 TRT 的容器）
+# 1) 在独立 venv 安装 TensorRT cu12（当前环境已配置：~/.venvs/tensorrt）
+#    CUDA 12.6 驱动应使用 tensorrt-cu12 10.x，不要装需要 CUDA 13 的 11.x
 # 2) 用 trtexec 构建 fp16 engine（动态 batch/seq 需要显式 optimization profile）
 trtexec --onnx=gpt_full.onnx --saveEngine=gpt_full_fp16.plan --fp16 \
   --minShapes=input_ids:1x1 --optShapes=input_ids:1x16 --maxShapes=input_ids:1x64
 
 # 3) 计时并记录吞吐/延迟（示例）
 trtexec --loadEngine=gpt_full_fp16.plan --iterations=100 --warmUp=1000
+# 本仓库实测可直接用 Python API（无需 trtexec）：
+PYTHONPATH=~/.venvs/tensorrt/lib/python3.12/site-packages \
+  .env/bin/python tensorrt_exercise.py --onnx /tmp/opencode/trt_tiny_gpt.onnx \
+  --engine /tmp/opencode/gpt_full_fp16.plan --precision fp16 --out-json results/tensorrt.json
 ```
 
 Python API 侧的最小验证思路（伪代码，按本机 TensorRT 版本补全）：

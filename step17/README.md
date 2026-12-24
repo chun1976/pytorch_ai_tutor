@@ -35,6 +35,7 @@ step17/
 ├── server.py              # FastAPI /health /generate /stats
 ├── bench.py               # uvicorn 线程内启动 + 并发压测 → CSV
 ├── export_onnx.py         # 可选练习：全量前向 ONNX 导出 + ONNX Runtime 对比
+├── tensorrt_exercise.py   # 可选练习：ONNX → TensorRT engine + GPU logits/延迟对比
 ├── requirements.txt       # torch / numpy / fastapi / uvicorn / httpx（ONNX 依赖可选）
 ├── results/               # infer.json、bench.csv（生成物）
 └── step-17-inference.md   # 中文教程
@@ -209,7 +210,7 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 | 投机解码 | 报告接受率与加速比 | rollout 100% / 1.11x；corpus 0%（负结果） | ✅ |
 | 服务 | 200 + p95 可复现 | 见 3.6 | ✅ |
 | ONNX（可选练习） | onnxruntime 一致 | `export_onnx.py` 全量前向练习（可选依赖，不进 CPU smoke） | ✅ tiny GPT `max|Δlogits|≈1.3e-6` |
-| TensorRT（可选练习） | GPU 练习步骤 | 已给出 `trtexec`/Python API 步骤；本环境无 TensorRT 运行时，未实测 | ➖ |
+| TensorRT（可选练习） | GPU 练习步骤 | 已实测：TensorRT 10.16.1.11 / T600 / fp16，max|Δlogits| 1.9e-6，GPU 0.136ms vs ORT CPU 24.7ms（tiny GPT，非生产性能） | ✅ 可选 |
 
 ---
 
@@ -220,10 +221,10 @@ GQA 分组数学、paged 分配/回收/复用/越界、batched decode 与单请�
 - 连续批处理每次 decode 仍在 Python 里拼 padding 张量，batch 越大开销越明显。
 - 投机解码只做贪心；采样版本需要拒绝采样，接受率会低于 100%。
 - 服务单进程单模型、全局锁；bench 的并发曲线就是 GIL 的形状。
-- ONNX/TensorRT 为可选练习：`export_onnx.py` 可导出全量前向并与 ONNX Runtime 对比 logits
-  （需自行 `pip install onnx onnxruntime`；tiny GPT 已验证 `max|Δlogits|≈1.3e-6`），
-  TensorRT GPU 练习步骤见 `step-17-inference.md` 第 8 节，但**本环境无 TensorRT/trtexec，未实测**；
-  均不进 CPU smoke / DoD。
+- ONNX/TensorRT 为可选练习：`export_onnx.py` 导出全量前向并与 ONNX Runtime 对比
+  （tiny GPT `max|Δlogits|≈1.3e-6`）；`tensorrt_exercise.py` 已在独立 venv
+  `~/.venvs/tensorrt`（TensorRT 10.16.1.11）实测 tiny GPT fp16 engine：
+  `max|Δlogits|≈1.9e-6`、GPU 0.136ms vs ORT CPU 24.7ms；engine 不提交 git；均不进 CPU smoke / DoD。
 
 ---
 

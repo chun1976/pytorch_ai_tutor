@@ -85,6 +85,7 @@
 - [x] 最终验收与课程收尾（2026-12-22）：`make smoke` 24/24 通过（CPU 约 25 分钟）；全量 pytest 662 passed, 0 skipped；可选 ONNX/TensorRT 练习（`step17/export_onnx.py` + 教程 §8）；本地清理旧 Kaggle 输出/暂存 ~1.4GB；最终报告 `docs/guides/course-completion-report.md`
 - [x] 收尾项确认（2026-12-23）：Step 16 真实 judge smoke（OpenCode Go `deepseek-v4.1-flash`，3 pointwise + 1 pairwise）；Step 24 保持索引并清理 README；全局 DoD 改模板说明；远端 Kaggle 资产保留可复现；TensorRT 无运行时，仅文档练习；研究未决项作为 closed limitations 收口
 - [ ] P0 中间 checkpoint Test Pareto 新预注册（DRAFT：`docs/research/p0-intermediate-checkpoint-preregistration.md`；待确认冻结后进入实现与 GPU 授权）
+- [x] TensorRT 环境与 tiny GPT 实测（2026-12-24）：独立 venv `~/.venvs/tensorrt`，tensorrt-cu12 10.16.1.11；fp16 engine max|Δlogits| 1.9e-6，GPU 0.136ms vs ORT CPU 24.7ms；见 `step17/results/tensorrt.json`
 
 ## 复测记录
 
