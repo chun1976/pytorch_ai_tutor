@@ -1,7 +1,7 @@
 # P0：已有 Checkpoint / Dev 曲线 Pareto 分析（#22 前置）
 
 > **后续**：针对“中间 checkpoint 未保存、中间 test Pareto 未验证”的遗留问题，已起草新预注册
-> `docs/research/p0-intermediate-checkpoint-preregistration.md`（**FROZEN 2026-12-25；未实现/未跑 GPU**）。
+> `docs/research/p0-intermediate-checkpoint-preregistration.md`（**FROZEN 2026-12-25；Gate 3 CPU 实现审查通过；未跑 GPU**）。
 
 > 目的：在冻结 #22（Parameter-Isolated Domain Adaptation）协议前，检查 #21b/#21c/#21d
 > 已有 checkpoint 与 dev 曲线中是否遗漏了更优 Pareto 点。  

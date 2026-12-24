@@ -28,7 +28,8 @@
 | [domain-distillation-replay-late.md](domain-distillation-replay-late.md) | #21d Late-Replay 10% total | partial（gap −58.8%，retention 72.9%） |
 | [domain-replay-tradeoff.md](domain-replay-tradeoff.md) | Replay 系列收口 trade-off 总结 | 已收口（不再跑 GPU） |
 | [domain-pareto-analysis.md](domain-pareto-analysis.md) | P0 已有 checkpoint/dev 曲线 Pareto 分析 | 已完成（未发现更优已有 checkpoint） |
-| [p0-intermediate-checkpoint-preregistration.md](p0-intermediate-checkpoint-preregistration.md) | P0-followup：Replay 中间 checkpoint Test Pareto 新预注册 | **FROZEN（2026-12-25；未实现/未跑 GPU）** |
+| [p0-intermediate-checkpoint-preregistration.md](p0-intermediate-checkpoint-preregistration.md) | P0-followup：Replay 中间 checkpoint Test Pareto 新预注册 | **FROZEN（2026-12-25）+ Gate 3 通过（未跑 GPU）** |
+| [p0-intermediate-checkpoint-implementation-review.md](p0-intermediate-checkpoint-implementation-review.md) | P0-followup CPU 实现审查：调度/checkpoint/指标/verifier/测试 | Gate 3 通过（8 pass + 1 skip；未跑 GPU） |
 | [distillation-verifiable-data.md](distillation-verifiable-data.md) | 蒸馏数据可验证程度与完整数据包清单 | 持续更新 |
 
 ## #22 参数隔离领域适配（协议 FROZEN + Gate 3/4 完成，结果 partial）

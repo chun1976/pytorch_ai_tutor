@@ -241,3 +241,7 @@ P1（seed42 门禁）→ P2（r2/a4、r8/a16 仅诊断）→ P3（3 seeds）→ 
 `.env/bin/python step29/verify_domain_adaptation22.py --check-fingerprints`（`ok=true`）。
 文档：`docs/research/domain-adaptation-22-results.md`、`-preregistration.md`、`-metrics.md`、`-experiment-matrix.md`、
 `-data-contract.md`、`-implementation-review.md`。
+
+# P0-followup：Replay 中间 checkpoint Test Pareto（2026-12-25 FROZEN + Gate 3 通过；未跑 GPU）：
+`domain_replay_p0.py`、`verify_p0_intermediate.py`、`domain_replay_p0_kernel.py`、`tests/test_step29_p0_intermediate.py`；
+协议与审查见 `docs/research/p0-intermediate-checkpoint-preregistration.md`、`-implementation-review.md`。
