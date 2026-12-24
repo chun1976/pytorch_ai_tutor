@@ -1,6 +1,6 @@
-# P0-followup 预注册（DRAFT）：Replay 中间 checkpoint 的 Test Pareto 验证
+# P0-followup 预注册：Replay 中间 checkpoint 的 Test Pareto 验证
 
-> **状态：DRAFT（2026-12-24 起草）——未确认、未冻结、未实现、未启动 GPU。**
+> **状态：FROZEN（2026-12-25 确认冻结）——尚未实现、尚未启动 GPU；冻结后进入实现与 CPU 测试审查，GPU 需另行授权。**
 > 本文件回答 P0 遗留问题：`#21b/#21c/#21d` 只保存最终 step1000 checkpoint；中间步只有
 > dev 曲线数值，没有权重，因此无法验证“中间 checkpoint 在 test 上是否有更优 Pareto 点”。
 > 本实验用**新训练**补存中间权重并做 test 评估；不修改任何历史 #21/#21b/#21c/#21d/E2/#22
@@ -172,16 +172,15 @@
 - 只覆盖已冻结的 #21b/c/d 三种 Replay 配置、单领域 IMDb、0.51M 学生、1000 步、单组 α/T；
 - 中间 checkpoint 的 test 评估仍是同一批冻结数据，结论不外推到更大模型/真实场景；
 - GPU 训练有 ~1e-6 级非确定性；若复现容差失败按 `reproduction_failed` 处理，不强行解释；
-- 本预注册为 DRAFT，待确认/冻结后再进入实现与 GPU 授权。
+- 本预注册已 FROZEN（2026-12-25）；实现与 CPU 测试审查通过、并另行获得 GPU 授权后才可启动实验。
 
 ---
 
-## 待确认的冻结决策（DRAFT）
+## 已冻结的决策（2026-12-25 确认）
 
-1. 是否同意覆盖三档配置（#21b uniform20、#21c uniform10、#21d late10）的 `replay_kd`
-   中间 checkpoint，而不是只做其中一档（如 #21d）？
-2. 是否同意 checkpoint 步点固定为 **200/400/600/800/1000**（与既有 dev 曲线采样一致），
-   不再增加更细步点？
-3. 是否同意最终点复现容差为 `max_abs_diff ≤ 1e-3` / `mean_ce_delta ≤ 1e-3`？
-4. 确认上述预算（单 T4 内核 ≤30 分钟、不追加 seeds/配置）与停止规则后，
-   将本文件状态改为 FROZEN 并开始实现/CPU 测试审查。
+1. **覆盖三档配置**（#21b uniform20、#21c uniform10、#21d late10）的 `replay_kd` 中间 checkpoint（不只做一档）；
+2. **checkpoint 步点固定为 200/400/600/800/1000**（与既有 dev 曲线采样一致），不加更细步点；
+3. **最终点复现容差**：`max_abs_diff ≤ 1e-3` / `mean_ce_delta ≤ 1e-3`；
+4. **预算与停止规则**：单 T4 内核 ≤30 分钟、不追加 seeds/配置、不按 test 调参；失败如实归档。
+
+冻结后顺序：实现 + CPU 测试审查（Gate 3）→ 另行 GPU 授权 → 单次 T4 运行 → 归档与文档同步。

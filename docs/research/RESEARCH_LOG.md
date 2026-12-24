@@ -49,6 +49,7 @@
 | 2026-12-22 | 最终验收/工程收尾 | `make smoke` 24/24 通过（CPU 约 25 分钟）；全量 pytest **662 passed, 0 skipped**；可选 ONNX 导出练习通过（tiny GPT `max|Δlogits| 1.27e-06`，TensorRT 仅 GPU 文档步骤）；本地清理旧 Kaggle 输出约 1.4GB；最终报告 `docs/guides/course-completion-report.md` | **通过**（无新增 GPU 实验；历史结果未改） |
 | 2026-12-23 | 收尾项确认 | Step 16 真实 OpenAI-compatible judge smoke：OpenCode Go `deepseek-v4.1-flash`，3 pointwise + 1 pairwise 全 `method=openai` 无 fallback；Step 24 保持索引；全局 DoD 模板化；远端 Kaggle 资产保留；TensorRT 无运行时仅文档；研究未决项（P0 中间权重、#22 partial、Replay 停止、跨设备非逐位复现）作为 closed limitations | **已收口（无新 GPU 实验；历史结果未改）** |
 | 2026-12-24 | Step 17 TensorRT 可选练习 | TensorRT 10.16.1.11 (cu12) + NVIDIA T600；tiny GPT ONNX full-forward → fp16 engine（792,676 B，构建 7.56s）；max|Δlogits| 1.90e-6，GPU 0.136ms vs ORT CPU 24.7ms（tiny 练习，非生产性能） | **已验证（可选练习；不入 CPU smoke/DoD）** |
+| 2026-12-25 | P0-followup 预注册冻结 | 新预注册 FROZEN：三档 Replay `replay_kd` 中间 checkpoint（200/400/600/800/1000）Test Pareto；冻结教师/基线/判据（H_P0a 严格支配、H_P0b 双阈值、复现容差 1e-3）；未实现/未跑 GPU | **FROZEN（待实现审查/GPU 授权）** |
 | 2026-12-10 | RQ-03b 噪声轨迹归纳 | 30% 噪声下有效轨迹 0.667；模板与真值一致；OOD 1.00 vs 0.00 | confirmed（单骨架，预算构造） |
 | 2026-12-08 | 回填 v7：CLIP（T4，300 步） | digit acc 0.879，caption R@1 0.299，loss 4.884→3.016 | confirmed（可跑通） |
 | 2026-12-08 | 回填 v7：caption（冻结视觉，200 步） | exact-match 0.83，token acc 0.993，loss 1.997→0.021 | confirmed（可跑通） |
