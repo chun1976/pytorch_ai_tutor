@@ -74,7 +74,7 @@
 - [x] Step 07 DDP 确保 `torchrun` 可执行（T4×2 已验证，2026-12-16）
 - [x] 所有 `.md` 教程检查链接与引用（2026-12-17；Step 01 补齐、Step 02/07 对齐代码）
 - [x] 统一命名规范（kebab-case）：审计完成；Step08 `train_amp.py`/`train_fsdp.py`/`train_deepspeed.py` 修正为 snake_case；Python 代码 snake_case / 教程文档 kebab-case，历史 `.py-explain.py` 后缀与旧教程名保留（AGENTS.md）
-- [x] `pytest` 全量通过（**670 passed, 1 skipped**，CPU，2026-12-25；skip 为 P0-followup 待 GPU 归档产物重算）
+- [x] `pytest` 全量通过（**671 passed, 0 skipped**，CPU，2026-12-25；含 P0-followup 归档数据包重算）
 
 ## 文档完善
 
@@ -86,7 +86,7 @@
 - [x] 收尾项确认（2026-12-23）：Step 16 真实 judge smoke（OpenCode Go `deepseek-v4.1-flash`，3 pointwise + 1 pairwise）；Step 24 保持索引并清理 README；全局 DoD 改模板说明；远端 Kaggle 资产保留可复现；TensorRT 无运行时，仅文档练习；研究未决项作为 closed limitations 收口
 - [x] P0 中间 checkpoint Test Pareto 新预注册（2026-12-25 FROZEN：`docs/research/p0-intermediate-checkpoint-preregistration.md`；未实现/未跑 GPU）
 - [x] P0-followup 实现与 CPU 测试审查（2026-12-25：`domain_replay_p0.py`/`verify_p0_intermediate.py`/kernel/9 tests，8 pass+1 skip；见 `docs/research/p0-intermediate-checkpoint-implementation-review.md`；未跑 GPU）
-- [ ] P0-followup GPU 授权与单次 T4 运行（需先上传 3 个冻结教师 checkpoint 并校验 SHA）
+- [x] P0-followup GPU 授权与单次 T4 运行（2026-12-25：kernel v1 commit `c60b42e`，807.5s；三档教师/基线/数据 SHA 匹配；最终点复现通过；verdict **not_confirmed**；结果归档 `step29/results/p0_intermediate*`；见 `docs/research/p0-intermediate-checkpoint-results.md`）
 - [x] TensorRT 环境与 tiny GPT 实测（2026-12-24）：独立 venv `~/.venvs/tensorrt`，tensorrt-cu12 10.16.1.11；fp16 engine max|Δlogits| 1.9e-6，GPU 0.136ms vs ORT CPU 24.7ms；见 `step17/results/tensorrt.json`
 
 ## 复测记录

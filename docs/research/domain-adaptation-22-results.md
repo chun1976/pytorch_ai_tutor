@@ -151,8 +151,7 @@ cd /mnt/vm2/docs/books/dev/ai/pytorch/torch-ai-tutor
 
 ## 7. 局限与未做的事
 
-1. **P0 局限保留**：dev 曲线单调不增不等于 test Pareto 最优；无中间 checkpoint 权重，
-   未做中间 test Pareto 复评；未因 #22 结果修改历史 #21b/c/d 阈值或结论；
+1. **P0 局限已由后续实验解决**（2026-12-25，`p0-intermediate-checkpoint-results.md`）：重训三档 `replay_kd` 保存 200–1000 checkpoint 后验证 **verdict=`not_confirmed`**——最终 step1000 在 domain/general 两轴均为最优，不存在更优中间 checkpoint；历史 #21b/c/d/#22 阈值与结论未修改；
 2. **Retention 口径限制**：本轮 Retention 对照的是从零领域训练的 `domain_base`；
    参数隔离 adapter 相对于冻结 general base 的领域增益（−0.0687 CE）几乎等于 H1，
    但远低于 domain_base；若要改变对照口径必须新预注册，不能事后重算；

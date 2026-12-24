@@ -204,7 +204,7 @@ pip install ultralytics opencv-python Pillow
 | [大模型课程规划](docs/plans/大模型课程规划.md) | Step 10–29 施工图：预训练 → 对齐 → 量化 → 推理 → 评估 → Agent |
 | [云端 GPU 运行指南](docs/guides/cloud-gpu-guide.md) | 训练/调优的云端环境、实例、显存与同步约定 |
 | [章节快速参考](docs/guides/step-quick-reference.md) | 28 个可运行章节的命令 / 核心概念 / 产物速查 |
-| [课程完成报告](docs/guides/course-completion-report.md) | 最终验收（670 passed / 1 skipped；smoke 24/24）、章节与研究结论、局限与产物索引 |
+| [课程完成报告](docs/guides/course-completion-report.md) | 最终验收（671 passed / 0 skipped；smoke 24/24）、章节与研究结论、局限与产物索引 |
 | [常见问题 FAQ](docs/guides/faq.md) | 环境、CPU/GPU、数据下载、smoke、复现与术语常见坑 |
 | [研究协议](docs/research/research-protocol.md) | RQ 预注册、判据、停止条件；允许 inconclusive |
 | [研究文档总览](docs/research/README.md) | 全部实验协议/结果/负结果索引 |

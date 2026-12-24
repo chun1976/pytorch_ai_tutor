@@ -245,3 +245,7 @@ P1（seed42 门禁）→ P2（r2/a4、r8/a16 仅诊断）→ P3（3 seeds）→ 
 # P0-followup：Replay 中间 checkpoint Test Pareto（2026-12-25 FROZEN + Gate 3 通过；未跑 GPU）：
 `domain_replay_p0.py`、`verify_p0_intermediate.py`、`domain_replay_p0_kernel.py`、`tests/test_step29_p0_intermediate.py`；
 协议与审查见 `docs/research/p0-intermediate-checkpoint-preregistration.md`、`-implementation-review.md`。
+
+P0-followup T4 结果（2026-12-25，kernel v1）：**verdict `not_confirmed`**；三档配置所有中间 checkpoint
+（200/400/600/800）在 domain/general 两轴均差于最终 step1000；最终点复现 `max_abs_diff=1.05e-5`；
+结果 `step29/results/p0_intermediate*`（90 块数组/45 ckpt SHA/P4 verify ok），见 `docs/research/p0-intermediate-checkpoint-results.md`。

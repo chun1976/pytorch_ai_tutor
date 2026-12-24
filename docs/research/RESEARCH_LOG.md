@@ -51,6 +51,7 @@
 | 2026-12-24 | Step 17 TensorRT 可选练习 | TensorRT 10.16.1.11 (cu12) + NVIDIA T600；tiny GPT ONNX full-forward → fp16 engine（792,676 B，构建 7.56s）；max|Δlogits| 1.90e-6，GPU 0.136ms vs ORT CPU 24.7ms（tiny 练习，非生产性能） | **已验证（可选练习；不入 CPU smoke/DoD）** |
 | 2026-12-25 | P0-followup 预注册冻结 | 新预注册 FROZEN：三档 Replay `replay_kd` 中间 checkpoint（200/400/600/800/1000）Test Pareto；冻结教师/基线/判据（H_P0a 严格支配、H_P0b 双阈值、复现容差 1e-3）；未实现/未跑 GPU | **FROZEN（待实现审查/GPU 授权）** |
 | 2026-12-25 | P0-followup 实现与 CPU 审查 | `domain_replay_p0.py`：三配置 replay_kd、200/400/600/800/1000 checkpoints、H_P0a/H_P0b/复现容差；`verify_p0_intermediate.py` + kernel + 9 tests（8 pass+1 skip）；Gate 3 通过；未跑 GPU | **Gate 3 通过（CPU；待 Gate 4 授权）** |
+| 2026-12-25 | P0-followup T4 实验（v1, commit c60b42e） | 三档 replay_kd ×3 seeds ×5 checkpoints（200/400/600/800/1000）；807.5s；数据/教师/基线 SHA 全匹配，gate 通过；最终点复现 max_abs_diff 1.05e-5；**H_P0a=False（无严格支配）、H_P0b=False（无中间步双阈值）、无单轴改善**；所有中间步 domain/general CE 均差于最终 step1000 | **`not_confirmed`**（最终 step1000 两轴最优；P0 中间 checkpoint 问题关闭；90 块数组/45 ckpt SHA 已归档） |
 | 2026-12-10 | RQ-03b 噪声轨迹归纳 | 30% 噪声下有效轨迹 0.667；模板与真值一致；OOD 1.00 vs 0.00 | confirmed（单骨架，预算构造） |
 | 2026-12-08 | 回填 v7：CLIP（T4，300 步） | digit acc 0.879，caption R@1 0.299，loss 4.884→3.016 | confirmed（可跑通） |
 | 2026-12-08 | 回填 v7：caption（冻结视觉，200 步） | exact-match 0.83，token acc 0.993，loss 1.997→0.021 | confirmed（可跑通） |

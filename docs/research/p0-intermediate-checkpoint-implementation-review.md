@@ -1,8 +1,7 @@
 # P0-followup 实现与测试审查（CPU 阶段）
 
-> **状态：Gate 3 通过（CPU 实现与 CPU 测试审查）——尚未启动 GPU、尚未生成 P0-followup 实验数据。**  
-> 协议：`docs/research/p0-intermediate-checkpoint-preregistration.md`（FROZEN 2026-12-25）。  
-> 后续需 Gate 4（GPU 实验授权）+ 上传三个冻结教师 checkpoint 数据集。
+> **状态：Gate 3 通过（CPU 实现与测试审查）+ Gate 4 T4 实验完成（2026-12-25，verdict `not_confirmed`）。**  
+> 协议：`docs/research/p0-intermediate-checkpoint-preregistration.md`（FROZEN 2026-12-25）；结果：`p0-intermediate-checkpoint-results.md`。
 
 ## 1. 审查范围
 
@@ -35,17 +34,18 @@
   CPU 训练 smoke（双 dev 曲线）、checkpoint 文件保存/重载、kernel 静态检查、归档重算 skipif
 - 只读校验：未修改历史 `domain_replay*.py` / `verify_replay.py` / #21b/c/d 结果。
 
-## 4. 尚未完成 / Gate 4 前置
+## 4. Gate 4 运行与结果（2026-12-25）
 
-1. **GPU 未授权/未运行**：本轮未启动任何 GPU；归档重算测试仍为 skip；无 P0-followup 结果；
-2. **冻结教师数据集未上传**：`uniform10` 教师 SHA `6e2d64e6…`、`late10` 教师 SHA `d4c72a27…`
-   需从对应 Kaggle 输出拉取（`uniform20` 教师 SHA `d9cd371c…`），打包为
-   `/kaggle/input/**/p0_teachers/{uniform20,uniform10,late10}/seed42_best.pt` 并 SHA 校验；
-3. **基线 blocks**：仓库已有 3 个冻结 `.npz`，kernel 启动时校验 SHA；
-4. **授权后运行**：Kaggle T4 单卡单内核一次（预算 ≤30 分钟），运行 P0 脚本 → 写 provenance/manifest →
-   verifier 重算；结果归档 `step29/results/p0_intermediate*` 并同步文档。
+1. **T4 运行完成**：kernel `waynechun/torch-ai-tutor-domain-replay-p0` v1（commit `c60b42e`），
+   耗时 807.5 s（≤30 分钟）；8 数据 SHA、3 教师 SHA、3 基线 SHA 全匹配；三档 gate 通过；
+   最终点复现 `max_abs_diff=1.05e-5`、`max_mean_ce_delta=2.86e-7`（≤1e-3）；
+2. **结果**：verdict **`not_confirmed`**（H_P0a=False，H_P0b=False，无单轴改善）；
+   三档配置所有中间 step（200/400/600/800）在 domain/general test 的 CE 均差于最终 step1000；
+   最终 step1000 在两轴均最优；
+3. **归档**：`step29/results/p0_intermediate*`（json/blocks 90 数组/provenance/manifest/verify，
+   45 checkpoints SHA 在 manifest）；P4 verify `ok=true`；
+4. **结论**：P0 遗留中间 checkpoint 问题已解决（负结果）；旧 #21/#21b/#21c/#21d/#22 结果未改。
 
 ## 5. 审查结论
 
-**Gate 3 通过（CPU 实现与测试审查）**；Gate 4（GPU 实验）尚未授权。  
-不得把 CPU smoke 当作实验结果；启动 GPU 前需确认教师数据集打包与 SHA 校验。
+**Gate 3 通过 + Gate 4 T4 实验完成（verdict `not_confirmed`）**；完整可验证数据包已归档并通过重算校验。
